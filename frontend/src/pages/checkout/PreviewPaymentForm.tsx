@@ -1,0 +1,310 @@
+// Sample payment form for the static preview only. It never sends card data anywhere:
+// the real app uses Stripe's Payment Element (see StripePaymentForm.tsx).
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { CardIcon, LockIcon, PhoneIcon, ShieldIcon, WalletIcon } from '../../components/Icons'
+import { Modal } from '../../components/Modal'
+import { Spinner } from '../../components/Spinner'
+import { TrustRow } from '../../components/TrustRow'
+import {
+  cardNumberError,
+  cvcError,
+  detectBrand,
+  expiryError,
+  formatCardNumber,
+  formatExpiry,
+  upiError,
+  type CardBrand,
+} from '../../lib/card'
+import { formatMoney } from '../../lib/money'
+import type { CheckoutResponse } from '../../lib/types'
+import { previewConfirm } from '../../preview/mockApi'
+
+type Method = 'card' | 'upi' | 'wallet'
+
+const TEST_CARDS = [
+  { number: '4242 4242 4242 4242', label: 'Succeeds' },
+  { number: '4000 0025 0000 3155', label: 'Asks to authenticate' },
+  { number: '4000 0000 0000 9995', label: 'Declined' },
+]
+
+export function PreviewPaymentForm({
+  checkout,
+  email,
+  onPaid,
+}: {
+  checkout: CheckoutResponse
+  email: string
+  onPaid: (id: string) => void
+}) {
+  const [method, setMethod] = useState<Method>('card')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [authOpen, setAuthOpen] = useState(false)
+
+  const [number, setNumber] = useState('')
+  const [expiry, setExpiry] = useState('')
+  const [cvc, setCvc] = useState('')
+  const [name, setName] = useState('')
+  const [upi, setUpi] = useState('')
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+
+  const digits = number.replace(/\D/g, '')
+  const brand = detectBrand(digits)
+  const errors = {
+    number: cardNumberError(number),
+    expiry: expiryError(expiry),
+    cvc: cvcError(cvc, brand),
+    name: name.trim() ? null : 'Enter the name on the card',
+    upi: upiError(upi),
+  }
+  const show = (field: keyof typeof errors) => (touched[field] ? errors[field] : null)
+  const amount = formatMoney(checkout.payment.amountTotal, checkout.payment.currency)
+  const piId = checkout.payment.paymentIntentId!
+
+  async function finish(details: Parameters<typeof previewConfirm>[1]) {
+    setBusy(true)
+    const result = await previewConfirm(piId, details)
+    if (result.error) {
+      setError(result.error)
+      setBusy(false)
+      return
+    }
+    onPaid(piId)
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    if (method === 'card') {
+      setTouched({ number: true, expiry: true, cvc: true, name: true })
+      if (errors.number || errors.expiry || errors.cvc || errors.name) return
+      if (digits === '4000002500003155') {
+        setAuthOpen(true)
+        return
+      }
+      await finish({ method: 'card', number: digits, brand, name, email })
+    } else if (method === 'upi') {
+      setTouched({ upi: true })
+      if (errors.upi) return
+      await finish({ method: 'upi', upiId: upi, email })
+    } else {
+      await finish({ method: 'wallet', email })
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="pay-form" noValidate>
+      <div className="method-tabs" role="tablist" aria-label="Payment method">
+        <MethodTab id="card" current={method} onSelect={setMethod} icon={<CardIcon />} label="Card" />
+        <MethodTab id="upi" current={method} onSelect={setMethod} icon={<PhoneIcon />} label="UPI" />
+        <MethodTab id="wallet" current={method} onSelect={setMethod} icon={<WalletIcon />} label="Wallet" />
+      </div>
+
+      {method === 'card' && (
+        <div className="method-body" key="card">
+          <label className="field">
+            <span className="field-label">Card number</span>
+            <div className={`input-wrap ${show('number') ? 'invalid' : ''}`}>
+              <input
+                inputMode="numeric"
+                autoComplete="cc-number"
+                placeholder="1234 1234 1234 1234"
+                value={number}
+                onChange={(e) => setNumber(formatCardNumber(e.target.value))}
+                onBlur={() => setTouched((t) => ({ ...t, number: true }))}
+                aria-invalid={!!show('number')}
+              />
+              <BrandMark brand={brand} />
+            </div>
+            {show('number') && <span className="field-error">{show('number')}</span>}
+          </label>
+          <div className="field-row">
+            <label className="field">
+              <span className="field-label">Expiry</span>
+              <input
+                className={show('expiry') ? 'invalid' : ''}
+                inputMode="numeric"
+                autoComplete="cc-exp"
+                placeholder="MM / YY"
+                value={expiry}
+                onChange={(e) =>
+                  setExpiry((prev) =>
+                    e.target.value.length < prev.length ? e.target.value.replace(/ \/ ?$/, '') : formatExpiry(e.target.value),
+                  )
+                }
+                onBlur={() => setTouched((t) => ({ ...t, expiry: true }))}
+                aria-invalid={!!show('expiry')}
+              />
+              {show('expiry') && <span className="field-error">{show('expiry')}</span>}
+            </label>
+            <label className="field">
+              <span className="field-label">Security code</span>
+              <input
+                className={show('cvc') ? 'invalid' : ''}
+                inputMode="numeric"
+                autoComplete="cc-csc"
+                placeholder={brand === 'amex' ? '4 digits' : 'CVC'}
+                value={cvc}
+                onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, brand === 'amex' ? 4 : 3))}
+                onBlur={() => setTouched((t) => ({ ...t, cvc: true }))}
+                aria-invalid={!!show('cvc')}
+              />
+              {show('cvc') && <span className="field-error">{show('cvc')}</span>}
+            </label>
+          </div>
+          <label className="field">
+            <span className="field-label">Name on card</span>
+            <input
+              className={show('name') ? 'invalid' : ''}
+              autoComplete="cc-name"
+              placeholder="Full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+              aria-invalid={!!show('name')}
+            />
+            {show('name') && <span className="field-error">{show('name')}</span>}
+          </label>
+          <div className="test-cards">
+            <span>Try a test card:</span>
+            {TEST_CARDS.map((c) => (
+              <button
+                key={c.number}
+                type="button"
+                className="test-card"
+                onClick={() => {
+                  setNumber(c.number)
+                  setExpiry('12 / 30')
+                  setCvc('123')
+                  if (!name) setName('Test Customer')
+                  setTouched({})
+                  setError(null)
+                }}
+              >
+                <code>•••• {c.number.slice(-4)}</code> {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {method === 'upi' && (
+        <div className="method-body" key="upi">
+          <label className="field">
+            <span className="field-label">UPI ID</span>
+            <input
+              className={show('upi') ? 'invalid' : ''}
+              placeholder="name@bank"
+              value={upi}
+              onChange={(e) => setUpi(e.target.value.trim())}
+              onBlur={() => setTouched((t) => ({ ...t, upi: true }))}
+              aria-invalid={!!show('upi')}
+            />
+            {show('upi') ? (
+              <span className="field-error">{show('upi')}</span>
+            ) : (
+              <span className="field-hint">You'll get a request in your UPI app to approve.</span>
+            )}
+          </label>
+        </div>
+      )}
+
+      {method === 'wallet' && (
+        <div className="method-body wallet-body" key="wallet">
+          <WalletIcon width={28} height={28} />
+          <p>Pay with the wallet saved on this device. You'll confirm in the wallet window.</p>
+        </div>
+      )}
+
+      {error && (
+        <p className="banner banner-danger" role="alert">
+          {error}
+        </p>
+      )}
+
+      <button className="btn btn-primary btn-xl btn-block" disabled={busy}>
+        {busy ? <Spinner label="Processing" /> : <LockIcon width={18} height={18} />}
+        {busy ? (method === 'upi' ? 'Waiting for approval in your UPI app…' : 'Processing…') : `Pay ${amount}`}
+      </button>
+      <TrustRow />
+
+      {authOpen && (
+        <Modal onClose={() => setAuthOpen(false)} labelledBy="auth-title" className="auth-modal">
+          <div className="auth">
+            <div className="auth-icon">
+              <ShieldIcon width={26} height={26} />
+            </div>
+            <h2 id="auth-title">Confirm it's you</h2>
+            <p>
+              Your bank wants to check this {amount} payment to Lumora. In test mode you can approve or decline it.
+            </p>
+            <div className="auth-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setAuthOpen(false)
+                  setError('We couldn’t confirm this payment with your bank. Try again or use another card.')
+                }}
+              >
+                Decline
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setAuthOpen(false)
+                  finish({ method: 'card', number: digits, brand, name, email })
+                }}
+              >
+                Approve payment
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </form>
+  )
+}
+
+function MethodTab({
+  id,
+  current,
+  onSelect,
+  icon,
+  label,
+}: {
+  id: Method
+  current: Method
+  onSelect: (m: Method) => void
+  icon: ReactNode
+  label: string
+}) {
+  const active = id === current
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      className={`method-tab ${active ? 'active' : ''}`}
+      onClick={() => onSelect(id)}
+    >
+      {icon}
+      {label}
+    </button>
+  )
+}
+
+const BRAND_LABELS: Record<CardBrand, string> = {
+  visa: 'VISA',
+  mastercard: 'MC',
+  amex: 'AMEX',
+  discover: 'DISC',
+  rupay: 'RUPAY',
+  unknown: '',
+}
+
+function BrandMark({ brand }: { brand: CardBrand }) {
+  if (brand === 'unknown') return <CardIcon className="input-icon" width={20} height={20} />
+  return <span className={`brand-mark brand-${brand}`}>{BRAND_LABELS[brand]}</span>
+}

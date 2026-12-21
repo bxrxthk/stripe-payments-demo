@@ -1,12 +1,12 @@
 package demo.payments.payment;
 
 public enum PaymentStatus {
-    /** Checkout Session created, customer has not paid yet. */
+    /** PaymentIntent created, the customer has not paid yet. */
     PENDING,
     SUCCEEDED,
     FAILED,
-    /** Customer left the Checkout page and the session timed out. */
-    EXPIRED,
+    /** The PaymentIntent was canceled before it was paid. */
+    CANCELED,
     PARTIALLY_REFUNDED,
     REFUNDED;
 

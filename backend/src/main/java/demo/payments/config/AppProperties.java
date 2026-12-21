@@ -8,5 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record AppProperties(
         @DefaultValue("http://localhost:5173") String frontendUrl,
         @DefaultValue("usd") String currency,
+        /** Demo sales tax in basis points (800 = 8%). A real shop would use Stripe Tax. */
+        @DefaultValue("800") int taxRateBps,
         @DefaultValue("http://localhost:5173") List<String> allowedOrigins) {
 }

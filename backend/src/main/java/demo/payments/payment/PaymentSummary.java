@@ -30,7 +30,7 @@ public record PaymentSummary(
                         refundedCount++;
                     }
                 }
-                case FAILED, EXPIRED -> failed++;
+                case FAILED, CANCELED -> failed++;
                 case PENDING -> pending++;
             }
         }

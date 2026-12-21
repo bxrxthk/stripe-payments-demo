@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
-import { InfoIcon } from '../components/Icons'
-import { ResultCard } from './SuccessPage'
 
 export function NotFoundPage() {
   return (
-    <ResultCard tone="neutral" icon={<InfoIcon />} title="Page not found" text="That page doesn't exist.">
-      <Link to="/" className="button button-primary">
-        Go to store
+    <div className="container narrow center-page">
+      <h1 className="title-md">Page not found</h1>
+      <p className="muted">That page doesn't exist, but the shop does.</p>
+      <Link to="/" className="btn btn-primary">
+        Go to the shop
       </Link>
-    </ResultCard>
+    </div>
   )
 }

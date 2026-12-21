@@ -8,12 +8,14 @@ import demo.payments.config.AppProperties;
 import demo.payments.payment.LineItem;
 import demo.payments.payment.Payment;
 import demo.payments.payment.PaymentRepository;
+import demo.payments.payment.PaymentView;
 import demo.payments.stripe.StripeGateway;
-import demo.payments.stripe.StripeGateway.CheckoutSessionRequest;
-import demo.payments.stripe.StripeGateway.CheckoutSessionResult;
+import demo.payments.stripe.StripeGateway.PaymentIntentRequest;
+import demo.payments.stripe.StripeGateway.PaymentIntentResult;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,26 +35,28 @@ public class CheckoutService {
         this.app = app;
     }
 
-    /** Rolls back the saved order if Stripe refuses the session, so no orphan records are left. */
+    /**
+     * Prices the bag on the server and opens a PaymentIntent for the total.
+     * The browser gets only the client secret; card details go from the
+     * Payment Element straight to Stripe and never reach this server.
+     * Rolls back the saved order if Stripe refuses, so no orphan records are left.
+     */
     @Transactional(rollbackFor = Exception.class)
-    public CheckoutSessionResponse createSession(CreateCheckoutRequest request) throws StripeException {
+    public CheckoutResponse createPaymentIntent(CreateCheckoutRequest request) throws StripeException {
         List<LineItem> items = toLineItems(request.items());
+        Payment payment = payments.save(Payment.pending(app.currency(), items, app.taxRateBps()));
 
-        // Save the order first so the webhook always has a record to update.
-        Payment payment = payments.save(Payment.pending(app.currency(), items));
+        String description = "Lumora order " + payment.getId() + ": " + items.stream()
+                .map(i -> i.getQuantity() + " x " + i.getName())
+                .collect(Collectors.joining(", "));
 
-        String base = app.frontendUrl();
-        CheckoutSessionResult session = stripe.createCheckoutSession(new CheckoutSessionRequest(
-                payment.getId(),
-                app.currency(),
-                items,
-                request.customerEmail(),
-                base + "/checkout/success?session_id={CHECKOUT_SESSION_ID}",
-                base + "/checkout/cancel?payment_id=" + payment.getId()));
+        PaymentIntentResult intent = stripe.createPaymentIntent(new PaymentIntentRequest(
+                payment.getId(), payment.getAmountTotal(), app.currency(), request.customerEmail(), description));
 
-        payment.attachCheckoutSession(session.sessionId());
+        payment.attachPaymentIntent(intent.paymentIntentId());
+        payment.setCustomer(request.customerEmail(), null);
         payments.save(payment);
-        return new CheckoutSessionResponse(payment.getId(), session.sessionId(), session.url());
+        return new CheckoutResponse(intent.clientSecret(), app.taxRateBps(), PaymentView.from(payment));
     }
 
     /** Merges duplicate products and prices every line from the server-side catalog. */
@@ -72,6 +76,6 @@ public class CheckoutService {
         }).toList();
     }
 
-    public record CheckoutSessionResponse(String paymentId, String sessionId, String url) {
+    public record CheckoutResponse(String clientSecret, int taxRateBps, PaymentView payment) {
     }
 }

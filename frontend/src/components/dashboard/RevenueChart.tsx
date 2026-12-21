@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import type { DayPoint } from '../../lib/dashboard'
+import { formatMoney } from '../../lib/money'
+
+const dayFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+const longFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+
+function compact(cents: number): string {
+  const dollars = cents / 100
+  if (dollars >= 1000) return `$${(dollars / 1000).toFixed(dollars >= 10_000 ? 0 : 1)}k`
+  return `$${Math.round(dollars)}`
+}
+
+function niceMax(value: number): number {
+  if (value <= 0) return 10_000
+  const pow = 10 ** Math.floor(Math.log10(value))
+  const step = [1, 2, 2.5, 5, 10].find((s) => s * pow >= value / 4)! * pow
+  return step * 4
+}
+
+/** Daily gross volume as an area chart with a crosshair tooltip, plus an accessible table view. */
+export function RevenueChart({ points }: { points: DayPoint[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(600)
+  const [hover, setHover] = useState<number | null>(null)
+  const [asTable, setAsTable] = useState(false)
+
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(280, entry.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [asTable])
+
+  const height = 240
+  const pad = { top: 16, right: 12, bottom: 28, left: 48 }
+  const innerW = width - pad.left - pad.right
+  const innerH = height - pad.top - pad.bottom
+  const max = niceMax(Math.max(...points.map((p) => p.gross)))
+  const x = (i: number) => pad.left + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW)
+  const y = (v: number) => pad.top + innerH - (v / max) * innerH
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.gross).toFixed(1)}`).join(' ')
+  const area = `${line} L${x(points.length - 1)},${pad.top + innerH} L${x(0)},${pad.top + innerH} Z`
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max)
+  const labelEvery = Math.ceil(points.length / Math.max(2, Math.floor(innerW / 70)))
+
+  function onMove(e: PointerEvent<SVGRectElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const rel = (e.clientX - rect.left) / rect.width
+    setHover(Math.max(0, Math.min(points.length - 1, Math.round(rel * (points.length - 1)))))
+  }
+
+  const h = hover !== null ? points[hover] : null
+
+  return (
+    <div className="chart">
+      <div className="chart-tools">
+        <button className="link-btn small" onClick={() => setAsTable((t) => !t)}>
+          {asTable ? 'Show chart' : 'Show as table'}
+        </button>
+      </div>
+      {asTable ? (
+        <div className="chart-table-wrap">
+          <table className="mini-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th className="right">Payments</th>
+                <th className="right">Gross volume</th>
+              </tr>
+            </thead>
+            <tbody>
+              {points.map((p) => (
+                <tr key={p.date.toISOString()}>
+                  <td>{dayFmt.format(p.date)}</td>
+                  <td className="right num">{p.count}</td>
+                  <td className="right num">{formatMoney(p.gross)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div ref={wrapRef} className="chart-canvas">
+          <svg width={width} height={height} role="img" aria-label="Daily gross volume">
+            <defs>
+              <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.2" />
+                <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {ticks.map((t) => (
+              <g key={t}>
+                <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="grid" />
+                <text x={pad.left - 10} y={y(t)} className="axis" textAnchor="end" dominantBaseline="middle">
+                  {compact(t)}
+                </text>
+              </g>
+            ))}
+            {points.map((p, i) =>
+              i % labelEvery === 0 || i === points.length - 1 ? (
+                <text key={i} x={x(i)} y={height - 8} className="axis" textAnchor="middle">
+                  {dayFmt.format(p.date)}
+                </text>
+              ) : null,
+            )}
+            <path d={area} fill="url(#area-fill)" className="area-in" />
+            <path d={line} className="series line-in" />
+            {h && hover !== null && (
+              <g>
+                <line x1={x(hover)} x2={x(hover)} y1={pad.top} y2={pad.top + innerH} className="crosshair" />
+                <circle cx={x(hover)} cy={y(h.gross)} r="5" className="dot" />
+              </g>
+            )}
+            <rect
+              x={pad.left}
+              y={pad.top}
+              width={innerW}
+              height={innerH}
+              fill="transparent"
+              onPointerMove={onMove}
+              onPointerLeave={() => setHover(null)}
+            />
+          </svg>
+          {h && hover !== null && (
+            <div
+              className="tooltip"
+              style={{
+                left: Math.min(Math.max(x(hover), 80), width - 80),
+                top: Math.max(y(h.gross) - 12, 8),
+              }}
+            >
+              <span className="tooltip-date">{longFmt.format(h.date)}</span>
+              <strong className="num">{formatMoney(h.gross)}</strong>
+              <span className="tooltip-sub">
+                {h.count} {h.count === 1 ? 'payment' : 'payments'}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

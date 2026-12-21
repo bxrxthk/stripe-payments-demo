@@ -1,10 +1,4 @@
-export type PaymentStatus =
-  | 'PENDING'
-  | 'SUCCEEDED'
-  | 'FAILED'
-  | 'EXPIRED'
-  | 'PARTIALLY_REFUNDED'
-  | 'REFUNDED'
+export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELED' | 'PARTIALLY_REFUNDED' | 'REFUNDED'
 
 export interface Product {
   id: string
@@ -26,6 +20,8 @@ export interface PaymentItem {
 export interface Payment {
   id: string
   status: PaymentStatus
+  subtotal: number
+  taxAmount: number
   amountTotal: number
   amountRefunded: number
   refundableAmount: number
@@ -41,22 +37,10 @@ export interface Payment {
   paidAt: string | null
 }
 
-export interface PaymentSummary {
-  currency: string
-  grossVolume: number
-  refundedVolume: number
-  netVolume: number
-  succeededCount: number
-  refundedCount: number
-  failedCount: number
-  pendingCount: number
-  successRate: number
-}
-
-export interface CheckoutSession {
-  paymentId: string
-  sessionId: string
-  url: string
+export interface CheckoutResponse {
+  clientSecret: string
+  taxRateBps: number
+  payment: Payment
 }
 
 export type RefundReason = 'requested_by_customer' | 'duplicate' | 'fraudulent'

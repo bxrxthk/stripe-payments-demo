@@ -6,6 +6,8 @@ import java.util.List;
 public record PaymentView(
         String id,
         PaymentStatus status,
+        long subtotal,
+        long taxAmount,
         long amountTotal,
         long amountRefunded,
         long refundableAmount,
@@ -27,6 +29,8 @@ public record PaymentView(
         return new PaymentView(
                 p.getId(),
                 p.getStatus(),
+                p.getSubtotal(),
+                p.getTaxAmount(),
                 p.getAmountTotal(),
                 p.getAmountRefunded(),
                 p.refundableAmount(),

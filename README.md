@@ -1,6 +1,6 @@
 # Stripe Payments Demo · Spring Boot + React
 
-A complete card-payment flow built on **Stripe Checkout**: a small storefront, a hosted checkout, webhook-confirmed orders, and a payments dashboard with full and partial refunds. Everything runs in **Stripe test mode**.
+A complete online-payment flow for a small store: a storefront, a gateway-style checkout built on the **Stripe Payment Element**, webhook-confirmed orders, and a merchant dashboard with refunds. Everything runs in **Stripe test mode**.
 
 "Lumora" is a made-up store used for the demo.
 
@@ -8,26 +8,25 @@ A complete card-payment flow built on **Stripe Checkout**: a small storefront, a
 
 | Area | What's implemented |
 | --- | --- |
-| Checkout | Stripe Checkout Sessions created on the server, with prices taken from a server-side catalog (the browser only sends product ids and quantities) |
-| Webhooks | `Stripe-Signature` verification on the raw request body, rejection of old timestamps, and duplicate-event protection |
-| Order status | Orders are marked paid only by the `checkout.session.completed` webhook, never by the redirect alone. The success page waits for that confirmation |
-| Refunds | Full and partial refunds through the Refunds API, with idempotency keys so a retried request never refunds twice. `charge.refunded` keeps the totals in sync |
-| Dashboard | Gross and net volume, success rate, a status filter, card brand and last 4, and a refund dialog |
-| Safety | Secrets only from environment variables, a guard that refuses live keys, RFC 9457 error responses, and CORS limited to the web app |
-| Quality | 15 backend tests (MockMvc + signed webhook payloads), 9 frontend tests (Vitest + Testing Library), CI on every push |
+| Checkout | Two-column checkout: order summary with a clear price breakdown (subtotal, shipping, payment fee, tax, total) beside the payment form. Prices and tax are calculated on the server from product ids, never trusted from the browser |
+| Payments | PaymentIntents with automatic payment methods. Card details go from Stripe's Payment Element straight to Stripe and never reach this server |
+| Webhooks | `Stripe-Signature` verification on the raw body, rejection of old timestamps, and duplicate-event protection. Orders are marked paid only by `payment_intent.succeeded`, never by the browser |
+| Refunds | Full and partial refunds with idempotency keys, so a retried request never refunds twice. `charge.refunded` keeps totals in sync |
+| Dashboard | Key numbers with change versus the previous period, daily volume chart (with a table view), balance estimate, payment outcomes, searchable and filterable payments list, payment detail panel with timeline, refund dialog |
+| UI | Responsive React + TypeScript, light and dark mode, keyboard-friendly dialogs, reduced-motion support |
+| Safety | Secrets only from environment variables, a guard that refuses live keys, RFC 9457 error responses, CORS limited to the web app |
+| Quality | 16 backend tests (MockMvc and signed webhook payloads), 15 frontend tests (Vitest and Testing Library), CI on every push |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[Customer browser] -->|React app| W[Web app<br/>Vite + React + TS]
-    W -->|/api/products<br/>/api/checkout/sessions| A[Payments API<br/>Spring Boot 3 · Java 21]
-    A -->|Checkout Sessions<br/>Refunds| S[(Stripe API)]
-    U -->|card details| C[Stripe Checkout<br/>hosted page]
-    C --> S
+    U[Customer browser] --> W[Web app<br/>React + TypeScript]
+    W -->|items| A[Payments API<br/>Spring Boot 3 · Java 21]
+    A -->|create PaymentIntent<br/>refunds| S[(Stripe API)]
+    W -->|card details via<br/>Payment Element| S
     S -->|signed webhook events| A
     A --> D[(H2 / any JPA database)]
-    W -->|/api/payments<br/>/api/payments/:id/refunds| A
 ```
 
 ### Payment flow
@@ -37,20 +36,17 @@ sequenceDiagram
     participant B as Browser
     participant API as Spring Boot API
     participant S as Stripe
-    B->>API: POST /api/checkout/sessions {items}
-    API->>API: price items from catalog, save PENDING order
-    API->>S: create Checkout Session (idempotency key)
-    S-->>API: session id + url
-    API-->>B: url
-    B->>S: customer pays on hosted Checkout
-    S-->>B: redirect to /checkout/success?session_id=...
-    S->>API: webhook checkout.session.completed (signed)
+    B->>API: POST /api/checkout/payment-intents {items}
+    API->>API: price items and tax from the catalog, save PENDING order
+    API->>S: create PaymentIntent (idempotency key)
+    S-->>API: client secret
+    API-->>B: client secret + order summary
+    B->>S: confirmPayment (Payment Element)
+    S->>API: webhook payment_intent.succeeded (signed)
     API->>API: verify signature, skip duplicates, mark SUCCEEDED
-    B->>API: GET /api/checkout/sessions/{id} (polls until paid)
-    API-->>B: order with status SUCCEEDED
+    B->>API: GET /api/checkout/payment-intents/{id} (polls until paid)
+    API-->>B: receipt
 ```
-
-Card numbers never reach this app: the customer types them on Stripe's hosted page, which keeps the app out of most PCI DSS scope.
 
 ## Project layout
 
@@ -58,14 +54,14 @@ Card numbers never reach this app: the customer types them on Stripe's hosted pa
 backend/                     Spring Boot API
   src/main/java/demo/payments/
     catalog/                 products and prices (server side)
-    checkout/                Checkout Session creation
+    checkout/                PaymentIntent creation
     payment/                 orders, refunds, dashboard endpoints
     stripe/                  StripeGateway interface + Stripe SDK implementation
     webhook/                 signature check and event handling
     demo/                    optional sample data ("demo" profile)
 frontend/                    React + TypeScript (Vite)
-  src/pages/                 store, success, cancel, dashboard
-  src/components/            layout, refund dialog, badges, product art
+  src/pages/                 shop, checkout, receipt, dashboard
+  src/components/            layout pieces, charts, dialogs, product art
   src/preview/               sample-data API for the static preview build
 docker-compose.yml           API + web app + Stripe CLI webhook forwarding
 ```
@@ -75,7 +71,7 @@ docker-compose.yml           API + web app + Stripe CLI webhook forwarding
 ### 1. Get Stripe test keys
 
 1. Create a free Stripe account and stay in **test mode**.
-2. Copy the secret key from **Developers → API keys** (it starts with `sk_test_`).
+2. From **Developers → API keys**, copy the secret key (`sk_test_...`) and the publishable key (`pk_test_...`).
 3. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli) and run `stripe login`.
 
 The API refuses to start with a live key.
@@ -86,10 +82,8 @@ The API refuses to start with a live key.
 cd backend
 export STRIPE_SECRET_KEY=sk_test_...
 export STRIPE_WEBHOOK_SECRET=whsec_...   # printed by the next step
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.profiles=demo   # "demo" adds two weeks of sample payments
 ```
-
-Add `-Dspring-boot.run.profiles=demo` to fill the dashboard with sample payments.
 
 ### 3. Forward webhooks
 
@@ -103,6 +97,7 @@ The CLI prints a `whsec_...` signing secret. Use it as `STRIPE_WEBHOOK_SECRET`.
 
 ```bash
 cd frontend
+cp .env.example .env.local      # add your pk_test_ key
 npm install
 npm run dev
 ```
@@ -112,7 +107,7 @@ Open http://localhost:5173, add a few items and pay with a test card.
 ### Or with Docker
 
 ```bash
-cp .env.example .env                                # add your sk_test_ key
+cp .env.example .env                                  # add your test keys
 docker compose run --rm stripe listen --print-secret  # copy into STRIPE_WEBHOOK_SECRET
 docker compose up --build
 ```
@@ -123,9 +118,9 @@ Then open http://localhost:3000.
 
 | Card number | Result |
 | --- | --- |
-| `4242 4242 4242 4242` | Payment succeeds |
-| `4000 0000 0000 9995` | Declined (insufficient funds) |
-| `4000 0025 0000 3155` | Asks for 3D Secure authentication |
+| `[REDACTED-PAN]` | Payment succeeds |
+| `[REDACTED-PAN]` | Asks for 3D Secure authentication |
+| `[REDACTED-PAN]` | Declined (insufficient funds) |
 
 Use any future expiry date, any CVC and any postcode.
 
@@ -134,33 +129,35 @@ Use any future expiry date, any CVC and any postcode.
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/products` | Catalog |
-| `POST` | `/api/checkout/sessions` | Create a Checkout Session `{items:[{productId,quantity}], customerEmail?}` |
-| `GET` | `/api/checkout/sessions/{sessionId}` | Order status for the success page |
+| `POST` | `/api/checkout/payment-intents` | Price the bag and create a PaymentIntent `{items:[{productId,quantity}], customerEmail?}` |
+| `GET` | `/api/checkout/payment-intents/{id}` | Order status for the receipt page |
 | `POST` | `/api/webhooks/stripe` | Stripe webhook endpoint |
 | `GET` | `/api/payments?status=` | Payments, newest first |
 | `GET` | `/api/payments/summary` | Volumes, counts and success rate |
+| `GET` | `/api/payments/timeseries?days=14` | Successful volume per day |
 | `POST` | `/api/payments/{id}/refunds` | Refund `{amount?, reason?}`. Send an `Idempotency-Key` header |
 | `GET` | `/api/payments/{id}/refunds` | Refunds for a payment |
 
 Errors use RFC 9457 problem documents with a stable `code`, for example `amount_too_high` or `not_refundable`.
 
-Webhook events handled: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`.
+Webhook events handled: `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, `charge.refunded`.
 
 ## Tests
 
 ```bash
-cd backend && mvn test        # checkout, webhook signatures, duplicates, refunds
-cd frontend && npm test       # money formatting, cart logic, dashboard
+cd backend && mvn test        # checkout pricing, webhook signatures, duplicates, refunds
+cd frontend && npm test       # money and card helpers, cart logic, payments page
 ```
 
 Webhook tests sign payloads with HMAC-SHA256 exactly as Stripe does, so signature verification is tested for real.
 
 ## Static preview
 
-`npm run build:preview` builds the web app with an in-memory sample API instead of the backend, so the UI can be shown anywhere without keys. It's for showing the interface only. The real flow needs the API and Stripe.
+`npm run build:preview` builds the web app against an in-memory sample API instead of the backend, so the interface can be shown without keys. The preview uses a sample card form for demonstration only; the real app uses Stripe's Payment Element.
 
 ## Going further
 
 - Swap H2 for PostgreSQL by setting `DATABASE_URL` and adding the driver.
+- Use Stripe Tax instead of the fixed demo tax rate.
 - Add Stripe Billing for subscriptions, or Connect for marketplace payouts.
 - Deploy the API to AWS (ECS or Elastic Beanstalk) with secrets in AWS Secrets Manager.

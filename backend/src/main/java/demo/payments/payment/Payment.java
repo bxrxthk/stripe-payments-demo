@@ -19,15 +19,12 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "payments", indexes = {
-        @Index(name = "idx_payment_session", columnList = "checkoutSessionId", unique = true),
-        @Index(name = "idx_payment_intent", columnList = "paymentIntentId")
+        @Index(name = "idx_payment_intent", columnList = "paymentIntentId", unique = true)
 })
 public class Payment {
 
     @Id
     private String id;
-
-    private String checkoutSessionId;
 
     private String paymentIntentId;
 
@@ -36,6 +33,10 @@ public class Payment {
     private PaymentStatus status;
 
     /** Amounts are in the currency's smallest unit (cents for USD), as Stripe uses them. */
+    private long subtotal;
+
+    private long taxAmount;
+
     private long amountTotal;
 
     private long amountRefunded;
@@ -70,50 +71,56 @@ public class Payment {
     protected Payment() {
     }
 
-    public static Payment pending(String currency, List<LineItem> items) {
+    public static Payment pending(String currency, List<LineItem> items, int taxRateBps) {
         Payment p = new Payment();
         p.id = "pay_" + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
         p.status = PaymentStatus.PENDING;
         p.currency = currency;
         p.lineItems = new ArrayList<>(items);
-        p.amountTotal = items.stream().mapToLong(LineItem::subtotal).sum();
+        p.subtotal = items.stream().mapToLong(LineItem::subtotal).sum();
+        p.taxAmount = Math.round(p.subtotal * taxRateBps / 10_000.0);
+        p.amountTotal = p.subtotal + p.taxAmount;
         p.createdAt = Instant.now();
         p.updatedAt = p.createdAt;
         return p;
     }
 
-    public void attachCheckoutSession(String sessionId) {
-        this.checkoutSessionId = sessionId;
+    public void attachPaymentIntent(String paymentIntentId) {
+        this.paymentIntentId = paymentIntentId;
         touch();
     }
 
-    public void markSucceeded(String paymentIntentId, Long amountTotal, String email, String name) {
+    public void markSucceeded(Long amountReceived, String email, String name) {
         if (status != PaymentStatus.PENDING && status != PaymentStatus.FAILED) {
             return; // already moved on (for example refunded); never step backwards
         }
         this.status = PaymentStatus.SUCCEEDED;
-        this.paymentIntentId = paymentIntentId;
-        if (amountTotal != null) {
-            this.amountTotal = amountTotal;
+        if (amountReceived != null && amountReceived > 0) {
+            this.amountTotal = amountReceived;
         }
-        this.customerEmail = email;
-        this.customerName = name;
+        if (email != null) {
+            this.customerEmail = email;
+        }
+        if (name != null) {
+            this.customerName = name;
+        }
         this.paidAt = Instant.now();
         this.failureMessage = null;
         touch();
     }
 
+    /** A declined attempt. The customer can still retry on the same PaymentIntent. */
     public void markFailed(String message) {
-        if (status == PaymentStatus.PENDING) {
+        if (status == PaymentStatus.PENDING || status == PaymentStatus.FAILED) {
             this.status = PaymentStatus.FAILED;
             this.failureMessage = message;
             touch();
         }
     }
 
-    public void markExpired() {
-        if (status == PaymentStatus.PENDING) {
-            this.status = PaymentStatus.EXPIRED;
+    public void markCanceled() {
+        if (status == PaymentStatus.PENDING || status == PaymentStatus.FAILED) {
+            this.status = PaymentStatus.CANCELED;
             touch();
         }
     }
@@ -134,6 +141,15 @@ public class Payment {
         touch();
     }
 
+    public void setCustomer(String email, String name) {
+        if (email != null && !email.isBlank()) {
+            this.customerEmail = email;
+        }
+        if (name != null && !name.isBlank()) {
+            this.customerName = name;
+        }
+    }
+
     public long refundableAmount() {
         return status.isRefundable() ? amountTotal - amountRefunded : 0;
     }
@@ -146,8 +162,12 @@ public class Payment {
         return id;
     }
 
-    public String getCheckoutSessionId() {
-        return checkoutSessionId;
+    public long getSubtotal() {
+        return subtotal;
+    }
+
+    public long getTaxAmount() {
+        return taxAmount;
     }
 
     public String getPaymentIntentId() {

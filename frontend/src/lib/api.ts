@@ -1,4 +1,4 @@
-import type { CheckoutSession, Payment, PaymentStatus, PaymentSummary, Product, RefundReason } from './types'
+import type { CheckoutResponse, Payment, Product, RefundReason } from './types'
 
 export class ApiError extends Error {
   constructor(
@@ -30,19 +30,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   products: () => request<Product[]>('/api/products'),
 
-  createCheckout: (items: { productId: string; quantity: number }[], customerEmail?: string) =>
-    request<CheckoutSession>('/api/checkout/sessions', {
+  createPaymentIntent: (items: { productId: string; quantity: number }[], customerEmail?: string) =>
+    request<CheckoutResponse>('/api/checkout/payment-intents', {
       method: 'POST',
       body: JSON.stringify({ items, customerEmail: customerEmail || undefined }),
     }),
 
-  checkoutSession: (sessionId: string) =>
-    request<Payment>(`/api/checkout/sessions/${encodeURIComponent(sessionId)}`),
+  paymentByIntent: (paymentIntentId: string) =>
+    request<Payment>(`/api/checkout/payment-intents/${encodeURIComponent(paymentIntentId)}`),
 
-  payments: (status?: PaymentStatus) =>
-    request<Payment[]>(status ? `/api/payments?status=${status}` : '/api/payments'),
-
-  summary: () => request<PaymentSummary>('/api/payments/summary'),
+  payments: () => request<Payment[]>('/api/payments'),
 
   refund: (paymentId: string, amount: number | undefined, reason: RefundReason, idempotencyKey: string) =>
     request<Payment>(`/api/payments/${encodeURIComponent(paymentId)}/refunds`, {

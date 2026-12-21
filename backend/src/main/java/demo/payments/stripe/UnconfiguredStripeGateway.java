@@ -15,7 +15,7 @@ public class UnconfiguredStripeGateway implements StripeGateway {
     }
 
     @Override
-    public CheckoutSessionResult createCheckoutSession(CheckoutSessionRequest request) {
+    public PaymentIntentResult createPaymentIntent(PaymentIntentRequest request) {
         throw notConfigured();
     }
 

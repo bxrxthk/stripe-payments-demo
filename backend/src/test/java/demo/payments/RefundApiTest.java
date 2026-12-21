@@ -51,9 +51,9 @@ class RefundApiTest {
     void setUp() {
         refunds.deleteAll();
         payments.deleteAll();
-        Payment p = Payment.pending("usd", List.of(new LineItem("desk-mat", "Felt Desk Mat", 4500, 2)));
-        p.attachCheckoutSession("cs_test_refund");
-        p.markSucceeded("pi_test_refund", null, "buyer@example.com", "Test Buyer");
+        Payment p = Payment.pending("usd", List.of(new LineItem("desk-mat", "Felt Desk Mat", 4500, 2)), 0);
+        p.attachPaymentIntent("pi_test_refund");
+        p.markSucceeded(null, "buyer@example.com", "Test Buyer");
         paid = payments.save(p);
     }
 
@@ -99,7 +99,7 @@ class RefundApiTest {
 
     @Test
     void cannotRefundUnpaidPayment() throws Exception {
-        Payment pending = Payment.pending("usd", List.of(new LineItem("plant-pot", "Terra Planter", 2900, 1)));
+        Payment pending = Payment.pending("usd", List.of(new LineItem("plant-pot", "Terra Planter", 2900, 1)), 0);
         pending = payments.save(pending);
 
         mvc.perform(post("/api/payments/{id}/refunds", pending.getId())
@@ -114,6 +114,10 @@ class RefundApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.grossVolume").value(9000))
                 .andExpect(jsonPath("$.succeededCount").value(1));
+        mvc.perform(get("/api/payments/timeseries?days=7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$[6].grossVolume").value(9000));
         assertThat(payments.count()).isEqualTo(1);
     }
 }

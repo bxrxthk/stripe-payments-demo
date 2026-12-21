@@ -17,7 +17,10 @@ services:
       retries: 20
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY}
     ports:
       - "3000:80"
     depends_on:
@@ -27,7 +30,7 @@ services:
   stripe:
     image: stripe/stripe-cli:latest
     command: listen --forward-to http://backend:8080/api/webhooks/stripe
-      --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.payment_failed,charge.refunded
+      --events payment_intent.succeeded,payment_intent.payment_failed,payment_intent.canceled,charge.refunded
     environment:
       STRIPE_API_KEY: ${STRIPE_SECRET_KEY}
     depends_on:

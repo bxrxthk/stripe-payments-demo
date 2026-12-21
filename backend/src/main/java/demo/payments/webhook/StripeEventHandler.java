@@ -6,7 +6,6 @@ import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.StripeObject;
-import com.stripe.model.checkout.Session;
 import demo.payments.payment.Payment;
 import demo.payments.payment.PaymentRepository;
 import demo.payments.stripe.StripeGateway;
@@ -43,15 +42,11 @@ public class StripeEventHandler {
         }
 
         switch (event.getType()) {
-            case "checkout.session.completed", "checkout.session.async_payment_succeeded" ->
-                    readObject(event, Session.class).ifPresent(this::onSessionPaid);
-            case "checkout.session.async_payment_failed" ->
-                    readObject(event, Session.class).ifPresent(s -> findBySession(s)
-                            .ifPresent(p -> p.markFailed("The payment could not be completed")));
-            case "checkout.session.expired" ->
-                    readObject(event, Session.class).ifPresent(s -> findBySession(s).ifPresent(Payment::markExpired));
+            case "payment_intent.succeeded" -> readObject(event, PaymentIntent.class).ifPresent(this::onSucceeded);
             case "payment_intent.payment_failed" ->
                     readObject(event, PaymentIntent.class).ifPresent(this::onPaymentFailed);
+            case "payment_intent.canceled" ->
+                    readObject(event, PaymentIntent.class).ifPresent(pi -> find(pi).ifPresent(Payment::markCanceled));
             case "charge.refunded" -> readObject(event, Charge.class).ifPresent(this::onChargeRefunded);
             default -> log.debug("Ignoring event type {}", event.getType());
         }
@@ -60,27 +55,16 @@ public class StripeEventHandler {
         return true;
     }
 
-    private void onSessionPaid(Session session) {
-        if (!"paid".equals(session.getPaymentStatus())) {
-            // Delayed methods (bank debits) finish later with async_payment_succeeded.
-            return;
-        }
-        findBySession(session).ifPresentOrElse(payment -> {
-            Session.CustomerDetails customer = session.getCustomerDetails();
-            payment.markSucceeded(session.getPaymentIntent(), session.getAmountTotal(),
-                    customer != null ? customer.getEmail() : null,
-                    customer != null ? customer.getName() : null);
+    private void onSucceeded(PaymentIntent intent) {
+        find(intent).ifPresentOrElse(payment -> {
+            payment.markSucceeded(intent.getAmountReceived(), intent.getReceiptEmail(), null);
             attachCard(payment);
-        }, () -> log.warn("No payment found for checkout session {}", session.getId()));
+        }, () -> log.warn("No payment found for PaymentIntent {}", intent.getId()));
     }
 
     private void onPaymentFailed(PaymentIntent intent) {
         String message = intent.getLastPaymentError() != null ? intent.getLastPaymentError().getMessage() : null;
-        String paymentId = intent.getMetadata() != null ? intent.getMetadata().get("payment_id") : null;
-        Optional<Payment> payment = paymentId != null
-                ? payments.findById(paymentId)
-                : payments.findByPaymentIntentId(intent.getId());
-        payment.ifPresent(p -> p.markFailed(message != null ? message : "The card was declined"));
+        find(intent).ifPresent(p -> p.markFailed(message != null ? message : "The card was declined"));
     }
 
     private void onChargeRefunded(Charge charge) {
@@ -88,23 +72,22 @@ public class StripeEventHandler {
                 .ifPresent(p -> p.applyRefundedAmount(charge.getAmountRefunded()));
     }
 
-    private Optional<Payment> findBySession(Session session) {
-        Optional<Payment> bySession = payments.findByCheckoutSessionId(session.getId());
-        if (bySession.isPresent() || session.getClientReferenceId() == null) {
-            return bySession;
+    private Optional<Payment> find(PaymentIntent intent) {
+        Optional<Payment> byIntent = payments.findByPaymentIntentId(intent.getId());
+        if (byIntent.isPresent() || intent.getMetadata() == null) {
+            return byIntent;
         }
-        return payments.findById(session.getClientReferenceId());
+        String paymentId = intent.getMetadata().get("payment_id");
+        return paymentId == null ? Optional.empty() : payments.findById(paymentId);
     }
 
     private void attachCard(Payment payment) {
-        if (payment.getPaymentIntentId() == null) {
-            return;
-        }
         try {
             CardDetails card = stripe.findCardDetails(payment.getPaymentIntentId());
             if (card.last4() != null) {
                 payment.setCard(card.brand(), card.last4());
             }
+            payment.setCustomer(null, card.holderName());
         } catch (Exception e) {
             // Card details are nice to have; the payment itself is already recorded.
             log.warn("Could not load card details for {}: {}", payment.getPaymentIntentId(), e.getMessage());

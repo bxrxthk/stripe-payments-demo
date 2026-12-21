@@ -1,28 +1,23 @@
 import type { PaymentStatus } from '../lib/types'
 
-const LABELS: Record<PaymentStatus, string> = {
-  PENDING: 'Pending',
+export const STATUS_LABELS: Record<PaymentStatus, string> = {
+  PENDING: 'Incomplete',
   SUCCEEDED: 'Succeeded',
   FAILED: 'Failed',
-  EXPIRED: 'Expired',
+  CANCELED: 'Canceled',
   PARTIALLY_REFUNDED: 'Partial refund',
   REFUNDED: 'Refunded',
 }
 
-const TONES: Record<PaymentStatus, string> = {
-  PENDING: 'neutral',
+export const STATUS_TONES: Record<PaymentStatus, 'success' | 'danger' | 'neutral' | 'info' | 'warning'> = {
+  PENDING: 'warning',
   SUCCEEDED: 'success',
   FAILED: 'danger',
-  EXPIRED: 'neutral',
+  CANCELED: 'neutral',
   PARTIALLY_REFUNDED: 'info',
   REFUNDED: 'info',
 }
 
 export function StatusBadge({ status }: { status: PaymentStatus }) {
-  return (
-    <span className={`badge badge-${TONES[status]}`}>
-      <span className="badge-dot" aria-hidden="true" />
-      {LABELS[status]}
-    </span>
-  )
+  return <span className={`chip chip-${STATUS_TONES[status]}`}>{STATUS_LABELS[status]}</span>
 }

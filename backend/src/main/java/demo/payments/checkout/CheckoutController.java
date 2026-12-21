@@ -1,7 +1,7 @@
 package demo.payments.checkout;
 
 import com.stripe.exception.StripeException;
-import demo.payments.checkout.CheckoutService.CheckoutSessionResponse;
+import demo.payments.checkout.CheckoutService.CheckoutResponse;
 import demo.payments.common.ApiException;
 import demo.payments.payment.PaymentRepository;
 import demo.payments.payment.PaymentView;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/checkout/sessions")
+@RequestMapping("/api/checkout/payment-intents")
 public class CheckoutController {
 
     private final CheckoutService checkoutService;
@@ -29,18 +29,18 @@ public class CheckoutController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CheckoutSessionResponse create(@Valid @RequestBody CreateCheckoutRequest request) throws StripeException {
-        return checkoutService.createSession(request);
+    public CheckoutResponse create(@Valid @RequestBody CreateCheckoutRequest request) throws StripeException {
+        return checkoutService.createPaymentIntent(request);
     }
 
     /**
-     * Used by the success page. It reads our own record, which the webhook keeps up to date,
-     * instead of trusting the redirect: a redirect alone does not prove the customer paid.
+     * Used by the receipt page. It reads our own record, which the webhook keeps up to date,
+     * instead of trusting the browser: only the signed webhook proves the customer paid.
      */
-    @GetMapping("/{sessionId}")
-    public PaymentView get(@PathVariable String sessionId) {
-        return payments.findByCheckoutSessionId(sessionId)
+    @GetMapping("/{paymentIntentId}")
+    public PaymentView get(@PathVariable String paymentIntentId) {
+        return payments.findByPaymentIntentId(paymentIntentId)
                 .map(PaymentView::from)
-                .orElseThrow(() -> ApiException.notFound("Checkout session"));
+                .orElseThrow(() -> ApiException.notFound("Payment"));
     }
 }

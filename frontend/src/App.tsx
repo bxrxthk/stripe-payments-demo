@@ -1,30 +1,41 @@
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
-import { Layout } from './components/Layout'
+import { CheckoutLayout } from './layouts/CheckoutLayout'
+import { DashboardLayout } from './layouts/DashboardLayout'
+import { ShopLayout } from './layouts/ShopLayout'
 import { CartProvider } from './lib/CartContext'
 import { PREVIEW } from './lib/env'
-import { CancelPage } from './pages/CancelPage'
-import { DashboardPage } from './pages/DashboardPage'
+import { ThemeProvider } from './lib/theme'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { StorePage } from './pages/StorePage'
-import { SuccessPage } from './pages/SuccessPage'
+import { ReceiptPage } from './pages/ReceiptPage'
+import { ShopPage } from './pages/ShopPage'
+import { OverviewPage } from './pages/dashboard/OverviewPage'
+import { PaymentsPage } from './pages/dashboard/PaymentsPage'
 
 // The static preview runs inside a frame, so it keeps routes in memory instead of the address bar.
 const Router = PREVIEW ? MemoryRouter : BrowserRouter
 
 export default function App() {
   return (
-    <CartProvider>
-      <Router>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<StorePage />} />
-            <Route path="checkout/success" element={<SuccessPage />} />
-            <Route path="checkout/cancel" element={<CancelPage />} />
-            <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Router>
-    </CartProvider>
+    <ThemeProvider>
+      <CartProvider>
+        <Router>
+          <Routes>
+            <Route element={<ShopLayout />}>
+              <Route index element={<ShopPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+            <Route element={<CheckoutLayout />}>
+              <Route path="checkout" element={<CheckoutPage />} />
+              <Route path="checkout/complete" element={<ReceiptPage />} />
+            </Route>
+            <Route path="dashboard" element={<DashboardLayout />}>
+              <Route index element={<OverviewPage />} />
+              <Route path="payments" element={<PaymentsPage />} />
+            </Route>
+          </Routes>
+        </Router>
+      </CartProvider>
+    </ThemeProvider>
   )
 }

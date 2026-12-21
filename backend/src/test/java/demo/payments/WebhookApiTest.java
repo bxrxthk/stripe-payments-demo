@@ -53,26 +53,26 @@ class WebhookApiTest {
     void setUp() throws Exception {
         payments.deleteAll();
         processedEvents.deleteAll();
-        payment = Payment.pending("usd", List.of(new LineItem("desk-lamp", "Halo Desk Lamp", 8900, 1)));
-        payment.attachCheckoutSession("cs_test_abc");
+        payment = Payment.pending("usd", List.of(new LineItem("desk-lamp", "Halo Desk Lamp", 8900, 1)), 0);
+        payment.attachPaymentIntent("pi_test_abc");
         payment = payments.save(payment);
-        when(stripe.findCardDetails(anyString())).thenReturn(new CardDetails("visa", "4242"));
+        when(stripe.findCardDetails(anyString())).thenReturn(new CardDetails("visa", "4242", "Test Buyer"));
     }
 
     @Test
-    void completedCheckoutMarksPaymentSucceeded() throws Exception {
-        send(sessionCompleted("evt_1")).andExpect(status().isOk()).andExpect(jsonPath("$.duplicate").value(false));
+    void succeededPaymentIntentMarksPaymentSucceeded() throws Exception {
+        send(intentSucceeded("evt_1")).andExpect(status().isOk()).andExpect(jsonPath("$.duplicate").value(false));
 
         Payment updated = payments.findById(payment.getId()).orElseThrow();
         assertThat(updated.getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
-        assertThat(updated.getPaymentIntentId()).isEqualTo("pi_test_abc");
         assertThat(updated.getCustomerEmail()).isEqualTo("buyer@example.com");
+        assertThat(updated.getCustomerName()).isEqualTo("Test Buyer");
         assertThat(updated.getCardLast4()).isEqualTo("4242");
     }
 
     @Test
     void duplicateEventsAreProcessedOnce() throws Exception {
-        String event = sessionCompleted("evt_dup");
+        String event = intentSucceeded("evt_dup");
         send(event).andExpect(status().isOk());
         send(event).andExpect(status().isOk()).andExpect(jsonPath("$.duplicate").value(true));
 
@@ -81,7 +81,7 @@ class WebhookApiTest {
 
     @Test
     void rejectsInvalidSignature() throws Exception {
-        String event = sessionCompleted("evt_bad");
+        String event = intentSucceeded("evt_bad");
         mvc.perform(post("/api/webhooks/stripe")
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Stripe-Signature", StripeSignatures.sign(event, "whsec_wrong"))
@@ -94,7 +94,7 @@ class WebhookApiTest {
 
     @Test
     void rejectsStaleTimestamps() throws Exception {
-        String event = sessionCompleted("evt_old");
+        String event = intentSucceeded("evt_old");
         long anHourAgo = Instant.now().minusSeconds(3600).getEpochSecond();
         mvc.perform(post("/api/webhooks/stripe")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -105,7 +105,7 @@ class WebhookApiTest {
 
     @Test
     void chargeRefundedUpdatesRefundedAmount() throws Exception {
-        send(sessionCompleted("evt_paid")).andExpect(status().isOk());
+        send(intentSucceeded("evt_paid")).andExpect(status().isOk());
         send(chargeRefunded("evt_refund", 3000)).andExpect(status().isOk());
 
         Payment updated = payments.findById(payment.getId()).orElseThrow();
@@ -117,12 +117,27 @@ class WebhookApiTest {
     }
 
     @Test
-    void expiredSessionMarksPaymentExpired() throws Exception {
-        send(event("evt_exp", "checkout.session.expired", """
-                {"id":"cs_test_abc","object":"checkout.session","payment_status":"unpaid","status":"expired"}
+    void declinedThenRetriedPaymentEndsSucceeded() throws Exception {
+        send(event("evt_fail", "payment_intent.payment_failed", """
+                {"id":"pi_test_abc","object":"payment_intent","status":"requires_payment_method",
+                 "metadata":{"payment_id":"%s"},
+                 "last_payment_error":{"type":"card_error","code":"card_declined","message":"Your card was declined."}}
+                """.formatted(payment.getId()))).andExpect(status().isOk());
+        Payment failed = payments.findById(payment.getId()).orElseThrow();
+        assertThat(failed.getStatus()).isEqualTo(PaymentStatus.FAILED);
+        assertThat(failed.getFailureMessage()).isEqualTo("Your card was declined.");
+
+        send(intentSucceeded("evt_retry_ok")).andExpect(status().isOk());
+        assertThat(payments.findById(payment.getId()).orElseThrow().getStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+    }
+
+    @Test
+    void canceledPaymentIntentMarksPaymentCanceled() throws Exception {
+        send(event("evt_cancel", "payment_intent.canceled", """
+                {"id":"pi_test_abc","object":"payment_intent","status":"canceled"}
                 """)).andExpect(status().isOk());
 
-        assertThat(payments.findById(payment.getId()).orElseThrow().getStatus()).isEqualTo(PaymentStatus.EXPIRED);
+        assertThat(payments.findById(payment.getId()).orElseThrow().getStatus()).isEqualTo(PaymentStatus.CANCELED);
     }
 
     private ResultActions send(String payload) throws Exception {
@@ -132,12 +147,11 @@ class WebhookApiTest {
                 .content(payload));
     }
 
-    private String sessionCompleted(String eventId) {
-        return event(eventId, "checkout.session.completed", """
-                {"id":"cs_test_abc","object":"checkout.session","payment_status":"paid","status":"complete",
-                 "payment_intent":"pi_test_abc","amount_total":8900,"currency":"usd",
-                 "client_reference_id":"%s",
-                 "customer_details":{"email":"buyer@example.com","name":"Test Buyer"}}
+    private String intentSucceeded(String eventId) {
+        return event(eventId, "payment_intent.succeeded", """
+                {"id":"pi_test_abc","object":"payment_intent","status":"succeeded","amount":8900,
+                 "amount_received":8900,"currency":"usd","receipt_email":"buyer@example.com",
+                 "metadata":{"payment_id":"%s"}}
                 """.formatted(payment.getId()));
     }
 
