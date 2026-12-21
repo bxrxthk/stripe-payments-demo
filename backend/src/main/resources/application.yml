@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: payments-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:payments;DB_CLOSE_DELAY=-1}
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+# Secrets come only from the environment. Never commit real values.
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  currency: usd
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
