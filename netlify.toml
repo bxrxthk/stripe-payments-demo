@@ -1,0 +1,21 @@
+# Hosts the static demo (sample data, no backend, no Stripe keys) on Netlify.
+# The real app with Stripe test mode runs locally or with docker compose; see README.
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build:preview"
+  publish = "dist-preview"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

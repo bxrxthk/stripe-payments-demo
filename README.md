@@ -155,6 +155,8 @@ Webhook tests sign payloads with HMAC-SHA256 exactly as Stripe does, so signatur
 
 `npm run build:preview` builds the web app against an in-memory sample API instead of the backend, so the interface can be shown without keys. The preview uses a sample card form for demonstration only; the real app uses Stripe's Payment Element.
 
+To host this preview, `netlify.toml` is set up for Netlify: import the repository in Netlify and it builds `frontend` with `npm run build:preview` and serves `frontend/dist-preview`. No environment variables or keys are needed.
+
 ## Going further
 
 - Swap H2 for PostgreSQL by setting `DATABASE_URL` and adding the driver.
