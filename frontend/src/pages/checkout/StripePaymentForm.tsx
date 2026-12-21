@@ -21,7 +21,7 @@ function appearance(dark: boolean): Appearance {
       colorBackground: dark ? '#141a26' : '#ffffff',
       colorText: dark ? '#eef1f7' : '#0b1220',
       colorDanger: dark ? '#ff7a72' : '#d4352b',
-      fontFamily: '"Plus Jakarta Sans Variable", system-ui, sans-serif',
+      fontFamily: '"Inter Variable", system-ui, sans-serif',
       borderRadius: '12px',
       spacingUnit: '4px',
     },

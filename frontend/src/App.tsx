@@ -9,8 +9,8 @@ import { CheckoutPage } from './pages/CheckoutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ReceiptPage } from './pages/ReceiptPage'
 import { ShopPage } from './pages/ShopPage'
-import { OverviewPage } from './pages/dashboard/OverviewPage'
-import { PaymentsPage } from './pages/dashboard/PaymentsPage'
+import { TrendsPage } from './pages/dashboard/TrendsPage'
+import { WorkspacePage } from './pages/dashboard/WorkspacePage'
 
 // The static preview runs inside a frame, so it keeps routes in memory instead of the address bar.
 const Router = PREVIEW ? MemoryRouter : BrowserRouter
@@ -30,8 +30,9 @@ export default function App() {
               <Route path="checkout/complete" element={<ReceiptPage />} />
             </Route>
             <Route path="dashboard" element={<DashboardLayout />}>
-              <Route index element={<OverviewPage />} />
-              <Route path="payments" element={<PaymentsPage />} />
+              <Route index element={<WorkspacePage />} />
+              <Route path="payments" element={<WorkspacePage />} />
+              <Route path="trends" element={<TrendsPage />} />
             </Route>
           </Routes>
         </Router>

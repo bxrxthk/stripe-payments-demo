@@ -92,7 +92,7 @@ export function ReceiptPage() {
           The payment hasn't been confirmed yet. If you're running locally, check that the Stripe CLI is forwarding
           webhooks.
         </p>
-        <Link to="/dashboard/payments" className="btn btn-secondary">
+        <Link to="/dashboard" className="btn btn-secondary">
           Open payments
         </Link>
       </div>

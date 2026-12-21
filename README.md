@@ -12,7 +12,7 @@ A complete online-payment flow for a small store: a storefront, a gateway-style 
 | Payments | PaymentIntents with automatic payment methods. Card details go from Stripe's Payment Element straight to Stripe and never reach this server |
 | Webhooks | `Stripe-Signature` verification on the raw body, rejection of old timestamps, and duplicate-event protection. Orders are marked paid only by `payment_intent.succeeded`, never by the browser |
 | Refunds | Full and partial refunds with idempotency keys, so a retried request never refunds twice. `charge.refunded` keeps totals in sync |
-| Dashboard | Key numbers with change versus the previous period, daily volume chart (with a table view), balance estimate, payment outcomes, searchable and filterable payments list, payment detail panel with timeline, refund dialog |
+| Dashboard | Opens on the payments list with the selected payment beside it; a summary sentence that always adds up to the rows shown; period, search and outcome filters; refunds (full or partial) right in the payment record, showing what goes back and what you keep before you confirm; a Trends page with daily volume (with a table view) and how payments ended. Layout adapts to the space it has, from phones to wide screens |
 | UI | Responsive React + TypeScript, light and dark mode, keyboard-friendly dialogs, reduced-motion support |
 | Safety | Secrets only from environment variables, a guard that refuses live keys, RFC 9457 error responses, CORS limited to the web app |
 | Quality | 16 backend tests (MockMvc and signed webhook payloads), 15 frontend tests (Vitest and Testing Library), CI on every push |
