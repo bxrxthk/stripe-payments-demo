@@ -6966,3 +6966,23 @@ body {
 .ov-full-card .chart-tools {
   top: -50px;
 }
+
+/* Card network marks on the live card */
+.lc-brand {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+}
+.card-mark {
+  display: block;
+  width: auto;
+}
+.lc-brand .card-mark {
+  color: #fff;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+.card-mark-text {
+  font: 800 16px/1 var(--r5-disp);
+  font-stretch: 90%;
+  letter-spacing: 0.02em;
+}

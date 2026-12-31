@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { PointerEvent } from 'react'
 import type { CardBrand } from '../../lib/card'
+import { CardMark } from '../../components/CardMark'
 
 export type PayMethod = 'card' | 'upi' | 'wallet'
 
@@ -27,14 +28,6 @@ export const EMPTY_PREVIEW: PayPreview = {
   upi: '',
 }
 
-const BRAND: Record<CardBrand, string> = {
-  visa: 'VISA',
-  mastercard: 'Mastercard',
-  amex: 'AMEX',
-  discover: 'Discover',
-  rupay: 'RuPay',
-  unknown: '',
-}
 
 /** Card number with the digits typed so far and dots for the rest, in groups of four. */
 function maskedNumber(value: string, brand: CardBrand) {
@@ -106,7 +99,7 @@ export function LiveCard({ preview, amount }: { preview: PayPreview; amount: str
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -10, opacity: 0 }}
                     >
-                      {BRAND[preview.brand] || 'Test card'}
+                      {preview.brand === 'unknown' ? 'Test card' : <CardMark brand={preview.brand} size={preview.brand === 'visa' ? 34 : 30} />}
                     </motion.span>
                   </AnimatePresence>
                 </div>
