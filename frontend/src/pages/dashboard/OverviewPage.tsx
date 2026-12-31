@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
 import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
-import { Coin } from '../../components/dashboard/Coin'
+import { CoinPhoto } from '../../components/dashboard/CoinPhoto'
 import { CoinLoader } from '../../components/Spinner'
 import { ChartIcon, ListIcon, StoreIcon, UndoIcon } from '../../components/Icons'
 import { CountUp } from '../../components/motion/CountUp'
@@ -30,9 +30,9 @@ const DAY = 86_400_000
 
 // Sample conversion rates for the demo, shown as such on the page.
 const CURRENCIES = [
-  { code: 'USD', name: 'US dollar', locale: 'en-US', rate: 1, metal: 'brass' as const, sign: '$', tone: 'usd' },
-  { code: 'EUR', name: 'Euro', locale: 'de-DE', rate: 0.92, metal: 'euro' as const, sign: '€', tone: 'eur' },
-  { code: 'INR', name: 'Indian rupee', locale: 'en-IN', rate: 85.45, metal: 'rupee' as const, sign: '₹', tone: 'inr' },
+  { code: 'USD' as const, name: 'US dollar', locale: 'en-US', rate: 1, tone: 'usd' },
+  { code: 'EUR' as const, name: 'Euro', locale: 'de-DE', rate: 0.92, tone: 'eur' },
+  { code: 'INR' as const, name: 'Indian rupee', locale: 'en-IN', rate: 85.45, tone: 'inr' },
 ]
 const inCurrency = (cents: number, code: string, locale: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(cents / 100)
@@ -207,7 +207,7 @@ export function OverviewPage() {
                 animate={{ opacity: 1, rotate: 0, y: 0 }}
                 transition={{ type: 'spring', stiffness: 110, damping: 12, delay: 0.3 + i * 0.1 }}
               >
-                <Coin metal={c.metal} sign={c.sign} id={`coin-${c.code}`} />
+                <CoinPhoto code={c.code} />
               </motion.div>
             </Tile>
           ))}
