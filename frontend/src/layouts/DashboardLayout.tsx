@@ -1,6 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import {
+  ArrowLeftIcon,
   ChartIcon,
   GridIcon,
   ListIcon,
@@ -15,12 +17,28 @@ import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
 import { PREVIEW } from "../lib/env";
 import { PreviewBanner } from "./ShopLayout";
 
+const RAIL_KEY = "lumora.rail";
+
 export function DashboardLayout() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(RAIL_KEY) === "collapsed";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(RAIL_KEY, collapsed ? "collapsed" : "open");
+    } catch {
+      /* private mode: keep it for this visit only */
+    }
+  }, [collapsed]);
   return (
     <DashboardDataProvider>
       {PREVIEW && <PreviewBanner />}
-      <div className="desk">
-        <Rail />
+      <div className={`desk ${collapsed ? "is-collapsed" : ""}`}>
+        <Rail collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <div className="desk-main">
           <TopBar />
           <main className="desk-content">
@@ -32,7 +50,7 @@ export function DashboardLayout() {
   );
 }
 
-function Rail() {
+function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const { pathname } = useLocation();
   const onPayments = pathname.startsWith("/dashboard/payments");
   return (
@@ -66,6 +84,17 @@ function Rail() {
           <span className="rail-label">Storefront</span>
         </NavLink>
       </nav>
+      <button
+        type="button"
+        className="rail-toggle"
+        onClick={onToggle}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        <ArrowLeftIcon width={16} height={16} />
+        <span className="rail-label">Collapse</span>
+      </button>
       <div className="rail-foot">
         <span>Lumora Inc.</span>
         <span className="muted">Test mode, no real money</span>

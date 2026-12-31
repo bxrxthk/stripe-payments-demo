@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { DayPoint } from "../../lib/dashboard";
 import { formatMoney } from "../../lib/money";
 
@@ -27,7 +27,24 @@ function niceMax(value: number): number {
 }
 
 /** Daily gross volume as an area chart with a crosshair tooltip, plus an accessible table view. */
-export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; height?: number }) {
+export type ChartKind = "line" | "bars";
+
+export function RevenueChart({
+  points,
+  height = 240,
+  kind: kindProp,
+  onKind,
+}: {
+  points: DayPoint[];
+  height?: number;
+  /** Line or bars. Pass it with onKind to share the choice between two charts. */
+  kind?: ChartKind;
+  onKind?: (k: ChartKind) => void;
+}) {
+  const [ownKind, setOwnKind] = useState<ChartKind>("bars");
+  const kind = kindProp ?? ownKind;
+  const setKind = onKind ?? setOwnKind;
+  const bars = kind === "bars";
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [hover, setHover] = useState<number | null>(null);
@@ -48,9 +65,13 @@ export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; hei
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   const max = niceMax(Math.max(...points.map((p) => p.gross)));
+  const band = innerW / Math.max(1, points.length);
+  const barW = Math.max(3, Math.min(28, band * 0.62));
   const x = (i: number) =>
-    pad.left +
-    (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW);
+    bars
+      ? pad.left + (i + 0.5) * band
+      : pad.left +
+        (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW);
   const y = (v: number) => pad.top + innerH - (v / max) * innerH;
   const line = points
     .map(
@@ -66,12 +87,10 @@ export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; hei
   function onMove(e: PointerEvent<SVGRectElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     const rel = (e.clientX - rect.left) / rect.width;
-    setHover(
-      Math.max(
-        0,
-        Math.min(points.length - 1, Math.round(rel * (points.length - 1))),
-      ),
-    );
+    const i = bars
+      ? Math.floor(rel * points.length)
+      : Math.round(rel * (points.length - 1));
+    setHover(Math.max(0, Math.min(points.length - 1, i)));
   }
 
   const h = hover !== null ? points[hover] : null;
@@ -79,6 +98,21 @@ export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; hei
   return (
     <div className="chart">
       <div className="chart-tools">
+        {!asTable && (
+          <div className="chart-kind" role="radiogroup" aria-label="Chart style">
+            {(["bars", "line"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={kind === k}
+                onClick={() => setKind(k)}
+              >
+                {k === "bars" ? "Bars" : "Line"}
+              </button>
+            ))}
+          </div>
+        )}
         <button
           className="link-btn small"
           onClick={() => setAsTable((t) => !t)}
@@ -162,9 +196,32 @@ export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; hei
                 </text>
               ) : null,
             )}
-            <path d={area} fill="url(#area-fill)" className="area-in" />
-            <path d={line} className="series line-in" />
-            {points.length > 0 && (
+            {bars ? (
+              <g className="bars" key={`bars-${points.length}`}>
+                {points.map((p, i) => {
+                  const top = y(p.gross);
+                  const hgt = Math.max(p.gross > 0 ? 2 : 0, pad.top + innerH - top);
+                  return (
+                    <rect
+                      key={i}
+                      x={x(i) - barW / 2}
+                      y={pad.top + innerH - hgt}
+                      width={barW}
+                      height={hgt}
+                      rx={Math.min(6, barW / 2)}
+                      className={`bar ${i === points.length - 1 ? "is-today" : ""} ${hover === i ? "is-hover" : ""}`}
+                      style={{ "--bar": i } as CSSProperties}
+                    />
+                  );
+                })}
+              </g>
+            ) : (
+              <>
+                <path d={area} fill="url(#area-fill)" className="area-in" />
+                <path d={line} className="series line-in" />
+              </>
+            )}
+            {!bars && points.length > 0 && (
               <g className="live-dot" aria-hidden="true">
                 <circle cx={x(points.length - 1)} cy={y(points[points.length - 1].gross)} r="9" className="live-ping" />
                 <circle cx={x(points.length - 1)} cy={y(points[points.length - 1].gross)} r="4.5" className="live-core" />
@@ -172,14 +229,16 @@ export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; hei
             )}
             {h && hover !== null && (
               <g>
-                <line
-                  x1={x(hover)}
-                  x2={x(hover)}
-                  y1={pad.top}
-                  y2={pad.top + innerH}
-                  className="crosshair"
-                />
-                <circle cx={x(hover)} cy={y(h.gross)} r="5" className="dot" />
+                {!bars && (
+                  <line
+                    x1={x(hover)}
+                    x2={x(hover)}
+                    y1={pad.top}
+                    y2={pad.top + innerH}
+                    className="crosshair"
+                  />
+                )}
+                {!bars && <circle cx={x(hover)} cy={y(h.gross)} r="5" className="dot" />}
               </g>
             )}
             <rect

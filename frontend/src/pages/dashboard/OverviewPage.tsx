@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
-import { RevenueChart } from '../../components/dashboard/RevenueChart'
+import { RevenueChart, type ChartKind } from '../../components/dashboard/RevenueChart'
 import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
 import { Coin } from '../../components/dashboard/Coin'
 import { CURRENCIES } from '../../lib/fx'
@@ -40,6 +40,7 @@ export function OverviewPage() {
   const navigate = useNavigate()
   const [days, setDays] = useState<Period>(14)
   const [chartBig, setChartBig] = useState(false)
+  const [chartKind, setChartKind] = useState<ChartKind>('bars')
   const closeChart = useCallback(() => setChartBig(false), [])
 
   const data = useMemo(() => {
@@ -232,7 +233,7 @@ export function OverviewPage() {
                   <ExpandIcon width={17} height={17} />
                 </button>
               </div>
-              <RevenueChart key={days} points={data.series} />
+              <RevenueChart key={days} points={data.series} kind={chartKind} onKind={setChartKind} />
             </motion.div>
           )}
         </Tile>
@@ -312,7 +313,7 @@ export function OverviewPage() {
       <AnimatePresence>
         {chartBig && (
           <ChartFull onClose={closeChart} days={days}>
-            <RevenueChart key={`big-${days}`} points={data.series} height={440} />
+            <RevenueChart key={`big-${days}`} points={data.series} height={440} kind={chartKind} onKind={setChartKind} />
           </ChartFull>
         )}
       </AnimatePresence>

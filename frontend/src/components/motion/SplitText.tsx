@@ -14,7 +14,7 @@ export function SplitText({ text, by = 'chars', className = '' }: { text: string
     Splitting({ target: el, by })
   }, [by])
   return (
-    <span ref={ref} className={`split ${className}`}>
+    <span ref={ref} className={`split-text ${className}`}>
       {text}
     </span>
   )
