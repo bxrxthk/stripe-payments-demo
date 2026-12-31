@@ -12,6 +12,7 @@ import {
   SwapIcon,
 } from "../components/Icons";
 import { Logo } from "../components/Logo";
+import { Spinner } from "../components/Spinner";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
 import { PREVIEW } from "../lib/env";
@@ -37,10 +38,10 @@ export function DashboardLayout() {
   }, [collapsed]);
   return (
     <DashboardDataProvider>
-      {PREVIEW && <PreviewBanner />}
       <div className={`desk ${collapsed ? "is-collapsed" : ""}`}>
         <Rail collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <div className={`desk-main ${refreshing ? "is-refreshing" : ""}`}>
+          {PREVIEW && <PreviewBanner />}
           <TopBar onRefreshing={setRefreshing} />
           <main className="desk-content">
             <PageSwap />
@@ -140,8 +141,14 @@ function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
           whileTap={reduce ? undefined : { scale: 0.94 }}
           transition={{ layout: { type: "spring", stiffness: 400, damping: 32 } }}
         >
-          <span className={`refresh-icon ${busy ? "is-spinning" : ""}`} aria-hidden="true">
-            {phase === "done" ? <CheckIcon width={15} height={15} /> : <RefreshIcon width={15} height={15} />}
+          <span className="refresh-icon">
+            {phase === "done" ? (
+              <CheckIcon width={15} height={15} />
+            ) : busy ? (
+              <Spinner size={18} label="Refreshing payments" />
+            ) : (
+              <RefreshIcon width={15} height={15} />
+            )}
           </span>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
@@ -172,7 +179,7 @@ function PageSwap() {
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo({ top: 0 })}>
       <motion.div
         key={pathname}
         initial={reduce ? false : { opacity: 0, y: 14 }}

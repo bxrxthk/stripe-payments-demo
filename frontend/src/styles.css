@@ -7457,3 +7457,33 @@ body {
     display: none;
   }
 }
+
+/* Dashboard frame: a gap between the sidebar and the page card, the sidebar pinned to the
+   window, and Convert using the full width */
+.desk-main {
+  margin-left: 12px;
+}
+.desk .rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  align-self: start;
+}
+.desk-main > .preview-banner {
+  border-radius: 21px 21px 0 0;
+}
+.cv {
+  max-width: none;
+}
+.refresh-icon .spinner {
+  display: block;
+}
+@media (max-width: 760px) {
+  .desk .rail {
+    height: auto;
+  }
+  .desk-main {
+    margin-left: 10px;
+  }
+}

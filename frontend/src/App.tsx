@@ -1,4 +1,5 @@
-import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { CheckoutLayout } from './layouts/CheckoutLayout'
 import { DashboardLayout } from './layouts/DashboardLayout'
 import { ShopLayout } from './layouts/ShopLayout'
@@ -22,6 +23,7 @@ export default function App() {
     <ThemeProvider>
       <CartProvider>
         <Router>
+          <ScrollToTop />
           <Routes>
             <Route element={<ShopLayout />}>
               <Route index element={<ShopPage />} />
@@ -42,4 +44,14 @@ export default function App() {
       </CartProvider>
     </ThemeProvider>
   )
+}
+
+/** Outside the dashboard (which scrolls up after its page swap), start each new page at the top. */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash || pathname.startsWith('/dashboard')) return
+    window.scrollTo({ top: 0 })
+  }, [pathname, hash])
+  return null
 }
