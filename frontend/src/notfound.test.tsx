@@ -53,6 +53,23 @@ test('a made-up address shows the declined reader, says nothing was charged, and
   expect(screen.getByText('Shop home')).toBeInTheDocument()
 })
 
+test('declined: the four lights turn red with the cross; the hero keeps them green', async () => {
+  await at('/abc')
+  const scene = document.querySelector('.nf-scene')!
+  const red = scene.querySelectorAll('.hs-led-bad i')
+  expect(red).toHaveLength(4)
+  // Same moment as the cross, after the green read lights (last at 2.2s)
+  const cross = scene.querySelector('.hs-screen u.hs-bad') as HTMLElement
+  for (const i of red) expect((i as HTMLElement).style.getPropertyValue('--dl')).toBe(cross.style.getPropertyValue('--dl'))
+  expect(cross.style.getPropertyValue('--dl')).toBe('2.32s')
+  const css = readFileSync(join(__dirname, 'styles.css'), 'utf8')
+  expect(css).toMatch(/\.hs-led-bad i \{ background: var\(--hs-bad\); \}/)
+  // No opacity on the red lights outside the animation, so the still picture shows them red
+  expect(css).not.toMatch(/\.hs-led-bad[^{]*\{[^}]*opacity/)
+  const hero = readFileSync(join(__dirname, 'components', 'hero', 'HeroStage.tsx'), 'utf8')
+  expect(hero).toMatch(/<ReaderDevice before="Halo Desk Lamp" figure="\$96\.12" \/>/)
+})
+
 test('an unknown address under /dashboard lands on the same page', async () => {
   await at('/dashboard/nope')
   expect(screen.getByRole('heading', { level: 1, name: "This page doesn't exist." })).toBeInTheDocument()

@@ -85,6 +85,9 @@ test('the hero is the card reader scene: no lamp, the four payment pieces, and t
   const scene = hero.querySelector('.hs-scene')!
   expect(scene).toHaveAttribute('aria-hidden', 'true')
   expect(scene.querySelector('.hs-reader')).not.toBeNull()
+  // The hero's payment goes through: green lights, no red ones
+  expect(scene.querySelector('.hs-led-bad')).toBeNull()
+  expect(scene.querySelectorAll('.hs-led i')).toHaveLength(4)
   for (const piece of ['.hs-today', '.hs-order', '.hs-receipt', '.hs-fx']) expect(scene.querySelector(piece)).not.toBeNull()
   expect(scene.querySelector('.hs-order')!.textContent).toContain('Order confirmed')
   expect(scene.querySelector('.hs-fx')!.textContent).toContain('₹')

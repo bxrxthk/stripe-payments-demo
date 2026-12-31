@@ -127,6 +127,17 @@ export function ReaderDevice({
             ))}
           </div>
         </div>
+        {/* Declined: the lights turn red with the cross, drawn over the green ones that ran
+            while the card was read. With no motion they simply show red. */}
+        {declined && (
+          <div className="hs-led hs-led-bad">
+            <div className="hs-plane">
+              {[0, 1, 2, 3].map((n) => (
+                <i key={n} className="hs-anim" style={a('hs-fade', 0.2, 2.32)} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
       <div className="hs-ring hs-wave">
         <div className="hs-plane">
