@@ -5899,3 +5899,348 @@ body {
     background: #16100c;
   }
 }
+
+/* ===== Dashboard overview v3: Rainbow-style energy in Lumora's night and ember =====
+   Giant chunky money with small cents, a bold ember block, drawn 3D objects,
+   scalloped badge actions and big rounded tiles. */
+.cents {
+  font-size: 0.5em;
+  vertical-align: 0.62em;
+  margin-left: 0.04em;
+  letter-spacing: 0;
+}
+.ov-heroes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.tile {
+  border-radius: 28px;
+}
+.ov-hero {
+  padding: 22px 24px 24px;
+  gap: 0;
+}
+.ov-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ov-hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 18px;
+}
+.ov-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ov-money {
+  margin: 0;
+  font: 900 clamp(54px, 7vw, 96px) / 0.95 var(--r5-disp);
+  font-stretch: 118%;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ov-hero-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.ov-hero-art {
+  justify-self: end;
+  width: 100%;
+  max-width: 260px;
+}
+.card-stack {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-card {
+    animation: cs-float 5s ease-in-out infinite alternate;
+  }
+  .cs-2 { animation-delay: -1.6s; }
+  .cs-3 { animation-delay: -3.2s; }
+  @keyframes cs-float {
+    from { transform: translateY(2px); }
+    to { transform: translateY(-6px); }
+  }
+}
+.ov-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(14px, 3vw, 28px);
+}
+.badge-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.badge-shape {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+.badge-link:hover .badge-shape {
+  transform: rotate(30deg) scale(1.06);
+}
+.badge-link:hover .badge-shape svg {
+  transform: rotate(-30deg);
+}
+.badge-shape svg {
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+.badge-link:active .badge-shape {
+  transform: scale(0.92);
+}
+.badge-link:hover {
+  color: var(--ink);
+}
+.badge-link:focus-visible {
+  outline: none;
+}
+.badge-link:focus-visible .badge-shape {
+  outline: 3px solid var(--r5-glow);
+  outline-offset: 2px;
+}
+.badge-shape.tone-ember { background: var(--r5-ember); color: var(--r5-night); }
+.badge-shape.tone-glow { background: var(--r5-glow); color: var(--r5-night); }
+.badge-shape.tone-cream { background: #fff4ea; color: var(--r5-night); }
+.badge-shape.tone-ink { background: #3a2b20; color: #fff4ea; }
+
+/* The bold ember block */
+.ov-best {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  gap: 4px;
+  min-height: 300px;
+  background: radial-gradient(120% 120% at 100% 0%, #ff8a4c, #ff5a1f 45%, #d9420d 100%);
+  border: 0;
+  color: #1a0b03;
+}
+.ov-best-label {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.ov-best-name {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+  margin: 4px 0 0;
+  font: 900 clamp(26px, 2.4vw, 34px) / 1 var(--r5-disp);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+.ov-best-money {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 0;
+  font: 900 clamp(36px, 3.4vw, 48px) / 1 var(--r5-disp);
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+}
+.ov-best-note {
+  position: relative;
+  z-index: 1;
+  margin: 2px 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.ov-best-btn {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fff4ea;
+  color: #1a0b03;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s var(--r5-ease);
+}
+.ov-best-btn:hover {
+  transform: translateY(-2px);
+}
+.ov-best-art {
+  position: absolute;
+  right: -34px;
+  bottom: -18px;
+  width: 72%;
+  pointer-events: none;
+}
+.ov-best-art .product-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 20px 24px rgba(80, 20, 0, 0.45));
+}
+
+/* Key figures: chunky and wide, cents small */
+.ov-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.kpi-value {
+  font: 900 clamp(34px, 3.2vw, 46px) / 1 var(--r5-disp);
+  font-stretch: 115%;
+  letter-spacing: -0.03em;
+}
+.tile-title {
+  margin: 0;
+  font: 900 20px/1.1 var(--r5-disp);
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.kpi {
+  padding: 20px 20px 16px;
+}
+.tile {
+  padding: 22px;
+}
+
+@media (max-width: 1180px) {
+  .ov-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .ov-heroes { grid-template-columns: minmax(0, 1fr); }
+  .ov-best { min-height: 240px; }
+  .ov-best-art { width: 48%; }
+}
+@media (max-width: 640px) {
+  .tile { border-radius: 24px; padding: 18px; }
+  .ov-hero { padding: 18px; }
+  .ov-hero-body { grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; }
+  .ov-hero-art { position: absolute; right: -24px; top: 54px; width: 46%; opacity: 0.9; }
+  .ov-hero-copy { position: relative; z-index: 1; }
+  .ov-money { font-size: 52px; }
+  .ov-actions { justify-content: space-between; gap: 8px; }
+  .badge-shape { width: 56px; height: 56px; }
+  .ov-kpis { grid-template-columns: minmax(0, 1fr); }
+  .kpi { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 96px; grid-template-areas: "label spark" "value spark" "delta spark"; row-gap: 6px; column-gap: 12px; }
+  .kpi .kpi-label { grid-area: label; }
+  .kpi .kpi-value { grid-area: value; font-size: 34px; }
+  .kpi .delta-chip { grid-area: delta; }
+  .kpi .kpi-spark { grid-area: spark; align-self: center; height: 40px; margin: 0; }
+  .ov-best-name { max-width: 58%; }
+  .ov-best-art { width: 56%; right: -28px; }
+}
+
+/* Currency tiles: one bold block each, a minted coin tumbling in */
+.ov-fx {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ov-fx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.ov-fx-head .tile-note {
+  margin: 0;
+}
+.ov-fx-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.fx {
+  position: relative;
+  overflow: hidden;
+  min-height: 210px;
+  padding: 22px;
+  gap: 6px;
+  border: 0;
+}
+.fx-usd { background: radial-gradient(120% 120% at 100% 100%, #ff8a4c, #ff5a1f 50%, #d9420d); color: #1a0b03; }
+.fx-eur { background: radial-gradient(120% 120% at 100% 100%, #ffffff, #fff4ea 50%, #ead9c8); color: #1a0b03; }
+.fx-inr { background: radial-gradient(120% 120% at 100% 100%, #ffd2a0, #ffb070 50%, #e88a3c); color: #1a0b03; }
+.fx-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fx-code {
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #1a0b03;
+  color: #fff4ea;
+  font: 800 13px/1 var(--r5-disp);
+  font-stretch: 110%;
+  letter-spacing: 0.02em;
+}
+.fx-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  opacity: 0.75;
+}
+.fx-money {
+  position: relative;
+  z-index: 1;
+  margin: 18px 0 0;
+  font: 900 clamp(28px, 2.4vw, 38px) / 1 var(--r5-disp);
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.fx-rate {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.fx-coin {
+  position: absolute;
+  right: -26px;
+  bottom: -34px;
+  width: 150px;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 20px rgba(60, 20, 0, 0.45));
+}
+.coin {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.coin-sign {
+  font: 900 76px/1 var(--r5-disp);
+  font-stretch: 100%;
+}
+@media (max-width: 900px) {
+  .ov-fx-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fx { min-height: 150px; }
+  .fx-coin { width: 128px; right: -16px; bottom: -26px; }
+}

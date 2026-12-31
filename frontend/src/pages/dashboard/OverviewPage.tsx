@@ -3,6 +3,9 @@ import { useMemo, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
+import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
+import { Coin } from '../../components/dashboard/Coin'
+import { ChartIcon, ListIcon, StoreIcon, UndoIcon } from '../../components/Icons'
 import { CountUp } from '../../components/motion/CountUp'
 import { STATUS_LABELS, STATUS_TONES } from '../../components/StatusBadge'
 import { change, dailySeries, inRange, isPaid, kpis } from '../../lib/dashboard'
@@ -23,6 +26,15 @@ const ACCENTS: Record<string, string> = {
 }
 const money = (n: number) => formatMoney(Math.round(n))
 const DAY = 86_400_000
+
+// Sample conversion rates for the demo, shown as such on the page.
+const CURRENCIES = [
+  { code: 'USD', name: 'US dollar', locale: 'en-US', rate: 1, metal: 'brass' as const, sign: '$', tone: 'usd' },
+  { code: 'EUR', name: 'Euro', locale: 'de-DE', rate: 0.92, metal: 'euro' as const, sign: '€', tone: 'eur' },
+  { code: 'INR', name: 'Indian rupee', locale: 'en-IN', rate: 85.45, metal: 'rupee' as const, sign: '₹', tone: 'inr' },
+]
+const inCurrency = (cents: number, code: string, locale: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(cents / 100)
 
 /**
  * The dashboard's front page. A row of key figures with their trend, the volume chart,
@@ -75,6 +87,8 @@ export function OverviewPage() {
         { label: 'Average order', value: avg, fmt: money, delta: change(avg, prevAvg), spark: series.map((d) => (d.count ? d.gross / d.count : 0)) },
       ],
       series,
+      net: k.net,
+      netDelta: change(k.net, p.net),
       refunded: k.refunded,
       top: [...byProduct.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 4),
       methods: [...byMethod.entries()].sort((a, b) => b[1] - a[1]),
@@ -100,26 +114,115 @@ export function OverviewPage() {
 
   return (
     <div className="ov">
-      <div className="ov-bar">
-        <p className="ov-lede">
-          <span className="live" aria-hidden="true" /> Live, sample data in test mode
-        </p>
-        <div className="ov-seg" role="radiogroup" aria-label="Period">
-          {PERIODS.map((d) => (
-            <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)}>
-              {days === d && <motion.span layoutId="ov-seg-pill" className="ov-seg-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-              <span>{d} days</span>
-            </button>
-          ))}
-        </div>
+      <div className="ov-heroes">
+        <Tile index={0} className="ov-hero">
+          <div className="ov-hero-top">
+            <span className="ov-lede">
+              <span className="live" aria-hidden="true" /> Collected, last {days} days
+            </span>
+            <div className="ov-seg" role="radiogroup" aria-label="Period">
+              {PERIODS.map((d) => (
+                <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)}>
+                  {days === d && <motion.span layoutId="ov-seg-pill" className="ov-seg-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                  <span>{d}d</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="ov-hero-body">
+            <div className="ov-hero-copy">
+              <p className="ov-money num">
+                <CountUp value={data.net} format={(n) => formatMoney(Math.round(n))} duration={1100} render={splitMoney} />
+              </p>
+              <Delta value={data.netDelta} />
+              <p className="ov-hero-note">After {money(data.refunded)} in refunds. Sample data, test mode.</p>
+            </div>
+            <motion.div
+              className="ov-hero-art"
+              initial={{ opacity: 0, y: 24, rotate: -4 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.25 }}
+            >
+              <CardStack />
+            </motion.div>
+          </div>
+          <nav className="ov-actions" aria-label="Quick actions">
+            <BadgeLink to="/dashboard/payments" label="Payments" tone="ember">
+              <ListIcon width={22} height={22} />
+            </BadgeLink>
+            <BadgeLink to="/dashboard/payments?status=paid" label="Refund" tone="glow">
+              <UndoIcon width={22} height={22} />
+            </BadgeLink>
+            <BadgeLink to="/dashboard/trends" label="Trends" tone="cream">
+              <ChartIcon width={22} height={22} />
+            </BadgeLink>
+            <BadgeLink to="/" label="Store" tone="ink">
+              <StoreIcon width={22} height={22} />
+            </BadgeLink>
+          </nav>
+        </Tile>
+
+        {data.top[0] && (
+          <Tile index={1} className="ov-best">
+            <span className="ov-best-label">Best seller</span>
+            <p className="ov-best-name">{data.top[0][1].name}</p>
+            <p className="ov-best-money num">{splitMoney(money(data.top[0][1].total))}</p>
+            <p className="ov-best-note">{data.top[0][1].qty} sold in {days} days</p>
+            <Link to={`/dashboard/payments?q=${encodeURIComponent(data.top[0][1].name)}`} className="ov-best-btn">
+              See its payments
+            </Link>
+            <motion.div
+              className="ov-best-art"
+              initial={{ opacity: 0, x: 30, rotate: 8 }}
+              animate={{ opacity: 1, x: 0, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 110, damping: 14, delay: 0.35 }}
+            >
+              <ProductArt productId={data.top[0][0]} accent={ACCENTS[data.top[0][0]] ?? 'slate'} bare />
+            </motion.div>
+          </Tile>
+        )}
       </div>
 
+      <section className="ov-fx" aria-labelledby="fx-title">
+        <div className="ov-fx-head">
+          <h2 id="fx-title" className="tile-title">Collected, in three currencies</h2>
+          <p className="tile-note">Shown at sample rates for the demo</p>
+        </div>
+        <div className="ov-fx-row">
+          {CURRENCIES.map((c, i) => (
+            <Tile key={c.code} index={i + 2} className={`fx fx-${c.tone}`}>
+              <div className="fx-top">
+                <span className="fx-code">{c.code}</span>
+                <span className="fx-name">{c.name}</span>
+              </div>
+              <p className="fx-money num">
+                <CountUp
+                  value={data.net * c.rate}
+                  format={(n) => inCurrency(Math.round(n), c.code, c.locale)}
+                  duration={1100}
+                  render={splitMoney}
+                />
+              </p>
+              <p className="fx-rate">{c.rate === 1 ? 'What Lumora charges in' : `1 USD = ${c.rate} ${c.code}`}</p>
+              <motion.div
+                className="fx-coin"
+                initial={{ opacity: 0, rotate: -40, y: 30 }}
+                animate={{ opacity: 1, rotate: 0, y: 0 }}
+                transition={{ type: 'spring', stiffness: 110, damping: 12, delay: 0.3 + i * 0.1 }}
+              >
+                <Coin metal={c.metal} sign={c.sign} id={`coin-${c.code}`} />
+              </motion.div>
+            </Tile>
+          ))}
+        </div>
+      </section>
+
       <div className="ov-kpis">
-        {data.kpis.map((k, i) => (
-          <Tile key={k.label} index={i} className="kpi">
+        {data.kpis.slice(1).map((k, i) => (
+          <Tile key={k.label} index={i + 5} className="kpi">
             <span className="kpi-label">{k.label}</span>
             <span className="kpi-value num">
-              <CountUp value={k.value} format={k.fmt} duration={900} />
+              <CountUp value={k.value} format={k.fmt} duration={900} render={splitMoney} />
             </span>
             <Delta value={k.delta} points={k.points} />
             <Spark values={k.spark} />
@@ -128,19 +231,19 @@ export function OverviewPage() {
       </div>
 
       <div className="ov-main">
-        <Tile index={4} className="ov-chart">
+        <Tile index={8} className="ov-chart">
           <div className="tile-head">
             <div>
-              <span className="kpi-label">Gross volume</span>
-              <p className="tile-note">Daily, before {money(data.refunded)} in refunds</p>
+              <h2 className="tile-title">Gross volume</h2>
+              <p className="tile-note">Daily, before refunds</p>
             </div>
           </div>
           <RevenueChart key={days} points={data.series} />
         </Tile>
 
-        <Tile index={5} className="ov-feed">
+        <Tile index={9} className="ov-feed">
           <div className="tile-head">
-            <span className="kpi-label">Latest payments</span>
+            <h2 className="tile-title">Latest payments</h2>
             <Link to="/dashboard/payments" className="tile-link">
               See all
             </Link>
@@ -154,9 +257,9 @@ export function OverviewPage() {
           </ul>
         </Tile>
 
-        <Tile index={6} className="ov-top">
+        <Tile index={10} className="ov-top">
           <div className="tile-head">
-            <span className="kpi-label">Top products</span>
+            <h2 className="tile-title">Top products</h2>
           </div>
           <ul className="top-list">
             {data.top.map(([id, r], i) => (
@@ -182,9 +285,9 @@ export function OverviewPage() {
           </ul>
         </Tile>
 
-        <Tile index={7} className="ov-methods">
+        <Tile index={11} className="ov-methods">
           <div className="tile-head">
-            <span className="kpi-label">How customers paid</span>
+            <h2 className="tile-title">How customers paid</h2>
           </div>
           <div className="stack-bar" aria-hidden="true">
             {data.methods.map(([m, v], i) => (

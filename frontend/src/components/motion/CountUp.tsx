@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -6,7 +6,18 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
  * A number that counts from its last value to the new one, so figures move when filters change.
  * Screen readers get the final text at once; the moving digits are hidden from them.
  */
-export function CountUp({ value, format, duration = 900 }: { value: number; format: (n: number) => string; duration?: number }) {
+export function CountUp({
+  value,
+  format,
+  duration = 900,
+  render,
+}: {
+  value: number
+  format: (n: number) => string
+  duration?: number
+  /** Optional layout for the moving text, for example smaller cents. */
+  render?: (text: string) => ReactNode
+}) {
   const [shown, setShown] = useState(value)
   const from = useRef(0)
 
@@ -36,7 +47,7 @@ export function CountUp({ value, format, duration = 900 }: { value: number; form
   return (
     <span className="count-up">
       <span className="sr-only">{format(value)}</span>
-      <span aria-hidden="true">{format(shown)}</span>
+      <span aria-hidden="true">{render ? render(format(shown)) : format(shown)}</span>
     </span>
   )
 }
