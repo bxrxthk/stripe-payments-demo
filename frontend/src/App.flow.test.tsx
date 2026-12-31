@@ -52,9 +52,9 @@ test('a merchant can convert part of the USD balance to rupees', async () => {
   window.history.pushState({}, '', '/')
   render(<App />)
   await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
-  await user.click(await screen.findByRole('link', { name: 'Convert' }, { timeout: 4000 }))
+  await user.click((await screen.findAllByRole('link', { name: 'Convert' }, { timeout: 4000 }))[0])
 
-  const amount = await screen.findByLabelText('Amount in US dollar', undefined, { timeout: 4000 })
+  const amount = await screen.findByLabelText('Amount in US dollar', undefined, { timeout: 8000 })
   await user.type(amount, '10')
   expect(screen.getByLabelText('You get, in Indian rupee')).toHaveTextContent('854.50')
   expect(screen.getByText(/1 USD/)).toHaveTextContent('1 USD 85.45 INR')

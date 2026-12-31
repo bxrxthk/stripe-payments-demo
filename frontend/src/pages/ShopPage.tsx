@@ -93,8 +93,20 @@ function FlowBand() {
     const rail = railRef.current;
     if (!rail) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const steps = Array.from(rail.querySelectorAll<HTMLElement>(".r5-step"));
+    // Each step's dot turns solid once the filling line reaches its centre.
+    const light = (p: number) => {
+      const vertical = window.matchMedia?.("(max-width: 820px)").matches ?? false;
+      for (const li of steps) {
+        const lit = vertical
+          ? 9 + (rail.clientHeight - 18) * p >= li.offsetTop + 9
+          : p * rail.clientWidth >= li.offsetLeft + 9;
+        li.classList.toggle("is-lit", lit);
+      }
+    };
     if (reduce) {
       rail.style.setProperty("--p", "1");
+      light(1);
       return;
     }
     const update = () => {
@@ -102,6 +114,7 @@ function FlowBand() {
       const v = window.innerHeight;
       const p = Math.min(1, Math.max(0, (v * 0.85 - r.top) / (r.height + v * 0.3)));
       rail.style.setProperty("--p", p.toFixed(3));
+      light(p);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

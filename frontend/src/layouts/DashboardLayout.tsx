@@ -56,9 +56,21 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
   const onPayments = pathname.startsWith("/dashboard/payments");
   return (
     <aside className="rail">
-      <Link to="/dashboard" className="rail-brand" aria-label="Dashboard overview">
-        <Logo />
-      </Link>
+      <div className="rail-head">
+        <Link to="/dashboard" className="rail-brand" aria-label="Dashboard overview">
+          <Logo />
+        </Link>
+        <button
+          type="button"
+          className="rail-toggle"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          <ArrowLeftIcon width={16} height={16} />
+        </button>
+      </div>
       <nav className="rail-nav" aria-label="Dashboard">
         <NavLink to="/dashboard" end title="Overview">
           <GridIcon width={18} height={18} />{" "}
@@ -85,17 +97,6 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
           <span className="rail-label">Storefront</span>
         </NavLink>
       </nav>
-      <button
-        type="button"
-        className="rail-toggle"
-        onClick={onToggle}
-        aria-expanded={!collapsed}
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      >
-        <ArrowLeftIcon width={16} height={16} />
-        <span className="rail-label">Collapse</span>
-      </button>
       <div className="rail-foot">
         <span>Lumora Inc.</span>
         <span className="muted">Test mode, no real money</span>
@@ -132,7 +133,6 @@ function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
       <h1>{title}</h1>
       <div className="desk-actions">
         <motion.button
-          layout
           className={`quiet-btn refresh-btn ${phase === "done" ? "is-done" : ""}`}
           onClick={refresh}
           disabled={busy}

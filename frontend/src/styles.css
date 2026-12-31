@@ -7048,10 +7048,7 @@ body {
   padding-left: 10px;
   padding-right: 10px;
 }
-.desk.is-collapsed .rail-brand .logo-word,
-.desk.is-collapsed .rail-foot {
-  display: none;
-}
+
 .desk.is-collapsed .rail-label {
   position: absolute;
   width: 1px;
@@ -7353,4 +7350,110 @@ body {
 }
 .cv-main {
   max-width: none;
+}
+
+/* How it works: the dots sit above the line and turn solid night as the line reaches them */
+.r5-step::before {
+  z-index: 1;
+  transition: background 0.3s var(--r5-ease), transform 0.35s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+.r5-step.is-lit::before {
+  background: var(--r5-night);
+  transform: scale(1.12);
+}
+
+/* Period switch and lede: labels sit dead centre */
+.ov-seg button {
+  display: inline-grid;
+  place-items: center;
+  height: 34px;
+  min-width: 46px;
+}
+.ov-seg button > span:not(.ov-seg-pill) {
+  display: block;
+  line-height: 1;
+  transform: translateY(0.5px);
+}
+.ov-hero-top {
+  align-items: center;
+}
+.ov-lede {
+  line-height: 1;
+}
+
+/* Sidebar head: logo and the collapse button side by side, so it's easy to find */
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rail-head .rail-toggle {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--ink-2);
+}
+.desk.is-collapsed .rail-head {
+  flex-direction: column;
+  gap: 12px;
+}
+.desk.is-collapsed .rail-head .rail-toggle {
+  padding: 0;
+}
+/* Labels, the word and the footer fade in after the sidebar has opened, and out at once */
+.rail {
+  overflow: hidden;
+}
+.rail-label,
+.rail-brand .logo-word,
+.rail-foot {
+  white-space: nowrap;
+  transition: opacity 0.22s ease 0.16s, transform 0.3s var(--r5-ease) 0.12s;
+}
+.desk.is-collapsed .rail-foot {
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-8px);
+  transition: none;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.desk.is-collapsed .rail-label,
+.desk.is-collapsed .rail-brand .logo-word {
+  opacity: 0;
+  transition: none;
+}
+.desk.is-collapsed .rail-brand .logo-word {
+  position: absolute;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-label,
+  .rail-brand .logo-word,
+  .rail-foot {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .rail {
+    overflow-x: auto;
+  }
+  .rail-head .rail-toggle {
+    display: none;
+  }
+}
+@media (max-width: 1180px) and (min-width: 761px) {
+  .rail-head {
+    justify-content: center;
+  }
+  .rail-head .rail-toggle {
+    display: none;
+  }
 }
