@@ -1,7 +1,7 @@
 // Sample payment form for the static preview only. It never sends card data anywhere:
 // the real app uses Stripe's Payment Element (see StripePaymentForm.tsx).
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { CardIcon, LockIcon, PhoneIcon, ShieldIcon, WalletIcon } from '../../components/Icons'
 import { Modal } from '../../components/Modal'
 import { Spinner } from '../../components/Spinner'
@@ -52,6 +52,7 @@ export function PreviewPaymentForm({
   const [cvc, setCvc] = useState('')
   const [name, setName] = useState('')
   const [upi, setUpi] = useState('')
+  const upiRef = useRef<HTMLInputElement>(null)
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [cvcFocus, setCvcFocus] = useState(false)
   const [done, setDone] = useState(false)
@@ -212,6 +213,7 @@ export function PreviewPaymentForm({
           <label className="field">
             <span className="field-label">UPI ID</span>
             <input
+              ref={upiRef}
               className={show('upi') ? 'invalid' : ''}
               placeholder="name@bank"
               value={upi}
@@ -225,6 +227,16 @@ export function PreviewPaymentForm({
               <span className="field-hint">You'll get a request in your UPI app to approve.</span>
             )}
           </label>
+          <UpiHandles
+            value={upi}
+            onPick={(v, caret) => {
+              setUpi(v)
+              requestAnimationFrame(() => {
+                upiRef.current?.focus()
+                upiRef.current?.setSelectionRange(caret, caret)
+              })
+            }}
+          />
         </motion.div>
       )}
 
@@ -346,4 +358,30 @@ const BRAND_LABELS: Record<CardBrand, string> = {
 function BrandMark({ brand }: { brand: CardBrand }) {
   if (brand === 'unknown') return <CardIcon className="input-icon" width={20} height={20} />
   return <span className={`brand-mark brand-${brand}`}>{BRAND_LABELS[brand]}</span>
+}
+
+// Common UPI handles, so a shopper can finish their ID in one tap.
+const UPI_HANDLES = ['@okhdfcbank', '@okicici', '@oksbi', '@okaxis', '@ybl', '@paytm']
+
+function UpiHandles({ value, onPick }: { value: string; onPick: (v: string, caret: number) => void }) {
+  const at = value.indexOf('@')
+  const user = at >= 0 ? value.slice(0, at) : value
+  const typed = at >= 0 ? value.slice(at) : ''
+  const list = typed && typed !== '@' ? UPI_HANDLES.filter((h) => h.startsWith(typed.toLowerCase())) : UPI_HANDLES
+  if (list.length === 0) return null
+  return (
+    <div className="upi-handles" role="group" aria-label="Pick your bank's UPI handle">
+      {list.map((h) => (
+        <button
+          type="button"
+          key={h}
+          className={typed === h ? 'is-on' : ''}
+          aria-pressed={typed === h}
+          onClick={() => onPick(`${user}${h}`, user.length)}
+        >
+          {h}
+        </button>
+      ))}
+    </div>
+  )
 }

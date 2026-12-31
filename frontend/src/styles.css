@@ -7168,3 +7168,38 @@ body {
   justify-content: flex-end;
   margin-bottom: 8px;
 }
+
+/* UPI handle chips under the UPI ID field */
+.upi-handles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.upi-handles button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 600 13px/1 var(--mono);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s var(--r5-ease);
+}
+.upi-handles button:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--r5-ember) 45%, var(--border));
+}
+.upi-handles button:active {
+  transform: scale(0.95);
+}
+.upi-handles button.is-on {
+  background: var(--brand-soft);
+  border-color: var(--r5-ember);
+  color: var(--r5-ember);
+}
+.upi-handles button:focus-visible {
+  outline: 2px solid var(--r5-glow);
+  outline-offset: 2px;
+}
