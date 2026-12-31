@@ -45,22 +45,55 @@ function ensure() {
   document.body.appendChild(bubble)
 }
 
+/**
+ * The pill's width for words of a given natural width: rounded up with a pixel to spare, so a
+ * label is never cut by a fraction of a pixel; past the limit, the words wrap onto a second line
+ * instead of being cut off, since showing them whole is the point.
+ */
+export function pillWidth(natural: number, max: number) {
+  const w = Math.ceil(natural) + 1
+  return w > max ? { width: max, wrap: true } : { width: w, wrap: false }
+}
+
+let probe: HTMLDivElement | null = null
+/**
+ * The words' exact width on one line, fractions kept: measured on a hidden twin of the pill, so
+ * the drop's own animation is neither skewing the measure nor restarted by it.
+ */
+function naturalWidth(b: HTMLDivElement) {
+  if (!probe) {
+    probe = document.createElement('div')
+    probe.className = 'tip is-live is-measure'
+    probe.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(probe)
+  }
+  probe.innerHTML = b.innerHTML
+  const r = probe.getBoundingClientRect().width
+  return r || parseFloat(getComputedStyle(probe).width) || 0
+}
+
 function place(rect: DOMRect, side: Side, glide: boolean) {
   const b = bubble!
   const vw = window.innerWidth
   const vh = window.innerHeight
-  // Natural size for the new words, then glide from the old size to it
-  const prevW = b.style.width
+  const prevW = parseFloat(b.style.width) || 0
   b.style.transition = 'none'
-  b.style.width = 'auto'
-  const w = Math.ceil(b.offsetWidth)
-  const h = Math.ceil(b.offsetHeight)
-  if (glide) {
-    b.style.width = prevW
+  const fit = pillWidth(naturalWidth(b), Math.min(260, vw - 16))
+  b.classList.toggle('is-wrap', fit.wrap)
+  // Gliding to longer words, the pill takes its new width at once (so no word is ever seen cut)
+  // and only slides; to shorter words, it narrows as it slides.
+  if (glide && prevW && fit.width < prevW) {
+    b.style.width = `${prevW}px`
     void b.offsetWidth
+    b.style.transition = ''
+  } else {
+    b.style.width = `${fit.width}px`
+    void b.offsetWidth
+    b.style.transition = glide ? 'translate 0.22s var(--r5-ease), opacity 0.12s' : ''
   }
-  b.style.transition = ''
-  b.style.width = `${w}px`
+  b.style.width = `${fit.width}px`
+  const w = fit.width
+  const h = Math.ceil(b.getBoundingClientRect().height / (currentScale(b) || 1))
 
   // Flip when the preferred side has no room, then keep the pill on screen
   let s = side
@@ -88,6 +121,13 @@ function place(rect: DOMRect, side: Side, glide: boolean) {
   b.style.translate = `${Math.round(x)}px ${Math.round(y)}px`
 }
 
+/** The drop's scale right now, so its height is read as it will settle. */
+function currentScale(b: HTMLElement) {
+  const t = getComputedStyle(b).transform
+  const m = t && t !== 'none' ? t.match(/matrix\(([^,]+),[^,]+,[^,]+,([^,]+)/) : null
+  return m ? Number(m[2]) : 1
+}
+
 function describe(el: Element | null, on: boolean) {
   if (!(el instanceof HTMLElement)) return
   if (on) {
@@ -96,8 +136,15 @@ function describe(el: Element | null, on: boolean) {
   } else if (el.getAttribute('aria-describedby') === 'lumora-tip') el.removeAttribute('aria-describedby')
 }
 
+let last: { rect: DOMRect; o: Show } | null = null
 function open(rect: DOMRect, o: Show) {
   ensure()
+  last = { rect, o }
+  if (document.fonts && document.fonts.status !== 'loaded') {
+    document.fonts.ready.then(() => {
+      if (shown && last && bubble) place(last.rect, last.o.side ?? 'top', false)
+    }).catch(() => {})
+  }
   const b = bubble!
   window.clearTimeout(hideTimer)
   hidePending = false

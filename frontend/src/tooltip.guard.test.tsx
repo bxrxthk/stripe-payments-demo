@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { TooltipLayer, tip, tipState } from './components/Tooltip'
+import { TooltipLayer, pillWidth, tip, tipState } from './components/Tooltip'
 
 // One tooltip for the whole app. A native title attribute or a tooltip of its own would show a
 // second, different kind of tooltip, so neither may come back.
@@ -65,4 +65,17 @@ test('the shared tooltip shows on keyboard focus, adds to the name, and closes o
   })
   expect(tipState().shown).toBe(false)
   vi.useRealTimers()
+})
+
+test('tooltip words are never cut: fractional widths round up, and long words wrap instead', () => {
+  // "Expand sidebar" measured at 117.4px: the pill gets 119px, never 117
+  expect(pillWidth(117.4, 260)).toEqual({ width: 119, wrap: false })
+  expect(pillWidth(117, 260)).toEqual({ width: 118, wrap: false })
+  // A long email wraps onto a second line inside the limit
+  expect(pillWidth(338.6, 260)).toEqual({ width: 260, wrap: true })
+  // And nothing in the stylesheet cuts tooltip words with an ellipsis
+  const css = readFileSync(resolve(__dirname, 'styles.css'), 'utf8')
+  const tipRules = css.match(/\.tip[^{]*\{[^}]*\}/g) ?? []
+  expect(tipRules.length).toBeGreaterThan(5)
+  for (const r of tipRules) expect(r).not.toMatch(/text-overflow/)
 })
