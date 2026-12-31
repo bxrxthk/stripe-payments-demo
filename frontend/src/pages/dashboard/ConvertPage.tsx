@@ -190,8 +190,8 @@ export function ConvertPage() {
   return (
     <div className="cv">
       <section className="cv-main" aria-labelledby="cv-title">
-        <h2 id="cv-title" className="cv-title">
-          Convert
+        <h2 id="cv-title" className="sr-only">
+          Convert between currencies
         </h2>
 
         <div className="cv-cards">
