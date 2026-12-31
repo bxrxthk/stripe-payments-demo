@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { CheckoutLayout } from './layouts/CheckoutLayout'
 import { DashboardLayout } from './layouts/DashboardLayout'
 import { ShopLayout } from './layouts/ShopLayout'
@@ -12,7 +12,6 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { ReceiptPage } from './pages/ReceiptPage'
 import { ShopPage } from './pages/ShopPage'
 import { OverviewPage } from './pages/dashboard/OverviewPage'
-import { TrendsPage } from './pages/dashboard/TrendsPage'
 import { ConvertPage } from './pages/dashboard/ConvertPage'
 import { WorkspacePage } from './pages/dashboard/WorkspacePage'
 
@@ -38,7 +37,8 @@ export default function App() {
             <Route path="dashboard" element={<DashboardLayout />}>
               <Route index element={<OverviewPage />} />
               <Route path="payments" element={<WorkspacePage />} />
-              <Route path="trends" element={<TrendsPage />} />
+              {/* Trends was folded into Overview; old links land there */}
+              <Route path="trends" element={<Navigate to="/dashboard" replace />} />
               <Route path="convert" element={<ConvertPage />} />
             </Route>
           </Routes>

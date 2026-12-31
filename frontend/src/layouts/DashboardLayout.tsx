@@ -3,7 +3,6 @@ import { useReducedMotion } from "../lib/motion";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import {
-  ChartIcon,
   CheckIcon,
   GridIcon,
   ListIcon,
@@ -77,10 +76,6 @@ function Rail() {
           <ListIcon width={18} height={18} />{" "}
           <span className="rail-label">Payments</span>
         </NavLink>
-        <NavLink to="/dashboard/trends" title="Trends">
-          <ChartIcon width={18} height={18} />{" "}
-          <span className="rail-label">Trends</span>
-        </NavLink>
         <NavLink to="/dashboard/convert" title="Convert">
           <SwapIcon width={18} height={18} />{" "}
           <span className="rail-label">Convert</span>
@@ -101,7 +96,6 @@ function Rail() {
 const DOCK = [
   { to: "/dashboard", label: "Overview", Icon: GridIcon, end: true },
   { to: "/dashboard/payments", label: "Payments", Icon: ListIcon, end: false },
-  { to: "/dashboard/trends", label: "Trends", Icon: ChartIcon, end: false },
   { to: "/dashboard/convert", label: "Convert", Icon: SwapIcon, end: false },
   { to: "/", label: "Store", Icon: StoreIcon, end: true },
 ] as const;
@@ -117,7 +111,7 @@ function Dock() {
     DOCK.findIndex((d) => (d.end ? pathname === d.to || pathname === `${d.to}/` : pathname.startsWith(d.to))),
   );
   return (
-    <nav className="dock" aria-label="Dashboard, phone" style={{ ["--at" as string]: at }}>
+    <nav className="dock" aria-label="Dashboard, phone" style={{ ["--at" as string]: at, ["--n" as string]: DOCK.length }}>
       <span className="dock-drop" aria-hidden="true" />
       {DOCK.map(({ to, label, Icon, end }) => (
         <NavLink key={to} to={to} end={end} className="dock-item">
@@ -187,8 +181,6 @@ function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
   const busy = phase === "spinning" || (loading && !payments);
   const title = pathname.startsWith("/dashboard/convert")
     ? "Convert"
-    : pathname.startsWith("/dashboard/trends")
-    ? "Trends"
     : pathname.startsWith("/dashboard/payments")
       ? "Payments"
       : "Overview";

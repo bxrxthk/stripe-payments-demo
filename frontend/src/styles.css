@@ -1537,46 +1537,6 @@ button {
   color: var(--ink-3);
   font-weight: 550;
 }
-.breakdown-bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.breakdown-bars button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px 12px;
-  padding: 8px;
-  margin: 0 -8px;
-  width: calc(100% + 16px);
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  text-align: left;
-  transition: background 0.15s;
-}
-.breakdown-bars button:hover {
-  background: var(--surface-2);
-}
-.bar-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 550;
-}
-.bar-value {
-  font-weight: 600;
-}
-.bar-track {
-  grid-column: 1 / -1;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--neutral-bg);
-  overflow: hidden;
-}
 .bar-fill {
   display: block;
   height: 100%;
@@ -2162,12 +2122,6 @@ body {
   gap: 14px;
   margin-bottom: 18px;
 }
-.scope-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 .seg {
   display: inline-flex;
   padding: 4px;
@@ -2272,18 +2226,6 @@ body {
 }
 .outcomes button[aria-selected="true"] .num {
   color: color-mix(in srgb, var(--surface) 70%, transparent);
-}
-.answer {
-  margin: 2px 0 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--ink-2);
-  max-width: 78ch;
-  text-wrap: pretty;
-}
-.answer strong {
-  color: var(--ink);
-  font-weight: 600;
 }
 .inline-link {
   border: 0;
@@ -2743,19 +2685,6 @@ body {
   border-color: #fff;
   color: #121317;
 }
-
-/* Trends */
-.trends {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.trends-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
 .block {
   padding: 20px;
   border-radius: 18px;
@@ -2768,11 +2697,6 @@ body {
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.015em;
-}
-.block-sub {
-  margin: 4px 0 16px;
-  font-size: 13.5px;
-  color: var(--ink-3);
 }
 
 /* ===== Responsive: driven by the space a section really has ===== */
@@ -2896,17 +2820,6 @@ body {
   }
 }
 
-.trends {
-  container: trends / inline-size;
-}
-.trends-grid {
-  grid-template-columns: 1fr;
-}
-@container trends (min-width: 900px) {
-  .trends-grid {
-    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
-  }
-}
 
 /* Rail: icons only on mid widths, a top bar on small screens */
 .rail-label {
@@ -4177,14 +4090,6 @@ body {
 .count-up {
   font-variant-numeric: tabular-nums;
 }
-.answer strong {
-  font-family: var(--r5-disp);
-  font-stretch: 80%;
-  font-weight: 800;
-  font-size: 1.3em;
-  letter-spacing: -0.005em;
-  color: var(--ink);
-}
 .chart .live-core {
   fill: var(--brand);
   stroke: var(--surface);
@@ -4256,16 +4161,6 @@ body {
     0% { opacity: 0.45; transform: scale(0.5); }
     80%, 100% { opacity: 0; transform: scale(2.2); }
   }
-  /* Outcome bars fill one after another */
-  .breakdown-bars li .bar-fill {
-    animation-delay: calc(0.2s + var(--row, 0) * 90ms);
-    animation-duration: 1s;
-    animation-timing-function: var(--r5-ease);
-  }
-  .breakdown-bars li {
-    animation: r5-row-in 0.45s var(--r5-ease) both;
-    animation-delay: calc(var(--row, 0) * 70ms);
-  }
   /* Sections arrive in order */
   .desk-top {
     animation: r5-row-in 0.5s var(--r5-ease) both;
@@ -4274,10 +4169,6 @@ body {
   .trends .scope-row {
     animation: r5-row-in 0.5s var(--r5-ease) both 0.06s;
   }
-  .trends .block {
-    animation: r5-row-in 0.55s var(--r5-ease) both;
-  }
-  .trends .block:nth-child(2) { animation-delay: 0.1s; }
   /* Small feedback on press */
   .outcomes button:active,
   .seg button:active,
@@ -5537,9 +5428,6 @@ body {
   border-radius: 99px;
   background: linear-gradient(90deg, var(--r5-glow), var(--r5-ember));
   transform-origin: left;
-}
-.t6 .breakdown-bars {
-  margin: 6px 0 0;
 }
 
 @media (max-width: 1180px) {
@@ -7127,11 +7015,6 @@ body {
     justify-content: flex-end;
     margin-bottom: 6px;
   }
-}
-.trends-grid .chart-tools {
-  position: static;
-  justify-content: flex-end;
-  margin-bottom: 8px;
 }
 
 /* UPI handle chips under the UPI ID field */
@@ -8771,7 +8654,7 @@ body {
     bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
     height: 66px;
     padding: 6px;
     border-radius: 28px;
@@ -8810,7 +8693,7 @@ body {
     top: 6px;
     bottom: 6px;
     left: 6px;
-    width: calc((100% - 12px) / 5);
+    width: calc((100% - 12px) / var(--n, 4));
     z-index: -1;
     border-radius: 22px;
     background: radial-gradient(120% 90% at 50% 0%, rgb(var(--pc-ff8a4c, 255 138 76)), rgb(var(--pc-ff5a1f, 255 90 31)) 60%, rgb(var(--pc-e0480f, 224 72 15)));
@@ -9440,7 +9323,7 @@ body {
   bottom: 8px;
   height: 34px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   align-items: center;
   justify-items: center;
   border-radius: 16px;

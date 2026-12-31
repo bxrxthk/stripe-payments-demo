@@ -38,7 +38,7 @@ test('the dashboard keeps the minimal logo, the glass dock, the inversion copy a
 
   // Phone menu: the glass dock with all five places
   const dock = screen.getByRole('navigation', { name: 'Dashboard, phone' })
-  expect(within(dock).getAllByRole('link').map((a) => a.textContent)).toEqual(['Overview', 'Payments', 'Trends', 'Convert', 'Store'])
+  expect(within(dock).getAllByRole('link').map((a) => a.textContent)).toEqual(['Overview', 'Payments', 'Convert', 'Store'])
 
   // Overview amount: the ink copy plus the hidden copy used for the smart inversion
   await screen.findByText('Latest payments', undefined, { timeout: 6000 })
@@ -65,4 +65,15 @@ test('each page opens at the top, Convert has one title, and the period switches
   const period = await screen.findByRole('radiogroup', { name: 'Period' }, { timeout: 6000 })
   expect(period).toHaveClass('ov-seg')
   expect(within(period).getAllByRole('radio').map((b) => b.getAttribute('aria-label'))).toEqual(['Today', '7 days', '30 days', 'All time'])
+}, 20000)
+
+test('Trends is gone: no menu item or badge, and the success rate stays on Overview', async () => {
+  const user = await openDashboard()
+  await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
+  await screen.findByText('Latest payments', undefined, { timeout: 6000 })
+  expect(screen.queryByRole('link', { name: /Trends/ })).not.toBeInTheDocument()
+  const quick = screen.getByRole('navigation', { name: 'Quick actions' })
+  expect(within(quick).getAllByRole('link').map((a) => a.textContent)).toEqual(['Payments', 'Refund', 'Convert'])
+  // The success rate the Trends page summed up still shows on Overview
+  expect(screen.getByText('Success rate')).toBeInTheDocument()
 }, 20000)

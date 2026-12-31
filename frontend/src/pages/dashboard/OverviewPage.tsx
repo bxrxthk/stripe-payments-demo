@@ -8,7 +8,7 @@ import { BadgeLink, CardStack, SLEEVE, STACK_CARDS, STACK_W, sleeveIn, splitMone
 import { Coin } from '../../components/dashboard/Coin'
 import { CURRENCIES } from '../../lib/fx'
 import { CoinLoader } from '../../components/Spinner'
-import { ChartIcon, ExpandIcon, ListIcon, SwapIcon, UndoIcon, XIcon } from '../../components/Icons'
+import { ExpandIcon, ListIcon, SwapIcon, UndoIcon, XIcon } from '../../components/Icons'
 import { Flow } from '../../components/motion/Flow'
 import { STATUS_LABELS, STATUS_TONES } from '../../components/StatusBadge'
 import { change, dailySeries, inRange, isPaid, kpis } from '../../lib/dashboard'
@@ -161,9 +161,6 @@ export function OverviewPage() {
             </BadgeLink>
             <BadgeLink to="/dashboard/payments?status=paid" label="Refund" tone="glow">
               <UndoIcon width={22} height={22} />
-            </BadgeLink>
-            <BadgeLink to="/dashboard/trends" label="Trends" tone="cream">
-              <ChartIcon width={22} height={22} />
             </BadgeLink>
             <BadgeLink to="/dashboard/convert" label="Convert" tone="ink">
               <SwapIcon width={22} height={22} />

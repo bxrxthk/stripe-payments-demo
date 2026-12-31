@@ -117,11 +117,10 @@ function GlassPreview() {
       <div className="st-glass-bg">
         <span>Payments</span>
         <span>$4,591.08</span>
-        <span>Trends</span>
+        <span>Convert</span>
       </div>
       <div className="st-glass-dock">
         <i className="on" />
-        <i />
         <i />
         <i />
         <i />
