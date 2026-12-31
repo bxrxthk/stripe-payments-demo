@@ -7074,10 +7074,10 @@ body {
   box-shadow: 0 6px 16px -8px rgb(var(--pc-ff5a1f, 255 90 31) / 0.55);
 }
 .logo-word {
-  /* The logo name is the footer's outlined LUMORA, drawn at the logo's size: 16px tall,
-     about 90px wide, with a full-strength line in the logo's text colour */
+  /* The logo name is the footer's outlined LUMORA, drawn at the logo's size: 20px tall,
+     about 112px wide (14px tall on phones), with a full-strength line in the text colour */
   display: block;
-  height: 16px;
+  height: 20px;
   width: auto;
   aspect-ratio: 4200 / 752;
   flex: none;
