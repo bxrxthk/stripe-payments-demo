@@ -17,7 +17,10 @@ import { ConvertPage } from './pages/dashboard/ConvertPage'
 import { WorkspacePage } from './pages/dashboard/WorkspacePage'
 
 // The static preview runs inside a frame, so it keeps routes in memory instead of the address bar.
-const Router = PREVIEW ? MemoryRouter : BrowserRouter
+// The claude.ai preview runs in a frame with no addresses of its own, so it keeps the route in
+// memory. Everywhere else, including the hosted demo (built with VITE_ROUTER=browser), real
+// addresses, so a refresh or a shared link opens the same page.
+const Router = PREVIEW && import.meta.env.VITE_ROUTER !== 'browser' ? MemoryRouter : BrowserRouter
 
 export default function App() {
   return (

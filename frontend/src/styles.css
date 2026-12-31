@@ -3338,7 +3338,7 @@ body {
 }
 .r5-copy {
   position: absolute;
-  left: max(28px, calc((100% - 1240px) / 2));
+  left: max(28px, calc((100% - 1200px) / 2 + 28px));
   top: clamp(112px, 17svh, 168px);
   width: min(430px, 34vw);
   z-index: 4;
@@ -3403,12 +3403,13 @@ body {
   white-space: nowrap;
   font: 700 var(--t-wordmark) / 0.72 var(--font);
   letter-spacing: -0.045em;
-  text-indent: -0.1em;
+  text-indent: 0;
   color: var(--r5-ember);
   user-select: none;
 }
 .r5-word .char {
   display: inline-block;
+  text-indent: 0;
   opacity: 0;
   transform: translateY(40%);
 }
@@ -9475,7 +9476,7 @@ textarea {
   font-size: clamp(15px, min(1.25vw, 2.15svh), 20px);
   width: 47em;
   height: 34em;
-  right: max(28px, calc((100% - 1240px) / 2));
+  right: max(28px, calc((100% - 1200px) / 2 + 28px));
   top: max(68px, calc(46% - 17em));
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -9572,11 +9573,12 @@ textarea {
 .hs-key .hs-k::before { content: ""; position: absolute; left: 0; top: 0.38em; width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--c); }
 
 /* Order confirmed: both lines centred beside the tick, the pair centred top to bottom */
-.hs-order { left: 10.9em; top: -1.65em; width: 12.6em; height: 3.6em; }
+.hs-order { left: 10.3em; top: -1.65em; width: 13.2em; height: 3.6em; }
 .hs-order > div { border-radius: 1.8em; }
 .hs-order .hs-tick { left: 0.75em; top: 0.75em; width: 2.1em; height: 2.1em; }
-.hs-order p { left: 2.85em; right: 0.75em; top: 0.6em; text-align: center; font-weight: 600; letter-spacing: -0.01em; }
-.hs-order .hs-k { left: 3.393em; right: 0.893em; top: 2.262em; font-weight: 400; letter-spacing: 0; }
+.hs-order p { left: 3.3em; right: 0.9em; top: 0.6em; text-align: center; font-weight: 600; letter-spacing: -0.01em; }
+/* The same space as the line above, in this line's smaller em (3.3 / 0.84, 0.9 / 0.84) */
+.hs-order .hs-k { left: 3.929em; right: 1.071em; top: 2.262em; font-weight: 400; letter-spacing: 0; }
 
 .hs-receipt { left: 9.5em; top: 6.2em; width: 14em; height: 9.9em; }
 .hs-receipt .hs-tick { left: 1.2em; top: 1.15em; width: 1.2em; height: 1.2em; }
@@ -9674,7 +9676,7 @@ textarea {
   .hs-dev { left: 0; font-size: 0.74em; }
   .hs-today,
   .hs-receipt { display: none; }
-  .hs-order { left: calc(var(--cw) / 2 - 12.6em); top: 8.75em; }
+  .hs-order { left: calc(var(--cw) / 2 - 13.2em); top: 8.75em; }
   .hs-fx { left: calc(var(--cw) / -2); top: 13.3em; width: var(--cw); height: 8.7em; }
   .hs-usd { top: 0.95em; }
   .hs-inr { top: 3.85em; }

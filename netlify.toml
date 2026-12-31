@@ -1,9 +1,16 @@
 # Hosts the static demo (sample data, no backend, no Stripe keys) on Netlify.
 # The real app with Stripe test mode runs locally or with docker compose; see README.
+# It uses real addresses (/dashboard, /checkout), so every path serves index.html and the app
+# picks the page.
 [build]
   base = "frontend"
-  command = "npm ci && npm run build:preview"
+  command = "npm ci && npm run build:site"
   publish = "dist-preview"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
 
 [build.environment]
   NODE_VERSION = "22"
