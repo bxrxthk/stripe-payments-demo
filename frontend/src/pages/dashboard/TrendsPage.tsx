@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
-import { CountUp } from '../../components/motion/CountUp'
+import { Flow } from '../../components/motion/Flow'
 import { StatusBreakdown } from '../../components/dashboard/StatusBreakdown'
 import { change, dailySeries, inRange, kpis } from '../../lib/dashboard'
 import { useDashboardData } from '../../lib/DashboardData'
-import { formatPercent } from '../../lib/format'
-import { formatMoney } from '../../lib/money'
 
 const SPANS = [7, 14, 30]
 
@@ -40,14 +38,14 @@ export function TrendsPage() {
 
       {data && (
         <p className="answer">
-          <strong className="num"><CountUp value={data.now.gross} format={(n) => formatMoney(Math.round(n))} /></strong> came in over the last {days} days
+          <strong className="num"><Flow value={data.now.gross} /></strong> came in over the last {days} days
           {data.delta !== null && (
             <>
               , {data.delta >= 0 ? 'up' : 'down'} <strong className="num">{Math.abs(data.delta * 100).toFixed(0)}%</strong>{' '}
               on the {days} days before
             </>
           )}
-          . <strong className="num"><CountUp value={data.now.successRate} format={(n) => formatPercent(n)} /></strong> of finished payments went through.
+          . <strong className="num"><Flow value={data.now.successRate} kind="percent" /></strong> of finished payments went through.
         </p>
       )}
 

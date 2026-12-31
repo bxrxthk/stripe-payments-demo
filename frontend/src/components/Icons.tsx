@@ -185,3 +185,8 @@ export const BackspaceIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="m12 9 6 6M18 9l-6 6" />
   </svg>
 );
+export const ExpandIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+  </svg>
+);

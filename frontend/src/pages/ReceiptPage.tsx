@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertIcon, CopyIcon } from '../components/Icons'
 import { Spinner } from '../components/Spinner'
+import { SuccessTick } from '../components/motion/SuccessTick'
 import { api, ApiError } from '../lib/api'
 import { useCart } from '../lib/CartContext'
 import { cardLabel, formatLongDate } from '../lib/format'
@@ -112,11 +113,7 @@ export function ReceiptPage() {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 16 }}
       >
-        <span className="rc5-burst" aria-hidden="true" />
-        <svg className="success-mark" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="30" />
-          <path d="M19 33.5 28 42 45 23" />
-        </svg>
+        <SuccessTick size={96} />
       </motion.div>
       <motion.div
         className="rc5-head"

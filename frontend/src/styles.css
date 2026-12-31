@@ -3453,7 +3453,7 @@ body {
   letter-spacing: -0.015em;
   color: #fff6ee;
 }
-.r5-lede span {
+.r5-lede > span:not(.split) {
   display: block;
   margin-top: 14px;
   font: 400 16px/1.5 var(--font);
@@ -3516,7 +3516,7 @@ body {
   text-shadow: 0 0 120px rgba(255, 90, 31, 0.35);
   user-select: none;
 }
-.r5-word span {
+.r5-word .char {
   display: inline-block;
   opacity: 0;
   transform: translateY(40%);
@@ -3581,9 +3581,9 @@ body {
 }
 .is-on .r5-glow { animation: r5-lampon 1.4s ease-out forwards; }
 .is-on .r5-lamp { animation: r5-lampon 0.9s ease-out 0.1s forwards; }
-.is-on .r5-word span {
+.is-on .r5-word .char {
   animation: r5-rise 0.9s var(--r5-ease) forwards;
-  animation-delay: calc(var(--i) * 0.05s);
+  animation-delay: calc(var(--char-index) * 0.05s);
 }
 @keyframes r5-enter { to { opacity: 1; transform: none; } }
 @keyframes r5-rise { to { opacity: 1; transform: none; } }
@@ -4007,14 +4007,14 @@ body {
   .is-on .r5-face,
   .is-on .r5-glow,
   .is-on .r5-lamp,
-  .is-on .r5-word span,
+  .is-on .r5-word .char,
   .r5-bag-count {
     animation: none !important;
   }
   .r5-face,
   .r5-glow,
   .r5-lamp,
-  .r5-word span {
+  .r5-word .char {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -6823,4 +6823,146 @@ body {
   .cv-go { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cv-fee { flex-direction: row; justify-content: space-between; align-items: center; }
   .cv-hold { min-height: 60px; }
+}
+
+/* Splitting: letters of the wordmark and words of the hero line come in one after another */
+.split .word,
+.split .char {
+  display: inline-block;
+}
+.r5-lede-main .word {
+  opacity: 0;
+  transform: translateY(0.5em);
+}
+.is-on .r5-lede-main .word {
+  animation: r5-rise 0.7s var(--r5-ease) forwards;
+  animation-delay: calc(0.15s + var(--word-index) * 0.06s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .r5-lede-main .word {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* Lottie success tick */
+.success-tick {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+.success-tick-anim,
+.success-tick-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.success-tick-anim svg {
+  display: block;
+  overflow: visible;
+}
+.success-tick-still circle {
+  fill: #1f9d63;
+}
+.success-tick-still path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tick-only .success-tick-still path {
+  stroke-width: 14;
+}
+.rc5-badge {
+  width: 96px;
+  height: 96px;
+}
+
+/* NumberFlow figures: digits roll; cents set smaller where asked */
+.flow {
+  display: inline-block;
+}
+.flow number-flow-react {
+  --number-flow-mask-height: 0.2em;
+  font-variant-numeric: tabular-nums;
+}
+.flow-cents number-flow-react::part(fraction),
+.flow-cents number-flow-react::part(decimal) {
+  font-size: 0.5em;
+}
+.cv-out number-flow-react {
+  --number-flow-mask-height: 0.15em;
+}
+
+/* Volume chart opens full screen: the card grows out of its tile (shared layout) */
+.ov-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  height: 100%;
+}
+.ov-chart-hold {
+  flex: 1;
+  min-height: 280px;
+}
+.ov-expand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.ov-expand:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.ov-expand:focus-visible {
+  outline: 3px solid var(--r5-glow);
+  outline-offset: 2px;
+}
+.ov-full {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 4vw, 48px);
+}
+.ov-full-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 4, 0.72);
+}
+.ov-full-card {
+  position: relative;
+  width: min(1180px, 100%);
+  height: min(680px, 100%);
+  padding: 24px;
+  gap: 16px;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.7);
+}
+.ov-full-card .chart,
+.ov-full-card > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+.ov-chart .chart-tools,
+.ov-full-card .chart-tools {
+  right: 48px;
+}
+.ov-full-card .chart-tools {
+  top: -50px;
 }

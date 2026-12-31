@@ -3,7 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useDashboardData } from '../../lib/DashboardData'
 import { CURRENCIES, ccy, fmt, rateOf, showRate, type Ccy } from '../../lib/fx'
 import { Coin } from '../../components/dashboard/Coin'
-import { SCALLOP, splitMoney } from '../../components/dashboard/Flair'
+import { SCALLOP } from '../../components/dashboard/Flair'
+import { Flow, RollNumber } from '../../components/motion/Flow'
 import { BackspaceIcon, CheckIcon, ChevronDownIcon, InfoIcon, SwapIcon } from '../../components/Icons'
 import { CoinLoader } from '../../components/Spinner'
 
@@ -248,17 +249,12 @@ export function ConvertPage() {
             <div className="cv-row">
               <CoinBadge code={to} />
               <output className="cv-amount cv-out" aria-live="polite" aria-label={`You get, in ${ccy(to).name}`}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={`${to}-${toCentsOut}`}
-                    initial={reduce ? false : { y: 14, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={reduce ? undefined : { y: -14, opacity: 0 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    {toCentsOut > 0 ? toTyped(toCentsOut) : '0'}
-                  </motion.span>
-                </AnimatePresence>
+                <span className="sr-only">{toCentsOut > 0 ? toTyped(toCentsOut) : '0'}</span>
+                <RollNumber
+                  value={toCentsOut / 100}
+                  locale={ccy(to).locale}
+                  format={{ minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }}
+                />
               </output>
               <CcyPicker value={to} onChange={pickTo} label="Convert to" />
             </div>
@@ -382,9 +378,9 @@ export function ConvertPage() {
                   <strong>{c.code}</strong>
                   <small>{c.name}</small>
                 </span>
-                <motion.span className="cv-b-amt num" key={balances[c.code]} initial={reduce ? false : { opacity: 0.4 }} animate={{ opacity: 1 }}>
-                  {splitMoney(fmt(balances[c.code], c.code))}
-                </motion.span>
+                <span className="cv-b-amt num">
+                  <Flow value={balances[c.code]} currency={c.code} locale={c.locale} cents />
+                </span>
               </li>
             ))}
           </ul>

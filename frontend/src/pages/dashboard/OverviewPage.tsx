@@ -1,18 +1,18 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useMemo, useState, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
 import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
 import { Coin } from '../../components/dashboard/Coin'
-import { CURRENCIES, inCurrency } from '../../lib/fx'
+import { CURRENCIES } from '../../lib/fx'
 import { CoinLoader } from '../../components/Spinner'
-import { ChartIcon, ListIcon, SwapIcon, UndoIcon } from '../../components/Icons'
-import { CountUp } from '../../components/motion/CountUp'
+import { ChartIcon, ExpandIcon, ListIcon, SwapIcon, UndoIcon, XIcon } from '../../components/Icons'
+import { Flow } from '../../components/motion/Flow'
 import { STATUS_LABELS, STATUS_TONES } from '../../components/StatusBadge'
 import { change, dailySeries, inRange, isPaid, kpis } from '../../lib/dashboard'
 import { useDashboardData } from '../../lib/DashboardData'
-import { brandName, formatDate, formatPercent } from '../../lib/format'
+import { brandName, formatDate } from '../../lib/format'
 import { formatMoney } from '../../lib/money'
 import type { Payment } from '../../lib/types'
 
@@ -39,6 +39,8 @@ export function OverviewPage() {
   const { payments, error } = useDashboardData()
   const navigate = useNavigate()
   const [days, setDays] = useState<Period>(14)
+  const [chartBig, setChartBig] = useState(false)
+  const closeChart = useCallback(() => setChartBig(false), [])
 
   const data = useMemo(() => {
     if (!payments) return null
@@ -75,10 +77,10 @@ export function OverviewPage() {
     }
     return {
       kpis: [
-        { label: 'Net collected', value: k.net, fmt: money, delta: change(k.net, p.net), spark: series.map((d) => d.gross) },
-        { label: 'Payments', value: now.length, fmt: (n: number) => String(Math.round(n)), delta: change(now.length, before.length), spark: series.map((d) => d.count) },
-        { label: 'Success rate', value: k.successRate, fmt: formatPercent, delta: p.successRate ? k.successRate - p.successRate : null, points: true, spark: rate },
-        { label: 'Average order', value: avg, fmt: money, delta: change(avg, prevAvg), spark: series.map((d) => (d.count ? d.gross / d.count : 0)) },
+        { label: 'Net collected', value: k.net, kind: 'money' as const, delta: change(k.net, p.net), spark: series.map((d) => d.gross) },
+        { label: 'Payments', value: now.length, kind: 'count' as const, delta: change(now.length, before.length), spark: series.map((d) => d.count) },
+        { label: 'Success rate', value: k.successRate, kind: 'percent' as const, delta: p.successRate ? k.successRate - p.successRate : null, points: true, spark: rate },
+        { label: 'Average order', value: avg, kind: 'money' as const, delta: change(avg, prevAvg), spark: series.map((d) => (d.count ? d.gross / d.count : 0)) },
       ],
       series,
       net: k.net,
@@ -122,7 +124,7 @@ export function OverviewPage() {
           <div className="ov-hero-body">
             <div className="ov-hero-copy">
               <p className="ov-money num">
-                <CountUp value={data.net} format={(n) => formatMoney(Math.round(n))} duration={1100} render={splitMoney} />
+                <Flow value={data.net} cents />
               </p>
               <Delta value={data.netDelta} />
               <p className="ov-hero-note">After {money(data.refunded)} in refunds. Sample data, test mode.</p>
@@ -186,12 +188,7 @@ export function OverviewPage() {
                 <span className="fx-name">{c.name}</span>
               </div>
               <p className="fx-money num">
-                <CountUp
-                  value={data.net * c.rate}
-                  format={(n) => inCurrency(Math.round(n), c.code, c.locale)}
-                  duration={1100}
-                  render={splitMoney}
-                />
+                <Flow value={data.net * c.rate} currency={c.code} locale={c.locale} cents />
               </p>
               <p className="fx-rate">{c.rate === 1 ? 'What Lumora charges in' : `1 USD = ${c.rate} ${c.code}`}</p>
               <motion.div
@@ -212,7 +209,7 @@ export function OverviewPage() {
           <Tile key={k.label} index={i + 5} className="kpi">
             <span className="kpi-label">{k.label}</span>
             <span className="kpi-value num">
-              <CountUp value={k.value} format={k.fmt} duration={900} render={splitMoney} />
+              <Flow value={k.value} kind={k.kind} cents />
             </span>
             <Delta value={k.delta} points={k.points} />
             <Spark values={k.spark} />
@@ -222,13 +219,22 @@ export function OverviewPage() {
 
       <div className="ov-main">
         <Tile index={8} className="ov-chart">
-          <div className="tile-head">
-            <div>
-              <h2 className="tile-title">Gross volume</h2>
-              <p className="tile-note">Daily, before refunds</p>
-            </div>
-          </div>
-          <RevenueChart key={days} points={data.series} />
+          {chartBig ? (
+            <div className="ov-chart-hold" aria-hidden="true" />
+          ) : (
+            <motion.div layoutId="ov-chart-card" className="ov-chart-card" transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
+              <div className="tile-head">
+                <div>
+                  <h2 className="tile-title">Gross volume</h2>
+                  <p className="tile-note">Daily, before refunds</p>
+                </div>
+                <button type="button" className="ov-expand" onClick={() => setChartBig(true)} aria-label="Open the volume chart full screen">
+                  <ExpandIcon width={17} height={17} />
+                </button>
+              </div>
+              <RevenueChart key={days} points={data.series} />
+            </motion.div>
+          )}
         </Tile>
 
         <Tile index={9} className="ov-feed">
@@ -302,6 +308,49 @@ export function OverviewPage() {
           </ul>
         </Tile>
       </div>
+
+      <AnimatePresence>
+        {chartBig && (
+          <ChartFull onClose={closeChart} days={days}>
+            <RevenueChart key={`big-${days}`} points={data.series} height={440} />
+          </ChartFull>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function ChartFull({ onClose, days, children }: { onClose: () => void; days: number; children: ReactNode }) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      back?.focus()
+    }
+  }, [onClose])
+  return (
+    <div className="ov-full" role="dialog" aria-modal="true" aria-labelledby="ov-full-title">
+      <motion.div className="ov-full-back" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+      <motion.div layoutId="ov-chart-card" className="ov-chart-card ov-full-card" transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
+        <div className="tile-head">
+          <div>
+            <h2 id="ov-full-title" className="tile-title">Gross volume</h2>
+            <p className="tile-note">Daily, before refunds, last {days} days</p>
+          </div>
+          <button ref={closeRef} type="button" className="ov-expand" onClick={onClose} aria-label="Close the full screen chart">
+            <XIcon width={18} height={18} />
+          </button>
+        </div>
+        {children}
+      </motion.div>
     </div>
   )
 }

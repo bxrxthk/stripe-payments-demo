@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { SearchIcon } from "../../components/Icons";
 import { StatusText } from "../../components/StatusText";
 import { PaymentRecord } from "../../components/dashboard/PaymentRecord";
-import { CountUp } from "../../components/motion/CountUp";
+import { Flow } from "../../components/motion/Flow";
 import { useDashboardData } from "../../lib/DashboardData";
 import { formatDate, itemsSummary } from "../../lib/format";
 import { formatMoney } from "../../lib/money";
@@ -149,20 +149,20 @@ export function WorkspacePage() {
               </>
             ) : (
               <>
-                <strong className="num"><CountUp value={sum.count} format={(n) => String(Math.round(n))} /></strong>{" "}
+                <strong className="num"><Flow value={sum.count} kind="count" /></strong>{" "}
                 {sum.count === 1 ? "payment" : "payments"} {scopeWords}.{" "}
                 {sum.paidCount > 0 && (
                   <>
-                    <strong className="num"><CountUp value={sum.received} format={(n) => formatMoney(Math.round(n))} /></strong>{" "}
+                    <strong className="num"><Flow value={sum.received} /></strong>{" "}
                     came in
                     {sum.refunded > 0 ? (
                       <>
                         ,{" "}
                         <strong className="num">
-                          <CountUp value={sum.refunded} format={(n) => formatMoney(Math.round(n))} />
+                          <Flow value={sum.refunded} />
                         </strong>{" "}
                         went back as refunds, so you kept{" "}
-                        <strong className="num"><CountUp value={sum.kept} format={(n) => formatMoney(Math.round(n))} /></strong>
+                        <strong className="num"><Flow value={sum.kept} /></strong>
                         .
                       </>
                     ) : (

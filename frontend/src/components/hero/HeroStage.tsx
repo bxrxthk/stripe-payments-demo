@@ -1,3 +1,4 @@
+import { SplitText } from '../motion/SplitText'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ProductArt } from '../ProductArt'
@@ -235,7 +236,7 @@ export function HeroStage() {
       <div className="r5-glow" />
       <div className="r5-copy">
         <p className="r5-lede">
-          Good things for a calmer desk, paid in one tap.
+          <SplitText text="Good things for a calmer desk, paid in one tap." by="words" className="r5-lede-main" />
           <span>Six well-made pieces with honest prices. Pay by card, UPI or wallet in under a minute.</span>
         </p>
         <div className="r5-ctas">
@@ -265,11 +266,9 @@ export function HeroStage() {
       </div>
 
       <h1 className="r5-word" ref={wordRef} aria-label="Lumora">
-        {'LUMORA'.split('').map((ch, i) => (
-          <span key={i} aria-hidden="true" style={{ '--i': i } as CSSProperties}>
-            {ch}
-          </span>
-        ))}
+        <span aria-hidden="true">
+          <SplitText text="LUMORA" by="chars" />
+        </span>
       </h1>
     </section>
   )

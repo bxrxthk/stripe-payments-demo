@@ -27,7 +27,7 @@ function niceMax(value: number): number {
 }
 
 /** Daily gross volume as an area chart with a crosshair tooltip, plus an accessible table view. */
-export function RevenueChart({ points }: { points: DayPoint[] }) {
+export function RevenueChart({ points, height = 240 }: { points: DayPoint[]; height?: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [hover, setHover] = useState<number | null>(null);
@@ -43,7 +43,7 @@ export function RevenueChart({ points }: { points: DayPoint[] }) {
     return () => ro.disconnect();
   }, [asTable]);
 
-  const height = 240;
+
   const pad = { top: 16, right: 12, bottom: 28, left: 48 };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;

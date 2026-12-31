@@ -7,7 +7,7 @@ import { formatMoney } from '../lib/money'
 import { estimateTax } from '../lib/pricing'
 import { useProducts } from '../lib/useProducts'
 import { ArrowRightIcon, BagIcon, MinusIcon, PlusIcon, XIcon } from './Icons'
-import { CountUp } from './motion/CountUp'
+import { Flow } from './motion/Flow'
 import { ProductArt } from './ProductArt'
 
 const SPRING = { type: 'spring' as const, stiffness: 320, damping: 32, mass: 0.9 }
@@ -32,7 +32,6 @@ export function CartDrawer() {
   const subtotal = rows.reduce((s, r) => s + r.product!.unitAmount * r.line.quantity, 0)
   const tax = estimateTax(subtotal)
   const count = cartCount(lines)
-  const money = (n: number) => formatMoney(Math.round(n))
 
   return (
     <AnimatePresence>
@@ -158,7 +157,7 @@ export function CartDrawer() {
                         Subtotal, {count} {count === 1 ? 'item' : 'items'}
                       </dt>
                       <dd className="num">
-                        <CountUp value={subtotal} format={money} duration={500} />
+                        <Flow value={subtotal} roll={false} />
                       </dd>
                     </div>
                     <div>
@@ -168,13 +167,13 @@ export function CartDrawer() {
                     <div>
                       <dt>Estimated tax</dt>
                       <dd className="num">
-                        <CountUp value={tax} format={money} duration={500} />
+                        <Flow value={tax} roll={false} />
                       </dd>
                     </div>
                     <div className="bag5-total">
                       <dt>Total</dt>
                       <dd className="num">
-                        <CountUp value={subtotal + tax} format={money} duration={500} />
+                        <Flow value={subtotal + tax} roll={false} />
                       </dd>
                     </div>
                   </dl>

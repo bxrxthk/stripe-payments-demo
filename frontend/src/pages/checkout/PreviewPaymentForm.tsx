@@ -5,6 +5,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode
 import { CardIcon, LockIcon, PhoneIcon, ShieldIcon, WalletIcon } from '../../components/Icons'
 import { Modal } from '../../components/Modal'
 import { Spinner } from '../../components/Spinner'
+import { SuccessTick } from '../../components/motion/SuccessTick'
 import { TrustRow } from '../../components/TrustRow'
 import {
   cardNumberError,
@@ -248,9 +249,7 @@ export function PreviewPaymentForm({
         <span className="pay-fill" aria-hidden="true" />
         {done ? (
           <>
-            <svg className="pay-check" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
+            <SuccessTick disc={false} size={22} className="pay-tick" />
             Paid {amount}
           </>
         ) : busy ? (
