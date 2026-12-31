@@ -1,16 +1,33 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
 import { BagIcon } from '../components/Icons'
 import { Logo } from '../components/Logo'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useCart } from '../lib/CartContext'
 import { cartCount } from '../lib/cart'
+import { isSection, scrollToSection } from '../lib/sections'
 
 export function ShopLayout() {
   const { lines, setDrawerOpen } = useCart()
   const count = cartCount(lines)
   const [solid, setSolid] = useState(false)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const onHome = pathname === '/'
+
+  // Links to #collection and #how anywhere in the shop (top bar, hero, footer) scroll to the
+  // section on the home page, or open the home page at it. Plain # links don't work inside
+  // the preview frame, and on other pages there's no section to jump to.
+  const onSectionLink = (e: MouseEvent<HTMLElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const a = (e.target as HTMLElement).closest('a[href^="#"]')
+    const id = a?.getAttribute('href')?.slice(1) ?? ''
+    if (!a || !isSection(id)) return
+    e.preventDefault()
+    if (onHome && scrollToSection(id)) return
+    navigate('/', { state: { section: id } })
+  }
 
   // The header sits clear over the dark hero, then turns solid once you scroll.
   useEffect(() => {
@@ -21,16 +38,16 @@ export function ShopLayout() {
   }, [])
 
   return (
-    <div className="shop r5">
+    <div className="shop r5" onClick={onSectionLink}>
       <header className={`r5-header ${solid ? 'is-solid' : ''}`}>
         <div className="container r5-header-inner">
           <Link to="/" className="logo-link" aria-label="Lumora home">
             <Logo />
           </Link>
           <nav className="r5-nav" aria-label="Main">
-            <NavLink to="/" end>
+            <a href="#collection" className={onHome ? 'active' : undefined} aria-current={onHome ? 'page' : undefined}>
               Shop
-            </NavLink>
+            </a>
             <a href="#how" className="r5-nav-how">
               How it works
             </a>

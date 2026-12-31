@@ -1,5 +1,7 @@
 import { prefersLessMotion } from '../lib/motion'
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { isSection, scrollToSection } from "../lib/sections";
 import { CheckIcon, PlusIcon } from "../components/Icons";
 import { ProductArt } from "../components/ProductArt";
 import { HeroStage } from "../components/hero/HeroStage";
@@ -32,6 +34,15 @@ export function ShopPage() {
   const { products, error } = useProducts();
   const [toast, setToast] = useState<string | null>(null);
   const { setDrawerOpen } = useCart();
+
+  // Opened from another page's Shop or How it works link: go to that section once it's drawn.
+  const location = useLocation();
+  const section = (location.state as { section?: string } | null)?.section ?? "";
+  useEffect(() => {
+    if (!isSection(section)) return;
+    const raf = requestAnimationFrame(() => scrollToSection(section));
+    return () => cancelAnimationFrame(raf);
+  }, [location.key, section]);
 
   const [toastOut, setToastOut] = useState(false);
   useEffect(() => {

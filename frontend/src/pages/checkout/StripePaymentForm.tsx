@@ -8,9 +8,17 @@ import { TrustRow } from '../../components/TrustRow'
 import { formatMoney } from '../../lib/money'
 import { useTheme } from '../../lib/theme'
 import type { CheckoutResponse } from '../../lib/types'
+import geistLatin from '../../assets/fonts/geist-latin.woff2'
 
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null
+
+/** Stripe's form sits in its own frame, so it gets Geist from the same file the app uses. */
+const GEIST = [400, 500, 600].map((weight) => ({
+  family: 'Geist',
+  src: `url(${new URL(geistLatin, document.baseURI).href})`,
+  weight: String(weight),
+}))
 
 /** Stripe's Payment Element, styled to match the app. Card data goes from the browser straight to Stripe. */
 function appearance(dark: boolean): Appearance {
@@ -21,7 +29,7 @@ function appearance(dark: boolean): Appearance {
       colorBackground: dark ? '#141a26' : '#ffffff',
       colorText: dark ? '#eef1f7' : '#0b1220',
       colorDanger: dark ? '#ff7a72' : '#d4352b',
-      fontFamily: '"Inter Variable", system-ui, sans-serif',
+      fontFamily: 'Geist, system-ui, sans-serif',
       borderRadius: '12px',
       spacingUnit: '4px',
     },
@@ -45,7 +53,7 @@ export function StripePaymentForm(props: { checkout: CheckoutResponse; email: st
     <Elements
       key={theme}
       stripe={stripePromise}
-      options={{ clientSecret: props.checkout.clientSecret, appearance: appearance(theme === 'dark') }}
+      options={{ clientSecret: props.checkout.clientSecret, appearance: appearance(theme === 'dark'), fonts: GEIST }}
     >
       <Form {...props} />
     </Elements>

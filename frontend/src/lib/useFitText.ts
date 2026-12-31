@@ -10,13 +10,12 @@ function naturalWidth(el: HTMLElement, text: string, size: number) {
     Object.assign(probe.style, { position: 'absolute', left: '-9999px', top: '0', whiteSpace: 'pre', visibility: 'hidden' })
     document.body.appendChild(probe)
   }
-  // Each property on its own: Safari gives an empty shorthand font when font-stretch is a
-  // percentage, which would measure the text in a narrower fallback face.
+  // Each property on its own: Safari can give an empty shorthand font, which would measure the
+  // text in a fallback face.
   const cs = getComputedStyle(el)
   probe.style.fontFamily = cs.fontFamily
   probe.style.fontWeight = cs.fontWeight
   probe.style.fontStyle = cs.fontStyle
-  probe.style.fontStretch = cs.fontStretch
   probe.style.letterSpacing = cs.letterSpacing
   probe.style.fontVariantNumeric = cs.fontVariantNumeric
   probe.style.fontFeatureSettings = cs.fontFeatureSettings

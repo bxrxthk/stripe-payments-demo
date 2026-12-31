@@ -53,10 +53,11 @@ export default function App() {
 
 /** Outside the dashboard (which scrolls up after its page swap), start each new page at the top. */
 function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, state } = useLocation()
+  const toSection = Boolean((state as { section?: string } | null)?.section)
   useEffect(() => {
-    if (hash || pathname.startsWith('/dashboard')) return
+    if (hash || toSection || pathname.startsWith('/dashboard')) return
     window.scrollTo({ top: 0 })
-  }, [pathname, hash])
+  }, [pathname, hash, toSection])
   return null
 }

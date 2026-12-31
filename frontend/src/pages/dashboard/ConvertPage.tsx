@@ -364,7 +364,7 @@ export function ConvertPage() {
               <CcyPicker value={from} onChange={pickFrom} label="Convert from" />
             </div>
             <div className="cv-sub">
-              <span>{from === 'USD' ? 'You send' : `≈ ${fmt(fromCents / ccy(from).rate, 'USD')}`}</span>
+              <span>{from === 'USD' ? 'You send' : `About ${fmt(fromCents / ccy(from).rate, 'USD')}`}</span>
               <button type="button" className={`cv-bal ${over ? 'is-over' : ''}`} id="cv-from-balance" onClick={() => setPct(100)}>
                 Balance {fmt(balance, from)}
               </button>
@@ -438,7 +438,7 @@ export function ConvertPage() {
               <CcyPicker value={to} onChange={pickTo} label="Convert to" />
             </div>
             <div className="cv-sub">
-              <span>{to === 'USD' ? 'You get' : `≈ ${fmt(toCentsOut / ccy(to).rate, 'USD')}`}</span>
+              <span>{to === 'USD' ? 'You get' : `About ${fmt(toCentsOut / ccy(to).rate, 'USD')}`}</span>
               <span className="cv-bal is-quiet">{balances[to] > 0 ? `Balance ${fmt(balances[to], to)}` : 'No balance yet'}</span>
             </div>
           </motion.div>
