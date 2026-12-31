@@ -32,6 +32,8 @@ test('a shopper can buy with a wallet and the order shows on the dashboard', asy
   await screen.findByRole('tab', { name: /UPI/ })
   await user.click(screen.getByRole('tab', { name: /UPI/ }))
   expect(screen.getByLabelText(/UPI ID/)).toBeInTheDocument()
+  // Round 5: the bank handle chips under the UPI ID
+  expect(screen.getByText(/@okhdfcbank/)).toBeInTheDocument()
   await user.click(screen.getByRole('tab', { name: /Wallet/ }))
   await user.type(screen.getByLabelText(/Email for your receipt/), 'maya@example.com')
   await user.click(screen.getByRole('button', { name: /^Pay \$115\.56/ }))

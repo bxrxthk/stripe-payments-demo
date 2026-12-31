@@ -60,6 +60,14 @@ export function Roller({ value, locale, format, fromZero, mode = 'slot' }: { val
   // The value the reels show now. NaN means "show zeros" before the first spin.
   const [landed, setLanded] = useState(() => ({ value: fromZero && mode === 'slot' && !reduce ? Number.NaN : value, spun: false }))
   const pending = mode === 'slot' && !reduce && !Object.is(landed.value, value)
+  // The soft fade at each reel's edge is only there while it spins; at rest the digit is plain.
+  const [spinning, setSpinning] = useState(false)
+  useLayoutEffect(() => {
+    if (!landed.spun) return
+    setSpinning(true)
+    const t = window.setTimeout(() => setSpinning(false), 1500)
+    return () => window.clearTimeout(t)
+  }, [landed])
   useLayoutEffect(() => {
     if (mode !== 'slot') return
     if (Object.is(landed.value, value)) return
@@ -84,7 +92,7 @@ export function Roller({ value, locale, format, fromZero, mode = 'slot' }: { val
   const digitCount = slots.filter((x) => x.digit !== null).length
   let n = 0
   return (
-    <span className={`roll roll-${mode} ${pending ? 'is-set' : ''} ${reduce ? 'is-still' : ''}`} aria-hidden="true">
+    <span className={`roll roll-${mode} ${pending ? 'is-set' : ''} ${spinning ? 'is-spinning' : ''} ${reduce ? 'is-still' : ''}`} aria-hidden="true">
       {slots.map((x) => {
         if (x.digit === null) {
           return (

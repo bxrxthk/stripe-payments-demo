@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, t
 import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
 import { RevenueChart, type ChartKind } from '../../components/dashboard/RevenueChart'
-import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
+import { BadgeLink, CardStack, SLEEVE, STACK_CARDS, STACK_W, sleeveIn, splitMoney } from '../../components/dashboard/Flair'
 import { Coin } from '../../components/dashboard/Coin'
 import { CURRENCIES } from '../../lib/fx'
 import { CoinLoader } from '../../components/Spinner'
@@ -35,6 +35,11 @@ export function OverviewPage() {
   const [chartBig, setChartBig] = useState(false)
   const [chartKind, setChartKind] = useState<ChartKind>('bars')
   const closeChart = useCallback(() => setChartBig(false), [])
+  const moneyRef = useRef<HTMLParagraphElement>(null)
+  const invRef = useRef<HTMLSpanElement>(null)
+  const artRef = useRef<HTMLDivElement>(null)
+  const ready = payments !== null
+  useWalletInversion(moneyRef, invRef, artRef, ready, days)
 
   const data = useMemo(() => {
     if (!payments) return null
@@ -117,13 +122,21 @@ export function OverviewPage() {
           </div>
           <div className="ov-hero-body">
             <div className="ov-hero-copy">
-              <p className="ov-money num">
-                <Flow value={data.net} cents />
+              <p className="ov-money num" ref={moneyRef}>
+                <span className="ov-money-ink">
+                  <Flow value={data.net} cents />
+                </span>
+                {/* The same figure in cream, shown only where it sits over the dark wallet,
+                    so every digit and the cents stay readable right to the wallet's edge. */}
+                <span className="ov-money-inv" aria-hidden="true" ref={invRef}>
+                  <Flow value={data.net} cents />
+                </span>
               </p>
               <Delta value={data.netDelta} />
               <p className="ov-hero-note">After {money(data.refunded)} in refunds. Sample data, test mode.</p>
             </div>
             <motion.div
+              ref={artRef}
               className="ov-hero-art"
               initial={{ opacity: 0, y: 24, rotate: -4 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
@@ -438,4 +451,98 @@ function Spark({ values }: { values: number[] }) {
       />
     </svg>
   )
+}
+
+/**
+ * Smart inversion for the hero amount. A second copy of the amount sits exactly on the first,
+ * in the other brand colour, and shows only where the normal colour would be hard to read:
+ *  - light mode: ink on the page and on the orange, peach and cream cards; cream over the dark
+ *    wallet sleeve (ink 1.0 to 1.4:1 there, cream 12.5 to 17.7:1).
+ *  - dark mode: cream on the dark card and the sleeve; ink over the visible part of the light
+ *    cards (cream only 1.3 to 2.9:1 there, ink 6 to 13.6:1).
+ * The shapes come from the wallet's own drawing and its live position, so the edges follow the
+ * wallet as it springs in, floats, tilts or resizes, and the digits as they spin.
+ */
+function useWalletInversion(
+  moneyRef: React.RefObject<HTMLElement | null>,
+  invRef: React.RefObject<HTMLElement | null>,
+  artRef: React.RefObject<HTMLElement | null>,
+  ready: boolean,
+  days: number,
+) {
+  useEffect(() => {
+    const money = moneyRef.current
+    const inv = invRef.current
+    const art = artRef.current
+    if (!ready || !money || !inv || !art) return
+    let last = ''
+    const place = () => {
+      const svg = art.querySelector('svg')
+      if (!svg) return
+      const r = svg.getBoundingClientRect()
+      const m = inv.getBoundingClientRect()
+      if (!r.width || !m.width) return
+      // Nothing overlaps: no copy at all.
+      if (r.right <= m.left || r.left >= m.right || r.bottom <= m.top || r.top >= m.bottom) {
+        if (last !== 'none') {
+          inv.style.clipPath = 'inset(100%)'
+          inv.style.maskImage = inv.style.webkitMaskImage = ''
+          last = 'none'
+        }
+        return
+      }
+      const s = r.width / STACK_W
+      const dx = r.left - m.left
+      const dy = r.top - m.top
+      const dark = document.documentElement.dataset.theme === 'dark'
+      if (!dark) {
+        const key = `l${s.toFixed(3)}${dx.toFixed(1)}${dy.toFixed(1)}`
+        if (key === last) return
+        inv.style.maskImage = inv.style.webkitMaskImage = ''
+        inv.style.clipPath = `path("${sleeveIn(s, dx, dy)}")`
+        last = key
+        return
+      }
+      // Dark mode: the cards as they float right now, minus the sleeve in front of them.
+      const lifts = [...svg.querySelectorAll<SVGGElement>('.cs-card')].map((g) => {
+        const t = getComputedStyle(g).transform
+        return t && t !== 'none' ? t : 'matrix(1,0,0,1,0,0)'
+      })
+      const key = `d${s.toFixed(3)}${dx.toFixed(1)}${dy.toFixed(1)}${lifts.join('')}`
+      if (key === last) return
+      const W = Math.ceil(m.width)
+      const H = Math.ceil(m.height)
+      const cards = STACK_CARDS.map((c, i) => `<g transform="${lifts[i]}"><rect ${c} fill="#000"/></g>`).join('')
+      const svgText =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+        `<g transform="matrix(${s},0,0,${s},${dx},${dy})">` +
+        `<mask id="k" maskUnits="userSpaceOnUse" x="-9999" y="-9999" width="19999" height="19999">` +
+        `<rect x="-9999" y="-9999" width="19999" height="19999" fill="#fff"/><path d="${SLEEVE}" fill="#000"/></mask>` +
+        `<g mask="url(#k)">${cards}</g></g></svg>`
+      const url = `url("data:image/svg+xml,${encodeURIComponent(svgText)}")`
+      inv.style.clipPath = 'none'
+      inv.style.maskImage = inv.style.webkitMaskImage = url
+      last = key
+    }
+    let raf = 0
+    const loop = () => {
+      place()
+      raf = requestAnimationFrame(loop)
+    }
+    // The wallet springs in and the cards float, so the shapes are followed every frame while
+    // the hero is on screen; a frame where nothing moved costs one comparison.
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(([e]) => {
+            cancelAnimationFrame(raf)
+            if (e.isIntersecting) raf = requestAnimationFrame(loop)
+          })
+        : null
+    if (io) io.observe(money)
+    else place()
+    return () => {
+      cancelAnimationFrame(raf)
+      io?.disconnect()
+    }
+  }, [moneyRef, invRef, artRef, ready, days])
 }

@@ -8922,6 +8922,8 @@ body {
   margin-block: -0.13em;
   vertical-align: baseline;
   clip-path: inset(0 -0.2em);
+}
+.roll.is-spinning .roll-slot {
   -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
 }
@@ -8947,6 +8949,8 @@ body {
 }
 .roll-sym {
   display: inline-block;
+  position: relative;
+  z-index: 1;
 }
 .roll.is-still .roll-strip {
   transition: none;
@@ -8956,14 +8960,9 @@ body {
     transition: none;
   }
 }
-/* A halo can't sit behind clipped digits, so on phones the wallet art steps back instead */
+/* No halo: where the amount sits over the wallet, a cream copy takes over (below) */
 .ov-money {
   text-shadow: none;
-}
-@media (max-width: 640px) {
-  .ov-hero-art {
-    opacity: 0.4;
-  }
 }
 .flow {
   display: inline;
@@ -9042,4 +9041,55 @@ body {
   .r5-c {
     will-change: auto;
   }
+}
+
+/* Hero amount over the wallet: the cream copy sits exactly on the ink one and shows only inside
+   the wallet's sleeve (clip set from the sleeve's real position), so each digit changes colour
+   right at the wallet's edge */
+.ov-money {
+  position: relative;
+}
+.ov-money-inv {
+  position: absolute;
+  inset: 0;
+  color: var(--r5-cream);
+  clip-path: inset(100%);
+  pointer-events: none;
+  user-select: none;
+}
+.ov-hero-art {
+  position: relative;
+  z-index: 0;
+}
+.ov-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+/* The wallet's soft shadow is drawn past the art's box; let it show instead of cutting it */
+.card-stack {
+  overflow: visible;
+}
+/* The live dot's pulse stays clear of the words beside it */
+.ov-lede .live,
+.py-hero .live {
+  flex: none;
+  margin-inline: 3px 4px;
+  animation-name: live-pulse;
+}
+@keyframes live-pulse {
+  from { box-shadow: 0 0 0 0 rgba(53, 214, 143, 0.55); }
+  to { box-shadow: 0 0 0 6px rgba(53, 214, 143, 0); }
+}
+/* Smart inversion: the copy is cream over the dark sleeve in light mode, and night ink over
+   the light cards in dark mode. Its shape is set from the wallet's live position. */
+[data-theme="dark"] .ov-money-inv {
+  color: var(--r5-night);
+}
+.ov-money-inv {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
 }

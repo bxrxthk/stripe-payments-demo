@@ -36,6 +36,26 @@ export function BadgeLink({ to, label, tone, children }: { to: string; label: st
   )
 }
 
+/** The wallet's dark sleeve, in the card stack's own 260 x 220 units. */
+export const SLEEVE = 'M30 108 Q30 96 42 96 L218 96 Q230 96 230 108 L226 186 Q225 198 212 198 L48 198 Q35 198 34 186 Z'
+export const STACK_W = 260
+
+/** The sleeve outline moved and scaled into another element's box, for clip-path: path(). */
+export function sleeveIn(scale: number, dx: number, dy: number) {
+  let i = 0
+  return SLEEVE.replace(/-?\d+(\.\d+)?/g, (n) => {
+    const v = Number(n) * scale + (i++ % 2 === 0 ? dx : dy)
+    return v.toFixed(1)
+  })
+}
+
+/** The three cards' outlines, in the same units, for the hero amount's smart inversion. */
+export const STACK_CARDS = [
+  'x="48" y="30" width="150" height="96" rx="14" transform="rotate(-14 123 78)"',
+  'x="62" y="22" width="150" height="96" rx="14" transform="rotate(-4 137 70)"',
+  'x="74" y="30" width="150" height="96" rx="14" transform="rotate(8 149 78)"',
+]
+
 /** Three payment cards fanned out of a dark sleeve, drawn in SVG with light and shadow. */
 export function CardStack() {
   return (
@@ -74,7 +94,7 @@ export function CardStack() {
         <rect x="92" y="52" width="26" height="19" rx="4" transform="rotate(8 149 78)" fill="#ffe0b8" />
         <circle cx="200" cy="104" r="9" transform="rotate(8 149 78)" fill="#fff4ea" opacity="0.85" />
       </g>
-      <path d="M30 108 Q30 96 42 96 L218 96 Q230 96 230 108 L226 186 Q225 198 212 198 L48 198 Q35 198 34 186 Z" fill="url(#cs-sleeve)" />
+      <path className="cs-sleeve" d={SLEEVE} fill="url(#cs-sleeve)" />
       <path d="M30 108 Q130 132 230 108" fill="none" stroke="#4d3a2c" strokeWidth="2" />
       <path d="M44 186 L216 186" stroke="#2b1f17" strokeWidth="2" strokeDasharray="5 5" />
     </svg>

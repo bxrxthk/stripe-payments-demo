@@ -1,0 +1,68 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+// Guards for what Barry asked for in round 5, so a later change can't quietly drop one.
+const scrolls: number[] = []
+beforeAll(async () => {
+  vi.stubEnv('VITE_PREVIEW', 'true')
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never
+  window.scrollTo = ((o: ScrollToOptions) => scrolls.push(o?.top ?? 0)) as never
+  const { installMockApi } = await import('./preview/mockApi')
+  installMockApi()
+})
+
+async function openDashboard() {
+  const { default: App } = await import('./App')
+  const user = userEvent.setup()
+  window.history.pushState({}, '', '/')
+  render(<App />)
+  return user
+}
+
+test('the shop has no sample-data banner, and the hero card number is four groups', async () => {
+  await openDashboard()
+  expect(screen.queryByText(/Interactive preview with sample data/)).not.toBeInTheDocument()
+  const num = document.querySelector('.r5-num')!
+  expect(num.querySelectorAll('span')).toHaveLength(4)
+})
+
+test('the dashboard keeps the minimal logo, the glass dock, the inversion copy and the coin loader', async () => {
+  const user = await openDashboard()
+  await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
+  expect(screen.queryByText(/Interactive preview with sample data/)).not.toBeInTheDocument()
+
+  // Minimal logo: a flat ember tile, no gradients or glow
+  const mark = screen.getByRole('link', { name: 'Dashboard overview' }).querySelector('svg')!
+  expect(mark.querySelector('linearGradient, radialGradient')).toBeNull()
+  expect(mark.querySelector('rect')).toHaveAttribute('fill', '#ff5a1f')
+
+  // Phone menu: the glass dock with all five places
+  const dock = screen.getByRole('navigation', { name: 'Dashboard, phone' })
+  expect(within(dock).getAllByRole('link').map((a) => a.textContent)).toEqual(['Overview', 'Payments', 'Trends', 'Convert', 'Store'])
+
+  // Overview amount: the ink copy plus the hidden copy used for the smart inversion
+  await screen.findByText('Latest payments', undefined, { timeout: 6000 })
+  const money = document.querySelector('.ov-money')!
+  expect(money.querySelector('.ov-money-ink')).not.toBeNull()
+  expect(money.querySelector('.ov-money-inv')).toHaveAttribute('aria-hidden', 'true')
+
+  // Refresh shows Lumora's own coin while it works
+  await user.click(screen.getByRole('button', { name: 'Refresh payments' }))
+  expect(screen.getByRole('status', { name: 'Refreshing payments' }).querySelector('.coin')).not.toBeNull()
+}, 20000)
+
+test('each page opens at the top, Convert has one title, and the period switches are round pills', async () => {
+  const user = await openDashboard()
+  await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
+  await screen.findByText('Latest payments', undefined, { timeout: 6000 })
+  scrolls.length = 0
+  await user.click(screen.getAllByRole('link', { name: 'Convert' })[0])
+  await screen.findByLabelText('Amount in US dollar', undefined, { timeout: 6000 })
+  expect(scrolls).toContain(0)
+  expect(screen.getAllByRole('heading', { name: 'Convert' })).toHaveLength(1)
+
+  await user.click(screen.getAllByRole('link', { name: 'Payments' })[0])
+  const period = await screen.findByRole('radiogroup', { name: 'Period' }, { timeout: 6000 })
+  expect(period).toHaveClass('ov-seg')
+  expect(within(period).getAllByRole('radio').map((b) => b.getAttribute('aria-label'))).toEqual(['Today', '7 days', '30 days', 'All time'])
+}, 20000)
