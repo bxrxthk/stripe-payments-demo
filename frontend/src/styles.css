@@ -9076,6 +9076,7 @@ body {
 .cv-pill-face svg { transition: transform 0.25s var(--r5-ease); }
 .cv-pill.is-open .cv-pill-face svg { transform: rotate(180deg); }
 @media (max-width: 760px) {
+  .cv-pill-face { position: relative; }
   .cv-pill-face::after { content: ""; position: absolute; inset: -4px 0; }
 }
 .cv-menu {
@@ -9486,10 +9487,16 @@ body {
   }
 }
 
+/* Convert: the amount you get can be typed too. Its box sits exactly on the reels figure, inside
+   its own row, and shows only while you type. */
+.cv-get {
+  position: relative;
+}
 .cv-get .cv-get-input {
   position: absolute;
   inset: 0;
   height: 100%;
+  line-height: 1.5;
   opacity: 0;
   cursor: text;
   color: var(--ink);

@@ -431,7 +431,7 @@ export function ConvertPage() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') e.currentTarget.blur()
                   }}
-                  style={getFit.size && editingGet ? { fontSize: getFit.size } : undefined}
+                  style={getFit.size ? { fontSize: getFit.size } : undefined}
                 />
               </div>
               <CcyPicker value={to} onChange={pickTo} label="Convert to" />
