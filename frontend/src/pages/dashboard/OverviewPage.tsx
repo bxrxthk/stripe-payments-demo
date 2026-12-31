@@ -15,17 +15,10 @@ import { useDashboardData } from '../../lib/DashboardData'
 import { brandName, formatDate } from '../../lib/format'
 import { formatMoney } from '../../lib/money'
 import type { Payment } from '../../lib/types'
+import { ACCENTS } from '../../lib/accents'
 
 const PERIODS = [7, 14, 30] as const
 type Period = (typeof PERIODS)[number]
-const ACCENTS: Record<string, string> = {
-  'desk-lamp': 'amber',
-  'notebook-set': 'sage',
-  'wireless-charger': 'slate',
-  'ceramic-mug': 'clay',
-  'desk-mat': 'ocean',
-  'plant-pot': 'moss',
-}
 const money = (n: number) => formatMoney(Math.round(n))
 const DAY = 86_400_000
 

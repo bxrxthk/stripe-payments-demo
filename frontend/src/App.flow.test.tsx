@@ -74,3 +74,31 @@ test('a merchant can convert part of the USD balance to rupees', async () => {
   expect(screen.getAllByText('USD to INR').length).toBe(1)
 }, 20000)
 
+
+test('a merchant can filter payments and hold to refund part of one', async () => {
+  const { default: App } = await import('./App')
+  const user = userEvent.setup()
+  window.history.pushState({}, '', '/')
+  render(<App />)
+  await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
+  await user.click((await screen.findAllByRole('link', { name: 'Payments' }, { timeout: 4000 }))[0])
+
+  // Only paid ones, then the first of them
+  await user.click(await screen.findByRole('tab', { name: /^Paid/ }, { timeout: 8000 }))
+  const list = screen.getByRole('region', { name: 'Payments' })
+  const first = within(list).getAllByRole('button').find((b) => b.classList.contains('py-row'))!
+  expect(first).toHaveTextContent('Succeeded')
+  await user.click(first)
+
+  // Half of it, held with the keyboard until the button fills
+  await user.click(screen.getByRole('radio', { name: 'Part of it' }))
+  await user.click(screen.getByRole('button', { name: '50%' }))
+  expect(screen.getByText(/goes back/)).toBeInTheDocument()
+  const hold = screen.getByRole('button', { name: /Hold to refund/ })
+  hold.focus()
+  await user.keyboard('[Space>]')
+  await new Promise((r) => setTimeout(r, 1400))
+  await user.keyboard('[/Space]')
+  expect(await screen.findByText(/Refund sent/, undefined, { timeout: 4000 })).toBeInTheDocument()
+  expect(screen.getAllByText('Partial refund').length).toBeGreaterThan(0)
+}, 20000)

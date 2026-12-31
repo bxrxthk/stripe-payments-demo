@@ -1,22 +1,27 @@
-import { useState, type FormEvent } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { api, ApiError } from "../../lib/api";
+import { accentFor } from "../../lib/accents";
 import { brandName, formatLongDate } from "../../lib/format";
 import { formatMoney, parseMoneyInput } from "../../lib/money";
 import type { Payment, RefundReason } from "../../lib/types";
-import { ArrowLeftIcon } from "../Icons";
+import { ArrowLeftIcon, CheckIcon, CopyIcon } from "../Icons";
+import { ProductArt } from "../ProductArt";
 import { Spinner } from "../Spinner";
-import { Select } from "../Select";
-import { StatusText } from "../StatusText";
+import { STATUS_LABELS, STATUS_TONES } from "../StatusBadge";
+import { splitMoney } from "./Flair";
 
 const REASONS: { value: RefundReason; label: string }[] = [
   { value: "requested_by_customer", label: "Customer asked" },
   { value: "duplicate", label: "Charged twice" },
   { value: "fraudulent", label: "Fraud" },
 ];
+const HOLD_MS = 1200;
+const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 /**
- * The selected payment, with the refund tool beside it.
- * The effect of a refund is shown before it is sent.
+ * The selected payment: who paid and how much, what happened to it, what they bought,
+ * and the refund, which shows its effect before it is sent and is held to send.
  */
 export function PaymentRecord({
   payment: p,
@@ -27,89 +32,104 @@ export function PaymentRecord({
   onRefunded: (p: Payment, amount: number) => void;
   onBack: () => void;
 }) {
-  const method = p.cardLast4
-    ? `${brandName(p.cardBrand)} ending ${p.cardLast4}`
-    : null;
+  const reduce = useReducedMotion();
+  const method = p.cardLast4 ? `${brandName(p.cardBrand)} ending ${p.cardLast4}` : null;
+  const who = p.customerName ?? p.customerEmail ?? "Guest checkout";
   const kept = p.amountTotal - p.amountRefunded;
+  const final = p.status === "REFUNDED" || p.status === "PARTIALLY_REFUNDED";
 
   return (
-    <article className="record" aria-labelledby="record-title">
-      <button className="record-back" onClick={onBack}>
+    <motion.article
+      className="tile py-record"
+      aria-labelledby="record-title"
+      initial={reduce ? false : { opacity: 0, x: 18 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ type: "spring", stiffness: 260, damping: 28 }}
+    >
+      <button className="py-back" onClick={onBack}>
         <ArrowLeftIcon width={16} height={16} /> All payments
       </button>
 
-      <header className="record-head">
-        <p className="record-who">
-          {p.customerName ?? p.customerEmail ?? "Guest checkout"}
-        </p>
-        <h2 id="record-title" className="record-amount num">
-          {formatMoney(p.amountTotal, p.currency)}
+      <header className="py-rec-head">
+        <div className="py-rec-who">
+          <span className="feed-av py-rec-av" aria-hidden="true">
+            {who
+              .replace(/@.*/, "")
+              .split(/[\s._-]+/)
+              .map((w) => w[0]?.toUpperCase() ?? "")
+              .slice(0, 2)
+              .join("")}
+          </span>
+          <span>
+            <span className="py-rec-name">{who}</span>
+            {p.customerName && p.customerEmail && <small>{p.customerEmail}</small>}
+          </span>
+          <span className={`feed-status tone-${STATUS_TONES[p.status]}`}>{STATUS_LABELS[p.status]}</span>
+        </div>
+        <h2 id="record-title" className="py-rec-amount num">
+          <span className="sr-only">Payment of </span>
+          {splitMoney(formatMoney(p.amountTotal, p.currency))}
         </h2>
-        <p className="record-line">
-          <StatusText status={p.status} />
-          <span>{formatLongDate(p.paidAt ?? p.createdAt)}</span>
+        <p className="py-rec-sub">
+          {formatLongDate(p.paidAt ?? p.createdAt)}
+          {method && <> · {method}</>}
         </p>
         {p.status === "FAILED" && p.failureMessage && (
-          <p className="record-note bad">The bank said: {p.failureMessage}</p>
+          <p className="py-rec-note bad">The bank said: {p.failureMessage}</p>
         )}
       </header>
 
+      <Timeline p={p} />
+
       {p.refundableAmount > 0 ? (
-        <RefundTool
-          key={`${p.id}-${p.amountRefunded}`}
-          payment={p}
-          method={method}
-          onRefunded={onRefunded}
-        />
+        <RefundTool key={`${p.id}-${p.amountRefunded}`} payment={p} method={method} onRefunded={onRefunded} />
       ) : (
         p.amountRefunded > 0 && (
-          <p className="record-note">
-            {formatMoney(p.amountRefunded, p.currency)} went back to the
-            customer. Nothing is left to refund.
+          <p className="py-rec-note">
+            {formatMoney(p.amountRefunded, p.currency)} went back to the customer. Nothing is left to refund.
           </p>
         )
       )}
 
-      <section className="record-section">
+      <section className="py-rec-section">
         <h3>What they bought</h3>
-        <ul className="record-items">
+        <ul className="py-items">
           {p.items.map((i) => (
             <li key={i.productId}>
-              <span>
+              <span className="py-thumb lg" aria-hidden="true">
+                <ProductArt productId={i.productId} accent={accentFor(i.productId)} />
+              </span>
+              <span className="py-item-name">
                 {i.name}
-                {i.quantity > 1 && (
-                  <span className="muted"> × {i.quantity}</span>
-                )}
+                <small>
+                  {i.quantity} × {formatMoney(i.unitAmount, p.currency)}
+                </small>
               </span>
-              <span className="num">
-                {formatMoney(i.unitAmount * i.quantity, p.currency)}
-              </span>
+              <span className="num">{formatMoney(i.unitAmount * i.quantity, p.currency)}</span>
             </li>
           ))}
-          <li className="sub">
-            <span>Tax</span>
-            <span className="num">{formatMoney(p.taxAmount, p.currency)}</span>
-          </li>
-          {p.amountRefunded > 0 && (
-            <li className="sub">
-              <span>Refunded</span>
-              <span className="num">
-                −{formatMoney(p.amountRefunded, p.currency)}
-              </span>
-            </li>
-          )}
-          <li className="total">
-            <span>{p.amountRefunded > 0 ? "You kept" : "Total"}</span>
-            <span className="num">
-              {formatMoney(isFinal(p) ? kept : p.amountTotal, p.currency)}
-            </span>
-          </li>
         </ul>
+        <dl className="py-sums">
+          <div>
+            <dt>Tax</dt>
+            <dd className="num">{formatMoney(p.taxAmount, p.currency)}</dd>
+          </div>
+          {p.amountRefunded > 0 && (
+            <div>
+              <dt>Refunded</dt>
+              <dd className="num">−{formatMoney(p.amountRefunded, p.currency)}</dd>
+            </div>
+          )}
+          <div className="total">
+            <dt>{p.amountRefunded > 0 ? "You kept" : "Total"}</dt>
+            <dd className="num">{formatMoney(final ? kept : p.amountTotal, p.currency)}</dd>
+          </div>
+        </dl>
       </section>
 
-      <section className="record-section">
+      <section className="py-rec-section">
         <h3>Details</h3>
-        <dl className="record-facts">
+        <dl className="py-facts">
           <div>
             <dt>Email</dt>
             <dd>{p.customerEmail ?? "Not given"}</dd>
@@ -119,25 +139,75 @@ export function PaymentRecord({
             <dd>{method ?? "Not recorded"}</dd>
           </div>
           <div>
-            <dt>Started</dt>
-            <dd>{formatLongDate(p.createdAt)}</dd>
-          </div>
-          <div>
             <dt>Payment ID</dt>
-            <dd className="mono">{p.paymentIntentId ?? "—"}</dd>
+            <dd>
+              <Copyable text={p.paymentIntentId} label="payment ID" />
+            </dd>
           </div>
           <div>
             <dt>Order</dt>
-            <dd className="mono">{p.id}</dd>
+            <dd>
+              <Copyable text={p.id} label="order ID" />
+            </dd>
           </div>
         </dl>
       </section>
-    </article>
+    </motion.article>
   );
 }
 
-const isFinal = (p: Payment) =>
-  p.status === "REFUNDED" || p.status === "PARTIALLY_REFUNDED";
+/** What happened to the payment, in order, each step a lit dot on one line. */
+function Timeline({ p }: { p: Payment }) {
+  const steps: { label: string; at?: string; tone: "on" | "bad" | "off" }[] = [
+    { label: "Checkout started", at: p.createdAt, tone: "on" },
+  ];
+  if (p.paidAt) steps.push({ label: `Paid ${formatMoney(p.amountTotal, p.currency)}`, at: p.paidAt, tone: "on" });
+  if (p.status === "FAILED") steps.push({ label: "Payment failed", tone: "bad" });
+  if (p.status === "CANCELED") steps.push({ label: "Canceled before paying", tone: "off" });
+  if (p.status === "PENDING") steps.push({ label: "Waiting for the customer to pay", tone: "off" });
+  if (p.amountRefunded > 0)
+    steps.push({
+      label: `${p.status === "REFUNDED" ? "Refunded in full" : "Part refunded"}, ${formatMoney(p.amountRefunded, p.currency)}`,
+      tone: "on",
+    });
+  return (
+    <ol className="py-line" aria-label="What happened">
+      {steps.map((s, i) => (
+        <li key={s.label} className={`t-${s.tone}`} style={{ ["--row" as string]: i }}>
+          <span className="py-line-dot" aria-hidden="true" />
+          <span className="py-line-text">{s.label}</span>
+          {s.at && <time dateTime={s.at}>{formatLongDate(s.at)}</time>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Copyable({ text, label }: { text: string | null; label: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  if (!text) return <>—</>;
+  return (
+    <button
+      type="button"
+      className="py-copy mono"
+      onClick={() => {
+        navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {});
+      }}
+      aria-label={`Copy ${label} ${text}`}
+    >
+      <span className="truncate">{text}</span>
+      {copied ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}
+      <span className="sr-only" role="status">
+        {copied ? "Copied" : ""}
+      </span>
+    </button>
+  );
+}
 
 function RefundTool({
   payment: p,
@@ -148,13 +218,20 @@ function RefundTool({
   method: string | null;
   onRefunded: (p: Payment, amount: number) => void;
 }) {
+  const reduce = useReducedMotion();
   const [mode, setMode] = useState<"full" | "part">("full");
   const [text, setText] = useState("");
   const [reason, setReason] = useState<RefundReason>("requested_by_customer");
   const [busy, setBusy] = useState(false);
+  const [holding, setHolding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const holdTimer = useRef<number | null>(null);
   // One key per attempt: a retried request after a timeout never refunds twice.
   const [key] = useState(() => crypto.randomUUID());
+
+  useEffect(() => () => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+  }, []);
 
   const max = p.refundableAmount;
   const typed = parseMoneyInput(text, p.currency);
@@ -168,69 +245,73 @@ function RefundTool({
           : null
       : null;
   const isSample = p.paymentIntentId?.startsWith("pi_demo_") ?? false;
-  const ready =
-    !busy && !isSample && amount !== null && amount > 0 && amount <= max;
+  const ready = !busy && !isSample && amount !== null && amount > 0 && amount <= max;
+  const back = amount !== null && amount <= max ? amount : 0;
+  const after = p.amountTotal - p.amountRefunded - back;
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function send() {
     if (!ready || amount === null) return;
+    setHolding(false);
     setBusy(true);
     setError(null);
     try {
-      const updated = await api.refund(
-        p.id,
-        mode === "full" ? undefined : amount,
-        reason,
-        key,
-      );
+      const updated = await api.refund(p.id, mode === "full" ? undefined : amount, reason, key);
       onRefunded(updated, amount);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "The refund was not sent. Try again.",
-      );
+      setError(err instanceof ApiError ? err.message : "The refund was not sent. Try again.");
       setBusy(false);
     }
   }
+  const startHold = () => {
+    if (!ready || holding) return;
+    setHolding(true);
+    holdTimer.current = window.setTimeout(send, reduce ? 300 : HOLD_MS);
+  };
+  const stopHold = () => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+    setHolding(false);
+  };
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+      e.preventDefault();
+      startHold();
+    }
+  };
+  const onKeyUp = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === " " || e.key === "Enter") stopHold();
+  };
+  const submit = (e: FormEvent) => e.preventDefault();
 
-  const after =
-    amount !== null && amount <= max
-      ? p.amountTotal - p.amountRefunded - amount
-      : null;
+  const pct = (n: number) => `${(Math.max(0, n) / p.amountTotal) * 100}%`;
+  const label = busy
+    ? "Sending refund"
+    : holding
+      ? "Keep holding…"
+      : problem
+        ? "Check the amount"
+        : amount
+          ? `Hold to refund ${formatMoney(amount, p.currency)}`
+          : "Type an amount";
 
   return (
-    <form className="refund" onSubmit={submit}>
-      <div className="refund-head">
-        <h3>Refund</h3>
-        <div
-          className="toggle"
-          role="radiogroup"
-          aria-label="How much to refund"
-        >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={mode === "full"}
-            onClick={() => setMode("full")}
-          >
-            Everything left
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={mode === "part"}
-            onClick={() => setMode("part")}
-          >
-            Part of it
-          </button>
+    <form className="py-refund" onSubmit={submit} aria-labelledby="refund-title">
+      <div className="py-refund-head">
+        <h3 id="refund-title">Refund</h3>
+        <div className="ov-seg" role="radiogroup" aria-label="How much to refund">
+          {(["full", "part"] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} disabled={busy}>
+              {mode === m && <motion.span layoutId="py-refund-pill" className="ov-seg-pill" transition={spring} />}
+              <span>{m === "full" ? "Everything left" : "Part of it"}</span>
+            </button>
+          ))}
         </div>
       </div>
 
       {mode === "part" && (
-        <label className="refund-field">
-          <span>Amount</span>
-          <span className={`money ${problem ? "invalid" : ""}`}>
+        <div className="py-refund-amount">
+          <label className={`py-money-field ${problem ? "invalid" : ""}`}>
+            <span className="sr-only">Amount to refund</span>
             <span aria-hidden="true">$</span>
             <input
               inputMode="decimal"
@@ -240,52 +321,95 @@ function RefundTool({
               onChange={(e) => setText(e.target.value)}
               aria-invalid={!!problem}
               aria-describedby="refund-effect"
+              disabled={busy}
             />
-          </span>
-        </label>
+          </label>
+          <div className="py-quick" aria-label="Quick amounts">
+            {[25, 50, 75].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setText((Math.floor((max * n) / 100) / 100).toFixed(2))}
+                disabled={busy}
+              >
+                {n}%
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
-      <div className="refund-field">
-        <Select
-          label="Reason"
-          value={reason}
-          options={REASONS}
-          onChange={setReason}
-          disabled={busy}
-        />
+      <div className="py-reasons" role="radiogroup" aria-label="Reason">
+        {REASONS.map((r) => (
+          <button
+            key={r.value}
+            type="button"
+            role="radio"
+            aria-checked={reason === r.value}
+            onClick={() => setReason(r.value)}
+            disabled={busy}
+          >
+            {r.label}
+          </button>
+        ))}
       </div>
 
-      <p
-        id="refund-effect"
-        className={`refund-effect ${problem ? "bad" : ""}`}
-        aria-live="polite"
-      >
+      <div className="py-split-bar" aria-hidden="true">
+        {p.amountRefunded > 0 && <i className="was" style={{ width: pct(p.amountRefunded) }} />}
+        <i className="back" style={{ width: pct(back) }} />
+        <i className="keep" style={{ width: pct(after) }} />
+      </div>
+      <p id="refund-effect" className={`py-refund-effect ${problem ? "bad" : ""}`} aria-live="polite">
         {problem ??
-          (amount
-            ? `${formatMoney(amount, p.currency)} goes back${method ? ` to ${method}` : ""}. You keep ${formatMoney(after ?? 0, p.currency)}.`
-            : "Type the amount to see what the customer gets back.")}
+          (amount ? (
+            <>
+              <span>
+                <b className="num">{formatMoney(amount, p.currency)}</b> goes back{method ? ` to ${method}` : ""}
+              </span>
+              <span>
+                You keep <b className="num">{formatMoney(after, p.currency)}</b>
+              </span>
+            </>
+          ) : (
+            "Type the amount to see what the customer gets back."
+          ))}
       </p>
 
-      {isSample && (
-        <p className="refund-hint">
-          This is sample data. Refunds work on payments you make in test mode.
-        </p>
-      )}
+      {isSample && <p className="py-refund-hint">This is sample data. Refunds work on payments you make in test mode.</p>}
       {error && (
-        <p className="refund-effect bad" role="alert">
+        <p className="py-refund-effect bad" role="alert">
           {error}
         </p>
       )}
 
-      <button className="refund-go" disabled={!ready}>
-        {busy && <Spinner size={14} label="Sending refund" />}
-        {busy
-          ? "Sending refund"
-          : `Refund ${amount ? formatMoney(amount, p.currency) : ""}`}
+      <button
+        type="button"
+        className={`cv-hold py-hold ${holding ? "is-holding" : ""}`}
+        disabled={!ready && !busy}
+        aria-disabled={busy || undefined}
+        onPointerDown={(e) => {
+          if (busy) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          startHold();
+        }}
+        onPointerUp={stopHold}
+        onPointerCancel={stopHold}
+        onKeyDown={onKey}
+        onKeyUp={onKeyUp}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{ ["--hold-ms" as string]: `${reduce ? 300 : HOLD_MS}ms` }}
+        aria-describedby="refund-hold-help"
+      >
+        <span className="cv-hold-fill" aria-hidden="true" />
+        <span className="cv-hold-text">
+          <strong>
+            {busy && <Spinner size={16} label="Sending refund" />} {label}
+          </strong>
+          {!busy && ready && <small>Can't be undone. 5 to 10 working days to arrive</small>}
+        </span>
       </button>
-      <p className="refund-hint">
-        Refunds can't be undone. The customer sees the money in 5 to 10 working
-        days.
+      <p id="refund-hold-help" className="sr-only">
+        Press and hold the button, or hold Space, until it fills. Refunds can't be undone.
       </p>
     </form>
   );
