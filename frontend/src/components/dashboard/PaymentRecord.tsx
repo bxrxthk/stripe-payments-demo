@@ -200,6 +200,7 @@ function Copyable({ text, label }: { text: string | null; label: string }) {
         navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {});
       }}
       aria-label={`Copy ${label} ${text}`}
+      data-tip={copied ? 'Copied' : `Copy ${label}`}
     >
       <span className="truncate">{text}</span>
       {copied ? <CheckIcon width={14} height={14} /> : <CopyIcon width={14} height={14} />}

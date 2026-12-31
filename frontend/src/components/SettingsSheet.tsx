@@ -216,7 +216,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
     <Modal onClose={onClose} labelledBy="st-title" className="st-sheet">
       <div className="modal-head">
         <h2 id="st-title">Settings</h2>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings" data-tip="Close">
           <XIcon width={18} height={18} />
         </button>
       </div>
@@ -305,7 +305,7 @@ export function SettingsButton() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" className="icon-btn settings-btn" onClick={() => setOpen(true)} aria-label="Settings" title="Settings" aria-haspopup="dialog">
+      <button type="button" className="icon-btn settings-btn" onClick={() => setOpen(true)} aria-label="Settings" data-tip="Settings" aria-haspopup="dialog">
         <SlidersIcon width={18} height={18} />
       </button>
       {open && <SettingsSheet onClose={() => setOpen(false)} />}

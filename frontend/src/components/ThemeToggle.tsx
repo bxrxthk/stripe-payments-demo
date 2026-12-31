@@ -15,7 +15,7 @@ export function ThemeToggle() {
         toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
       }}
       aria-label={`Switch to ${next} mode`}
-      title={`Switch to ${next} mode`}
+      data-tip={`Switch to ${next} mode`}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span

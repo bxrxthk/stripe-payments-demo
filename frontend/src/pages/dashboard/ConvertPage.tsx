@@ -377,6 +377,7 @@ export function ConvertPage() {
             style={{ clipPath: SCALLOP }}
             onClick={swap}
             aria-label={`Swap: convert ${to} to ${from} instead`}
+            data-tip="Swap currencies"
             animate={{ rotate: flips * 180 }}
             transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 16 }}
             whileTap={{ scale: 0.88 }}
@@ -447,7 +448,13 @@ export function ConvertPage() {
           <span className="cv-rate-chip">
             1 {from} <SwapIcon width={14} height={14} /> {showRate(rate)} {to}
           </span>
-          <span className="cv-sample">
+          <span
+            className="cv-sample"
+            tabIndex={0}
+            data-tip="A made-up rate for this demo"
+            data-tip-sub="No live prices, no money moves"
+            data-tip-touch
+          >
             <InfoIcon width={14} height={14} /> Sample rate
           </span>
         </div>

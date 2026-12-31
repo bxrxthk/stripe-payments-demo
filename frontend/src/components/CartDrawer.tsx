@@ -60,7 +60,7 @@ export function CartDrawer() {
               <h2>
                 Your bag <span className="bag5-count num">{count}</span>
               </h2>
-              <button className="icon-btn" onClick={() => setDrawerOpen(false)} aria-label="Close bag">
+              <button className="icon-btn" onClick={() => setDrawerOpen(false)} aria-label="Close bag" data-tip="Close">
                 <XIcon width={18} height={18} />
               </button>
             </div>
@@ -106,6 +106,7 @@ export function CartDrawer() {
                             <div className="bag5-stepper" role="group" aria-label={`Quantity of ${product!.name}`}>
                               <button
                                 aria-label="Decrease quantity"
+                                data-tip="One less"
                                 onClick={() =>
                                   dispatch({ type: 'setQuantity', productId: product!.id, quantity: line.quantity - 1 })
                                 }
@@ -127,6 +128,7 @@ export function CartDrawer() {
                               </span>
                               <button
                                 aria-label="Increase quantity"
+                                data-tip="One more"
                                 disabled={line.quantity >= MAX_PER_PRODUCT}
                                 onClick={() =>
                                   dispatch({ type: 'setQuantity', productId: product!.id, quantity: line.quantity + 1 })

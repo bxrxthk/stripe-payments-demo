@@ -7,6 +7,7 @@ import { CartProvider } from './lib/CartContext'
 import { PREVIEW } from './lib/env'
 import { ThemeProvider } from './lib/theme'
 import { SettingsProvider } from './lib/settings'
+import { TooltipLayer } from './components/Tooltip'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ReceiptPage } from './pages/ReceiptPage'
@@ -22,6 +23,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <SettingsProvider>
+      <TooltipLayer />
       <CartProvider>
         <Router>
           <ScrollToTop />

@@ -246,7 +246,7 @@ export function OverviewPage() {
                   <h2 className="tile-title">Gross volume</h2>
                   <p className="tile-note">Daily, before refunds</p>
                 </div>
-                <button type="button" className="ov-expand" onClick={() => setChartBig(true)} aria-label="Open the volume chart full screen">
+                <button type="button" className="ov-expand" onClick={() => setChartBig(true)} aria-label="Open the volume chart full screen" data-tip="Full screen">
                   <ExpandIcon width={17} height={17} />
                 </button>
               </div>
@@ -363,7 +363,7 @@ function ChartFull({ onClose, days, children }: { onClose: () => void; days: num
             <h2 id="ov-full-title" className="tile-title">Gross volume</h2>
             <p className="tile-note">Daily, before refunds, last {days} days</p>
           </div>
-          <button ref={closeRef} type="button" className="ov-expand" onClick={onClose} aria-label="Close the full screen chart">
+          <button ref={closeRef} type="button" className="ov-expand" onClick={onClose} aria-label="Close the full screen chart" data-tip="Close">
             <XIcon width={18} height={18} />
           </button>
         </div>
@@ -430,7 +430,7 @@ function FeedRow({ p, i, onOpen }: { p: Payment; i: number; onOpen: () => void }
           {initials}
         </span>
         <span className="feed-who">
-          <span className="feed-name">{who}</span>
+          <span className="feed-name" data-tip-clip>{who}</span>
           <small>{formatDate(p.createdAt)}</small>
         </span>
         <span className="feed-right">

@@ -38,7 +38,7 @@ export function ShopLayout() {
           </nav>
           <div className="r5-actions">
             <ThemeToggle />
-            <button className="r5-bag" onClick={() => setDrawerOpen(true)} aria-label={`Open bag, ${count} items`}>
+            <button className="r5-bag" onClick={() => setDrawerOpen(true)} aria-label={`Open bag, ${count} items`} data-tip="Bag" data-tip-side="bottom">
               <BagIcon width={18} height={18} />
               <span className="r5-bag-word">Bag</span>
               {count > 0 && <span className="r5-bag-count">{count}</span>}

@@ -193,6 +193,7 @@ export function ReceiptPage() {
                   <button
                     className="icon-btn icon-btn-sm"
                     aria-label="Copy transaction ID"
+                    data-tip={copied ? "Copied" : "Copy transaction ID"}
                     onClick={() => {
                       navigator.clipboard?.writeText(txnId).then(
                         () => setCopied(true),

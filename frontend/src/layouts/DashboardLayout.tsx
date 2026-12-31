@@ -64,23 +64,24 @@ function Rail() {
         </Link>
       </div>
       <nav className="rail-nav" aria-label="Dashboard">
-        <NavLink to="/dashboard" end title="Overview">
+        <NavLink to="/dashboard" end data-tip="Overview" data-tip-side="right">
           <GridIcon width={18} height={18} />{" "}
           <span className="rail-label">Overview</span>
         </NavLink>
         <NavLink
           to="/dashboard/payments"
           className={onPayments ? "active" : ""}
-          title="Payments"
+          data-tip="Payments"
+          data-tip-side="right"
         >
           <ListIcon width={18} height={18} />{" "}
           <span className="rail-label">Payments</span>
         </NavLink>
-        <NavLink to="/dashboard/convert" title="Convert">
+        <NavLink to="/dashboard/convert" data-tip="Convert" data-tip-side="right">
           <SwapIcon width={18} height={18} />{" "}
           <span className="rail-label">Convert</span>
         </NavLink>
-        <NavLink to="/" end title="Storefront">
+        <NavLink to="/" end data-tip="Storefront" data-tip-side="right">
           <StoreIcon width={18} height={18} />{" "}
           <span className="rail-label">Storefront</span>
         </NavLink>
@@ -149,6 +150,7 @@ function RailEdge({ collapsed, onToggle }: { collapsed: boolean; onToggle: () =>
       aria-label={label}
       aria-keyshortcuts="["
       data-tip={label}
+      data-tip-side="right"
     >
       <ChevronLeftIcon />
     </button>
@@ -193,6 +195,7 @@ function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
           onClick={refresh}
           disabled={busy}
           aria-label="Refresh payments"
+          data-tip="Refresh"
           whileTap={reduce ? undefined : { scale: 0.94 }}
           transition={{ layout: { type: "spring", stiffness: 400, damping: 32 } }}
         >

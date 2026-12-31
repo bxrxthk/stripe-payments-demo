@@ -216,7 +216,9 @@ export function WorkspacePage() {
                 style={{ flexGrow: counts[o.value] }}
                 onClick={() => setParam("status", outcome === o.value ? null : o.value)}
                 aria-label={`${o.label}: ${counts[o.value]}. ${outcome === o.value ? "Show all" : "Show only these"}`}
-                title={`${o.label}: ${counts[o.value]}`}
+                data-tip={`${o.label}: ${counts[o.value]}`}
+                data-tip-sub={outcome === o.value ? 'Tap to show all' : 'Tap to show only these'}
+                data-tip-touch
               />
             ))}
           </div>
@@ -254,7 +256,7 @@ export function WorkspacePage() {
             aria-label="Search payments"
           />
           {query && (
-            <button type="button" className="py-find-clear" onClick={() => setQuery("")} aria-label="Clear search">
+            <button type="button" className="py-find-clear" onClick={() => setQuery("")} aria-label="Clear search" data-tip="Clear">
               <XIcon width={14} height={14} />
             </button>
           )}
@@ -364,8 +366,8 @@ function Row({ p, index, selected, onPick }: { p: Payment; index: number; select
           {initials(who)}
         </span>
         <span className="py-who">
-          <span className="py-name">{who}</span>
-          <small>{p.customerName && p.customerEmail ? p.customerEmail : (cardLabel(p.cardBrand, p.cardLast4) ?? "Guest checkout")}</small>
+          <span className="py-name" data-tip-clip>{who}</span>
+          <small data-tip-clip>{p.customerName && p.customerEmail ? p.customerEmail : (cardLabel(p.cardBrand, p.cardLast4) ?? "Guest checkout")}</small>
         </span>
         <span className="py-goods" aria-label={`${units} ${units === 1 ? "item" : "items"}: ${p.items.map((i) => i.name).join(", ")}`}>
           <span className="py-thumbs" aria-hidden="true">
@@ -376,7 +378,7 @@ function Row({ p, index, selected, onPick }: { p: Payment; index: number; select
             ))}
             {more > 0 && <span className="py-thumb py-thumb-more">+{more}</span>}
           </span>
-          <span className="py-goods-name">{p.items[0]?.name ?? "No items"}</span>
+          <span className="py-goods-name" data-tip-clip>{p.items[0]?.name ?? "No items"}</span>
         </span>
         <span className="py-time num">{time.format(new Date(p.createdAt))}</span>
         <span className="py-right">

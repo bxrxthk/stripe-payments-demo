@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { DayPoint } from "../../lib/dashboard";
 import { useDisplayMoney } from "../../lib/settings";
+import { tip } from "../Tooltip";
 
 const dayFmt = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -99,6 +100,25 @@ export function RevenueChart({
   }
 
   const h = hover !== null ? points[hover] : null;
+
+  // The day under the pointer shows in Lumora's shared tooltip, pointing at its bar or point.
+  const tipId = useRef(`chart-${Math.random().toString(36).slice(2)}`);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || hover === null || !h) return tip.hide(tipId.current);
+    const box = el.getBoundingClientRect();
+    const top = box.top + (bars ? pad.top + innerH - Math.max(h.gross > 0 ? 2 : 0, pad.top + innerH - y(h.gross)) : y(h.gross));
+    const left = box.left + x(hover) - (bars ? barW / 2 : 4);
+    const w = bars ? barW : 8;
+    const rect = { left, top: top - (bars ? 0 : 4), width: w, height: bars ? 2 : 8, right: left + w, bottom: top + (bars ? 2 : 4) } as DOMRect;
+    tip.showAt(rect, {
+      text: longFmt.format(h.date),
+      sub: `${dm.text(h.gross)} · ${h.count} ${h.count === 1 ? "payment" : "payments"}`,
+      side: "top",
+      owner: tipId.current,
+    });
+  });
+  useEffect(() => () => tip.hide(tipId.current), []);
 
   return (
     <div className="chart">
@@ -253,24 +273,13 @@ export function RevenueChart({
               height={innerH}
               fill="transparent"
               onPointerMove={onMove}
-              onPointerLeave={() => setHover(null)}
+              onPointerLeave={(e) => {
+                // A finger lifts as it taps: keep the day's value up for a moment
+                if (e.pointerType === "touch") window.setTimeout(() => setHover(null), 2600);
+                else setHover(null);
+              }}
             />
           </svg>
-          {h && hover !== null && (
-            <div
-              className="tooltip"
-              style={{
-                left: Math.min(Math.max(x(hover), 80), width - 80),
-                top: Math.max(y(h.gross) - 12, 8),
-              }}
-            >
-              <span className="tooltip-date">{longFmt.format(h.date)}</span>
-              <strong className="num">{dm.text(h.gross)}</strong>
-              <span className="tooltip-sub">
-                {h.count} {h.count === 1 ? "payment" : "payments"}
-              </span>
-            </div>
-          )}
         </div>
       )}
     </div>
