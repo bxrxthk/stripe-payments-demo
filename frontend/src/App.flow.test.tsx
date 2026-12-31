@@ -38,7 +38,10 @@ test('a shopper can buy with a wallet and the order shows on the dashboard', asy
 
   expect(await screen.findByRole('heading', { name: 'Payment successful' }, { timeout: 8000 })).toBeInTheDocument()
 
-  // The new order is on the merchant dashboard
+  // The new order heads the dashboard's live feed, and its email shows in the payments list
   await user.click(screen.getByRole('link', { name: 'See it in the dashboard' }))
+  expect(await screen.findByText('Latest payments', undefined, { timeout: 4000 })).toBeInTheDocument()
+  expect((await screen.findAllByText('Test Customer')).length).toBeGreaterThan(0)
+  await user.click(screen.getByRole('link', { name: 'See all' }))
   expect((await screen.findAllByText('maya@example.com', undefined, { timeout: 4000 })).length).toBeGreaterThan(0)
 }, 20000)

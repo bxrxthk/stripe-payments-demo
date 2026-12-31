@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertIcon, CopyIcon } from '../components/Icons'
@@ -23,6 +24,7 @@ export function ReceiptPage() {
   const [error, setError] = useState<string | null>(intentId ? null : 'This link is missing a payment reference.')
   const [gaveUp, setGaveUp] = useState(false)
   const [copied, setCopied] = useState(false)
+  const reduce = useReducedMotion()
 
   useEffect(() => {
     if (!intentId) return
@@ -103,95 +105,134 @@ export function ReceiptPage() {
   const txnId = payment.paymentIntentId ?? payment.id
 
   return (
-    <div className="container receipt-page">
-      <div className="receipt-hero">
+    <div className="container rc5">
+      <motion.div
+        className="rc5-badge"
+        initial={reduce ? false : { scale: 0.4, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+      >
+        <span className="rc5-burst" aria-hidden="true" />
         <svg className="success-mark" viewBox="0 0 64 64" aria-hidden="true">
           <circle cx="32" cy="32" r="30" />
           <path d="M19 33.5 28 42 45 23" />
         </svg>
+      </motion.div>
+      <motion.div
+        className="rc5-head"
+        initial={reduce ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.25, type: 'spring', stiffness: 200, damping: 22 }}
+      >
         <h1 className="title-lg">Payment successful</h1>
-        <p className="receipt-amount num">{formatMoney(payment.amountTotal, payment.currency)}</p>
         <p className="muted">
           {payment.customerEmail
             ? `A receipt is on its way to ${payment.customerEmail}.`
             : 'Thanks for your order. It ships in 2 working days.'}
         </p>
+      </motion.div>
+
+      {/* The receipt prints out of a slot: the paper slides down, then each line appears. */}
+      <div className="rc5-printer">
+        <span className="rc5-slot" aria-hidden="true" />
+        <div className="rc5-clip">
+          <motion.div
+            className="rc5-paper"
+            initial={reduce ? false : { y: '-100%' }}
+            animate={{ y: 0 }}
+            transition={{ delay: 0.45, duration: 1.1, ease: [0.3, 0.9, 0.3, 1] }}
+          >
+            <motion.div
+              className="rc5-lines"
+              initial={reduce ? false : 'hide'}
+              animate="show"
+              variants={{ show: { transition: { delayChildren: 0.9, staggerChildren: 0.07 } } }}
+            >
+              <motion.div className="rc5-brand" variants={LINE}>
+                <span className="rc5-mark" /> Lumora
+              </motion.div>
+              <motion.p className="rc5-total num" variants={LINE}>
+                {formatMoney(payment.amountTotal, payment.currency)}
+              </motion.p>
+              <motion.p className="rc5-sub" variants={LINE}>
+                Paid {formatLongDate(payment.paidAt ?? payment.createdAt)}
+              </motion.p>
+              <motion.hr variants={LINE} />
+              {payment.items.map((i) => (
+                <motion.div className="rc5-row" key={i.productId} variants={LINE}>
+                  <span>
+                    {i.name} <span className="muted">× {i.quantity}</span>
+                  </span>
+                  <span className="num">{formatMoney(i.unitAmount * i.quantity, payment.currency)}</span>
+                </motion.div>
+              ))}
+              <motion.hr variants={LINE} />
+              <motion.div className="rc5-row" variants={LINE}>
+                <span>Subtotal</span>
+                <span className="num">{formatMoney(payment.subtotal, payment.currency)}</span>
+              </motion.div>
+              <motion.div className="rc5-row" variants={LINE}>
+                <span>Shipping</span>
+                <span className="free">Free</span>
+              </motion.div>
+              <motion.div className="rc5-row" variants={LINE}>
+                <span>Tax</span>
+                <span className="num">{formatMoney(payment.taxAmount, payment.currency)}</span>
+              </motion.div>
+              <motion.div className="rc5-row rc5-grand" variants={LINE}>
+                <span>Total paid</span>
+                <span className="num">{formatMoney(payment.amountTotal, payment.currency)}</span>
+              </motion.div>
+              <motion.hr variants={LINE} />
+              <motion.div className="rc5-row" variants={LINE}>
+                <span>Paid with</span>
+                <span>{card ?? 'UPI or wallet'}</span>
+              </motion.div>
+              <motion.div className="rc5-row rc5-txn" variants={LINE}>
+                <span>Transaction</span>
+                <span className="rc5-id">
+                  <code>{txnId}</code>
+                  <button
+                    className="icon-btn icon-btn-sm"
+                    aria-label="Copy transaction ID"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(txnId).then(
+                        () => setCopied(true),
+                        () => {},
+                      )
+                    }}
+                  >
+                    <CopyIcon width={14} height={14} />
+                  </button>
+                  {copied && <span className="copied">Copied</span>}
+                </span>
+              </motion.div>
+              <motion.p className="rc5-thanks" variants={LINE}>
+                Thank you for shopping with Lumora
+              </motion.p>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
 
-      <div className="receipt-card">
-        <dl className="receipt-meta">
-          <div>
-            <dt>Transaction ID</dt>
-            <dd className="mono">
-              {txnId}
-              <button
-                className="icon-btn icon-btn-sm"
-                aria-label="Copy transaction ID"
-                onClick={() => {
-                  navigator.clipboard?.writeText(txnId).then(
-                    () => setCopied(true),
-                    () => {},
-                  )
-                }}
-              >
-                <CopyIcon width={14} height={14} />
-              </button>
-              {copied && <span className="copied">Copied</span>}
-            </dd>
-          </div>
-          <div>
-            <dt>Date</dt>
-            <dd>{formatLongDate(payment.paidAt ?? payment.createdAt)}</dd>
-          </div>
-          <div>
-            <dt>Paid with</dt>
-            <dd>{card ?? 'UPI or wallet'}</dd>
-          </div>
-          <div>
-            <dt>Paid to</dt>
-            <dd>Lumora</dd>
-          </div>
-        </dl>
-
-        <ul className="receipt-items">
-          {payment.items.map((i) => (
-            <li key={i.productId}>
-              <span>
-                {i.name} <span className="muted">× {i.quantity}</span>
-              </span>
-              <span className="num">{formatMoney(i.unitAmount * i.quantity, payment.currency)}</span>
-            </li>
-          ))}
-        </ul>
-
-        <dl className="breakdown">
-          <div>
-            <dt>Subtotal</dt>
-            <dd>{formatMoney(payment.subtotal, payment.currency)}</dd>
-          </div>
-          <div>
-            <dt>Shipping</dt>
-            <dd className="free">Free</dd>
-          </div>
-          <div>
-            <dt>Tax</dt>
-            <dd>{formatMoney(payment.taxAmount, payment.currency)}</dd>
-          </div>
-          <div className="breakdown-total">
-            <dt>Total paid</dt>
-            <dd>{formatMoney(payment.amountTotal, payment.currency)}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="receipt-actions">
+      <motion.div
+        className="receipt-actions"
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.4 }}
+      >
         <Link to="/" className="btn btn-secondary btn-lg">
           Continue shopping
         </Link>
         <Link to="/dashboard" className="btn btn-primary btn-lg">
           See it in the dashboard
         </Link>
-      </div>
+      </motion.div>
     </div>
   )
+}
+
+const LINE = {
+  hide: { opacity: 0, y: 6 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.3 } },
 }

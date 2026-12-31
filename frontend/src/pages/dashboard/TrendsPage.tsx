@@ -63,7 +63,7 @@ export function TrendsPage() {
             {data ? `${data.current.length} payments in the last ${days} days. Select one to see them.` : ' '}
           </p>
           {data ? (
-            <StatusBreakdown payments={data.current} onSelect={(s) => navigate(`/dashboard?status=${s}`)} />
+            <StatusBreakdown payments={data.current} onSelect={(s) => navigate(`/dashboard/payments?status=${s}`)} />
           ) : (
             <div className="skeleton list-skeleton" />
           )}

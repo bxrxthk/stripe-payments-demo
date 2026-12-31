@@ -1,6 +1,8 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import {
   ChartIcon,
+  GridIcon,
   ListIcon,
   RefreshIcon,
   StoreIcon,
@@ -20,8 +22,8 @@ export function DashboardLayout() {
         <Rail />
         <div className="desk-main">
           <TopBar />
-          <main className="desk-content page-enter">
-            <Outlet />
+          <main className="desk-content">
+            <PageSwap />
           </main>
         </div>
       </div>
@@ -31,18 +33,20 @@ export function DashboardLayout() {
 
 function Rail() {
   const { pathname } = useLocation();
-  const onPayments =
-    pathname === "/dashboard" || pathname.startsWith("/dashboard/payments");
+  const onPayments = pathname.startsWith("/dashboard/payments");
   return (
     <aside className="rail">
-      <Link to="/dashboard" className="rail-brand" aria-label="Payments">
+      <Link to="/dashboard" className="rail-brand" aria-label="Dashboard overview">
         <Logo />
       </Link>
       <nav className="rail-nav" aria-label="Dashboard">
+        <NavLink to="/dashboard" end title="Overview">
+          <GridIcon width={18} height={18} />{" "}
+          <span className="rail-label">Overview</span>
+        </NavLink>
         <NavLink
-          to="/dashboard"
+          to="/dashboard/payments"
           className={onPayments ? "active" : ""}
-          end
           title="Payments"
         >
           <ListIcon width={18} height={18} />{" "}
@@ -70,7 +74,9 @@ function TopBar() {
   const { pathname } = useLocation();
   const title = pathname.startsWith("/dashboard/trends")
     ? "Trends"
-    : "Payments";
+    : pathname.startsWith("/dashboard/payments")
+      ? "Payments"
+      : "Overview";
   return (
     <div className="desk-top">
       <h1>{title}</h1>
@@ -91,5 +97,25 @@ function TopBar() {
         <ThemeToggle />
       </div>
     </div>
+  );
+}
+
+/** Pages slide and fade into each other when you move around the dashboard. */
+function PageSwap() {
+  const outlet = useOutlet();
+  const { pathname } = useLocation();
+  const reduce = useReducedMotion();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={pathname}
+        initial={reduce ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduce ? undefined : { opacity: 0, y: -10 }}
+        transition={{ duration: 0.28, ease: [0.2, 0.9, 0.25, 1] }}
+      >
+        {outlet}
+      </motion.div>
+    </AnimatePresence>
   );
 }

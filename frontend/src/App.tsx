@@ -9,6 +9,7 @@ import { CheckoutPage } from './pages/CheckoutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ReceiptPage } from './pages/ReceiptPage'
 import { ShopPage } from './pages/ShopPage'
+import { OverviewPage } from './pages/dashboard/OverviewPage'
 import { TrendsPage } from './pages/dashboard/TrendsPage'
 import { WorkspacePage } from './pages/dashboard/WorkspacePage'
 
@@ -30,7 +31,7 @@ export default function App() {
               <Route path="checkout/complete" element={<ReceiptPage />} />
             </Route>
             <Route path="dashboard" element={<DashboardLayout />}>
-              <Route index element={<WorkspacePage />} />
+              <Route index element={<OverviewPage />} />
               <Route path="payments" element={<WorkspacePage />} />
               <Route path="trends" element={<TrendsPage />} />
             </Route>

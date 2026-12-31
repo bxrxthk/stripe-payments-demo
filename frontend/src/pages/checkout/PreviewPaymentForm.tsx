@@ -1,6 +1,7 @@
 // Sample payment form for the static preview only. It never sends card data anywhere:
 // the real app uses Stripe's Payment Element (see StripePaymentForm.tsx).
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { CardIcon, LockIcon, PhoneIcon, ShieldIcon, WalletIcon } from '../../components/Icons'
 import { Modal } from '../../components/Modal'
 import { Spinner } from '../../components/Spinner'
@@ -18,8 +19,9 @@ import {
 import { formatMoney } from '../../lib/money'
 import type { CheckoutResponse } from '../../lib/types'
 import { previewConfirm } from '../../preview/mockApi'
+import type { PayMethod, PayPreview } from './LiveCard'
 
-type Method = 'card' | 'upi' | 'wallet'
+type Method = PayMethod
 
 const TEST_CARDS = [
   { number: '4242 4242 4242 4242', label: 'Succeeds' },
@@ -31,10 +33,13 @@ export function PreviewPaymentForm({
   checkout,
   email,
   onPaid,
+  onPreview,
 }: {
   checkout: CheckoutResponse
   email: string
   onPaid: (id: string) => void
+  /** Mirrors what is typed onto the live card beside the form. */
+  onPreview?: (p: PayPreview) => void
 }) {
   const [method, setMethod] = useState<Method>('card')
   const [busy, setBusy] = useState(false)
@@ -47,6 +52,9 @@ export function PreviewPaymentForm({
   const [name, setName] = useState('')
   const [upi, setUpi] = useState('')
   const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const [cvcFocus, setCvcFocus] = useState(false)
+  const [done, setDone] = useState(false)
+  const reduce = useReducedMotion()
 
   const digits = number.replace(/\D/g, '')
   const brand = detectBrand(digits)
@@ -61,6 +69,10 @@ export function PreviewPaymentForm({
   const amount = formatMoney(checkout.payment.amountTotal, checkout.payment.currency)
   const piId = checkout.payment.paymentIntentId!
 
+  useEffect(() => {
+    onPreview?.({ method, number, name, expiry, cvcLength: cvc.length, brand, flipped: cvcFocus, upi })
+  }, [onPreview, method, number, name, expiry, cvc.length, brand, cvcFocus, upi])
+
   async function finish(details: Parameters<typeof previewConfirm>[1]) {
     setBusy(true)
     const result = await previewConfirm(piId, details)
@@ -69,7 +81,9 @@ export function PreviewPaymentForm({
       setBusy(false)
       return
     }
-    onPaid(piId)
+    // A short success beat on the button before the receipt opens.
+    setDone(true)
+    setTimeout(() => onPaid(piId), reduce ? 0 : 900)
   }
 
   async function submit(e: FormEvent) {
@@ -101,7 +115,7 @@ export function PreviewPaymentForm({
       </div>
 
       {method === 'card' && (
-        <div className="method-body" key="card">
+        <motion.div className="method-body" key="card" initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
           <label className="field">
             <span className="field-label">Card number</span>
             <div className={`input-wrap ${show('number') ? 'invalid' : ''}`}>
@@ -146,7 +160,11 @@ export function PreviewPaymentForm({
                 placeholder={brand === 'amex' ? '4 digits' : 'CVC'}
                 value={cvc}
                 onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, brand === 'amex' ? 4 : 3))}
-                onBlur={() => setTouched((t) => ({ ...t, cvc: true }))}
+                onFocus={() => setCvcFocus(true)}
+                onBlur={() => {
+                  setCvcFocus(false)
+                  setTouched((t) => ({ ...t, cvc: true }))
+                }}
                 aria-invalid={!!show('cvc')}
               />
               {show('cvc') && <span className="field-error">{show('cvc')}</span>}
@@ -185,11 +203,11 @@ export function PreviewPaymentForm({
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {method === 'upi' && (
-        <div className="method-body" key="upi">
+        <motion.div className="method-body" key="upi" initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
           <label className="field">
             <span className="field-label">UPI ID</span>
             <input
@@ -206,14 +224,14 @@ export function PreviewPaymentForm({
               <span className="field-hint">You'll get a request in your UPI app to approve.</span>
             )}
           </label>
-        </div>
+        </motion.div>
       )}
 
       {method === 'wallet' && (
-        <div className="method-body wallet-body" key="wallet">
+        <motion.div className="method-body wallet-body" key="wallet" initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
           <WalletIcon width={28} height={28} />
           <p>Pay with the wallet saved on this device. You'll confirm in the wallet window.</p>
-        </div>
+        </motion.div>
       )}
 
       {error && (
@@ -222,9 +240,30 @@ export function PreviewPaymentForm({
         </p>
       )}
 
-      <button className="btn btn-primary btn-xl btn-block" disabled={busy}>
-        {busy ? <Spinner label="Processing" /> : <LockIcon width={18} height={18} />}
-        {busy ? (method === 'upi' ? 'Waiting for approval in your UPI app…' : 'Processing…') : `Pay ${amount}`}
+      <button
+        className={`btn btn-primary btn-xl btn-block pay-btn ${busy ? 'is-busy' : ''} ${done ? 'is-done' : ''}`}
+        disabled={busy}
+        style={{ '--pay-ms': `${method === 'upi' ? 2200 : 1200}ms` } as CSSProperties}
+      >
+        <span className="pay-fill" aria-hidden="true" />
+        {done ? (
+          <>
+            <svg className="pay-check" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            Paid {amount}
+          </>
+        ) : busy ? (
+          <>
+            <Spinner label="Processing" />
+            {method === 'upi' ? 'Waiting for approval in your UPI app…' : 'Processing…'}
+          </>
+        ) : (
+          <>
+            <LockIcon width={18} height={18} />
+            {`Pay ${amount}`}
+          </>
+        )}
       </button>
       <TrustRow />
 
@@ -289,6 +328,7 @@ function MethodTab({
       className={`method-tab ${active ? 'active' : ''}`}
       onClick={() => onSelect(id)}
     >
+      {active && <motion.span layoutId="method-pill" className="method-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
       {icon}
       {label}
     </button>
