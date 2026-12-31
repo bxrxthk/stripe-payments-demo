@@ -173,3 +173,15 @@ export const ChevronDownIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="m6 9 6 6 6-6" />
   </svg>
 );
+export const SwapIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M7 4v16M3 8l4-4 4 4" />
+    <path d="M17 20V4M21 16l-4 4-4-4" />
+  </svg>
+);
+export const BackspaceIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7 6-7Z" />
+    <path d="m12 9 6 6M18 9l-6 6" />
+  </svg>
+);

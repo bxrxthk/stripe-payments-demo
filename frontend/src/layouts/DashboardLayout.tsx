@@ -6,6 +6,7 @@ import {
   ListIcon,
   RefreshIcon,
   StoreIcon,
+  SwapIcon,
 } from "../components/Icons";
 import { Logo } from "../components/Logo";
 import { Spinner } from "../components/Spinner";
@@ -56,6 +57,10 @@ function Rail() {
           <ChartIcon width={18} height={18} />{" "}
           <span className="rail-label">Trends</span>
         </NavLink>
+        <NavLink to="/dashboard/convert" title="Convert">
+          <SwapIcon width={18} height={18} />{" "}
+          <span className="rail-label">Convert</span>
+        </NavLink>
         <NavLink to="/" end title="Storefront">
           <StoreIcon width={18} height={18} />{" "}
           <span className="rail-label">Storefront</span>
@@ -72,7 +77,9 @@ function Rail() {
 function TopBar() {
   const { reload, loading, payments } = useDashboardData();
   const { pathname } = useLocation();
-  const title = pathname.startsWith("/dashboard/trends")
+  const title = pathname.startsWith("/dashboard/convert")
+    ? "Convert"
+    : pathname.startsWith("/dashboard/trends")
     ? "Trends"
     : pathname.startsWith("/dashboard/payments")
       ? "Payments"

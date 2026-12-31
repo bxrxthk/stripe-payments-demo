@@ -4,9 +4,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
 import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
-import { CoinPhoto } from '../../components/dashboard/CoinPhoto'
+import { Coin } from '../../components/dashboard/Coin'
+import { CURRENCIES, inCurrency } from '../../lib/fx'
 import { CoinLoader } from '../../components/Spinner'
-import { ChartIcon, ListIcon, StoreIcon, UndoIcon } from '../../components/Icons'
+import { ChartIcon, ListIcon, SwapIcon, UndoIcon } from '../../components/Icons'
 import { CountUp } from '../../components/motion/CountUp'
 import { STATUS_LABELS, STATUS_TONES } from '../../components/StatusBadge'
 import { change, dailySeries, inRange, isPaid, kpis } from '../../lib/dashboard'
@@ -28,14 +29,6 @@ const ACCENTS: Record<string, string> = {
 const money = (n: number) => formatMoney(Math.round(n))
 const DAY = 86_400_000
 
-// Sample conversion rates for the demo, shown as such on the page.
-const CURRENCIES = [
-  { code: 'USD' as const, name: 'US dollar', locale: 'en-US', rate: 1, tone: 'usd' },
-  { code: 'EUR' as const, name: 'Euro', locale: 'de-DE', rate: 0.92, tone: 'eur' },
-  { code: 'INR' as const, name: 'Indian rupee', locale: 'en-IN', rate: 85.45, tone: 'inr' },
-]
-const inCurrency = (cents: number, code: string, locale: string) =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(cents / 100)
 
 /**
  * The dashboard's front page. A row of key figures with their trend, the volume chart,
@@ -153,8 +146,8 @@ export function OverviewPage() {
             <BadgeLink to="/dashboard/trends" label="Trends" tone="cream">
               <ChartIcon width={22} height={22} />
             </BadgeLink>
-            <BadgeLink to="/" label="Store" tone="ink">
-              <StoreIcon width={22} height={22} />
+            <BadgeLink to="/dashboard/convert" label="Convert" tone="ink">
+              <SwapIcon width={22} height={22} />
             </BadgeLink>
           </nav>
         </Tile>
@@ -207,7 +200,7 @@ export function OverviewPage() {
                 animate={{ opacity: 1, rotate: 0, y: 0 }}
                 transition={{ type: 'spring', stiffness: 110, damping: 12, delay: 0.3 + i * 0.1 }}
               >
-                <CoinPhoto code={c.code} />
+                <Coin metal={c.metal} sign={c.sign} id={`coin-${c.code}`} />
               </motion.div>
             </Tile>
           ))}

@@ -45,3 +45,32 @@ test('a shopper can buy with a wallet and the order shows on the dashboard', asy
   await user.click(screen.getByRole('link', { name: 'See all' }))
   expect((await screen.findAllByText('maya@example.com', undefined, { timeout: 4000 })).length).toBeGreaterThan(0)
 }, 20000)
+
+test('a merchant can convert part of the USD balance to rupees', async () => {
+  const { default: App } = await import('./App')
+  const user = userEvent.setup()
+  window.history.pushState({}, '', '/')
+  render(<App />)
+  await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
+  await user.click(await screen.findByRole('link', { name: 'Convert' }, { timeout: 4000 }))
+
+  const amount = await screen.findByLabelText('Amount in US dollar', undefined, { timeout: 4000 })
+  await user.type(amount, '10')
+  expect(screen.getByLabelText('You get, in Indian rupee')).toHaveTextContent('854.50')
+  expect(screen.getByText(/1 USD/)).toHaveTextContent('1 USD 85.45 INR')
+
+  // Flip the pair, then flip back
+  await user.click(screen.getByRole('button', { name: /^Swap/ }))
+  expect(screen.getByLabelText('Amount in Indian rupee')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: /^Swap/ }))
+
+  // Hold the button with the keyboard until it fills
+  const hold = screen.getByRole('button', { name: /Hold to convert/ })
+  hold.focus()
+  await user.keyboard('[Space>]')
+  await new Promise((r) => setTimeout(r, 1400))
+  await user.keyboard('[/Space]')
+  expect(await screen.findByText(/Sample only, no money moved/)).toBeInTheDocument()
+  expect(screen.getAllByText('USD to INR').length).toBe(1)
+}, 20000)
+

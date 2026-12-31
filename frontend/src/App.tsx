@@ -11,6 +11,7 @@ import { ReceiptPage } from './pages/ReceiptPage'
 import { ShopPage } from './pages/ShopPage'
 import { OverviewPage } from './pages/dashboard/OverviewPage'
 import { TrendsPage } from './pages/dashboard/TrendsPage'
+import { ConvertPage } from './pages/dashboard/ConvertPage'
 import { WorkspacePage } from './pages/dashboard/WorkspacePage'
 
 // The static preview runs inside a frame, so it keeps routes in memory instead of the address bar.
@@ -34,6 +35,7 @@ export default function App() {
               <Route index element={<OverviewPage />} />
               <Route path="payments" element={<WorkspacePage />} />
               <Route path="trends" element={<TrendsPage />} />
+              <Route path="convert" element={<ConvertPage />} />
             </Route>
           </Routes>
         </Router>

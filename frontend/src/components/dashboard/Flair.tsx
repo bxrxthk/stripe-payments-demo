@@ -14,7 +14,7 @@ export function splitMoney(text: string): ReactNode {
 }
 
 // A scalloped badge outline (12 soft lobes), as a CSS polygon so the button keeps its shape.
-const SCALLOP = (() => {
+export const SCALLOP = (() => {
   const pts: string[] = []
   const n = 96
   for (let i = 0; i < n; i++) {
