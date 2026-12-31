@@ -48,6 +48,31 @@ test('the logo name is LUMORA in the footer lettering, and the footer says nothi
   expect(document.querySelector('.r5-note')!.textContent).toMatch(/Stripe test mode/)
 })
 
+test('the footer offers the test card to copy, what it is built with, the links and who made it', async () => {
+  await openDashboard()
+  const footer = document.querySelector('.r5-footer') as HTMLElement
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  const f = within(footer)
+  expect(f.getByRole('heading', { name: 'Try a payment' })).toBeInTheDocument()
+  await userEvent.click(f.getByRole('button', { name: 'Copy test card number 4242 4242 4242 4242' }))
+  expect(writeText).toHaveBeenCalledWith('4242424242424242')
+  expect(await f.findByText('Copied')).toHaveAttribute('aria-live', 'polite')
+  expect(f.getByRole('heading', { name: 'Built with' })).toBeInTheDocument()
+  expect(f.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Stripe', 'React', 'Spring Boot'])
+  const links = within(f.getByRole('navigation', { name: 'Footer' })).getAllByRole('link').map((a) => a.textContent)
+  expect(links).toEqual(['Shop', 'How it works', 'Dashboard'])
+  expect(f.getByText('Made by Bharathkumar K')).toBeInTheDocument()
+  // One way to get in touch: Barry's Fiverr page in a new tab, and no email or phone
+  const contact = f.getByRole('link', { name: /Get in touch/ })
+  expect(contact).toHaveAttribute('href', 'https://www.fiverr.com/s/50V0xVb')
+  expect(contact).toHaveAttribute('target', '_blank')
+  expect(contact).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(footer.textContent).not.toMatch(/@|\+91|mailto/)
+  expect(footer.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull()
+  expect(footer.querySelector('.r5-outline')!.textContent!.trim()).toBe('LUMORA')
+})
+
 test('the hero is the card reader scene: no lamp, the four payment pieces, and the wordmark', async () => {
   await openDashboard()
   const hero = document.querySelector('.r5-hero')!

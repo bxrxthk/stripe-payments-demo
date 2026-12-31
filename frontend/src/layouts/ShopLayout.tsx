@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { CartDrawer } from '../components/CartDrawer'
 import { BagIcon } from '../components/Icons'
 import { Logo } from '../components/Logo'
+import { ShopFooter } from '../components/ShopFooter'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useCart } from '../lib/CartContext'
 import { cartCount } from '../lib/cart'
@@ -66,18 +67,7 @@ export function ShopLayout() {
       <main>
         <Outlet />
       </main>
-      <footer className="r5-footer">
-        <div className="container r5-footer-inner">
-          <nav aria-label="Footer">
-            <a href="#collection">Shop</a>
-            <a href="#how">How it works</a>
-            <Link to="/dashboard">Dashboard</Link>
-          </nav>
-        </div>
-        <span className="r5-outline" aria-hidden="true">
-          LUMORA
-        </span>
-      </footer>
+      <ShopFooter />
       <CartDrawer />
     </div>
   )

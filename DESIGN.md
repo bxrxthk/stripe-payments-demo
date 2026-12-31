@@ -78,7 +78,7 @@ Below the hero the page walks down in loudness: the collection band, then a full
 - Buttons and fields inherit the font. Typed text is never under 16px on phones, so iOS doesn't zoom.
 - Body lines stay under 70 characters.
 - The logo name uses the footer word's lettering: LUMORA in Geist 700 capitals at -0.025em, filled at logo size (an outline would blur at 18px), beside the L tile. The capitals come from CSS, so screen readers still hear "Lumora". One `.logo-word` rule sets it; other rules only change its colour or hide it.
-- The footer doesn't repeat the logo or the test mode line: the big outlined LUMORA is the sign-off, and the hero already says it's test mode.
+- The footer doesn't repeat the logo or the test mode line: the big outlined LUMORA is the sign-off, and the hero already says it's test mode. It's written for whoever is looking at the demo: Try a payment (the 4242 card with a copy button), Built with (Stripe, React, Spring Boot, the stack the repo really uses), the links, then "Made by Bharathkumar K" with one Get in touch button to his Fiverr page (`CONTACT_URL` in `ShopFooter.tsx`), opening in a new tab. No email, phone, newsletter or social icons.
 - `type.guard.test.ts` fails if another family, a width axis, a weight outside 400 to 700 or a size off the scale comes back.
 
 ## Layout

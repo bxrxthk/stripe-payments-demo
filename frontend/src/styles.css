@@ -3603,27 +3603,128 @@ body {
   padding-top: 64px;
   background: var(--r5-night);
 }
-.r5-footer-inner {
+/* Footer: try a payment, built with, links, then who made it, above the outlined LUMORA */
+.sf-grid {
   position: relative;
   z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 32px 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgb(var(--pc-ffecdc, 255 236 220) / 0.12);
+}
+.sf-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sf-h {
+  margin: 0 0 4px;
+  font: 500 var(--t-label)/1.2 var(--font);
+  letter-spacing: 0;
+  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.56);
+}
+.sf-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px 0 18px;
+  border: 1px solid rgb(var(--pc-ffecdc, 255 236 220) / 0.18);
+  border-radius: 14px;
+  background: rgb(var(--pc-fff4ea, 255 244 234) / 0.05);
+  color: var(--r5-cream);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s var(--r5-ease);
+}
+.sf-copy:hover {
+  background: rgb(var(--pc-fff4ea, 255 244 234) / 0.09);
+  border-color: rgb(var(--pc-ffecdc, 255 236 220) / 0.3);
+}
+.sf-copy:active {
+  transform: scale(0.98);
+}
+.sf-copy svg {
+  flex: none;
+  color: var(--r5-glow);
+}
+.sf-card-num {
+  font: 600 var(--t-section)/1 var(--font);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.sf-note {
+  font-size: var(--t-label);
+  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.56);
+}
+.sf-stack {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 16px 32px;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.r5-footer nav {
-  display: flex;
-  gap: 20px;
+.sf-stack li {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgb(var(--pc-fff4ea, 255 244 234) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--pc-ffecdc, 255 236 220) / 0.12);
+  font: 500 var(--t-label)/1.2 var(--font);
+  color: var(--r5-cream);
+}
+.r5-footer nav.sf-col {
+  gap: 0;
 }
 .r5-footer nav a {
-  padding: 10px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--t-body);
   color: rgb(var(--pc-fff4ea, 255 244 234) / 0.8);
   text-decoration: none;
 }
 .r5-footer nav a:hover {
-  color: #fff;
+  color: var(--r5-cream);
+}
+/* Room on the right of this row for a "Get in touch" button later */
+.sf-made {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 48px;
+  padding-top: 20px;
+}
+.sf-contact {
+  flex: none;
+}
+.sf-made p {
+  margin: 0;
+  font: 500 var(--t-body)/1.4 var(--font);
+  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.8);
+}
+@media (max-width: 760px) {
+  .sf-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sf-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 380px) {
+  .sf-card-num {
+    font-size: var(--t-body);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-copy {
+    transition: none;
+  }
 }
 .r5-outline {
   display: block;
