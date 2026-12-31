@@ -3698,6 +3698,11 @@ body {
 .sf-contact {
   flex: none;
 }
+/* Without the button the row is just the line, so it doesn't keep the button's height */
+.sf-made.is-plain {
+  min-height: 0;
+  padding-block: 20px 4px;
+}
 .sf-made p {
   margin: 0;
   font: 500 var(--t-body)/1.4 var(--font);

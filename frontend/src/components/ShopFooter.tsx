@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CheckIcon, CopyIcon } from './Icons'
 import { Wordmark } from './Wordmark'
 import { IN_MEMORY_ROUTES } from '../lib/env'
+import { FROM_PORTFOLIO } from '../lib/visit'
 
 /** Stripe's test Visa. Any future date and any three-digit CVC work with it. */
 const TEST_CARD = '4242 4242 4242 4242'
@@ -67,12 +68,16 @@ export function ShopFooter() {
           {IN_MEMORY_ROUTES && <Link to="/preview-404">Page not found</Link>}
         </nav>
       </div>
-      <div className="container sf-made">
+      {/* Visitors from Barry's portfolio site (?from=portfolio) don't see the freelance contact
+          button; everyone else does. */}
+      <div className={`container sf-made ${FROM_PORTFOLIO ? 'is-plain' : ''}`}>
         <p>Made by Bharathkumar K</p>
-        <a className="r5-btn r5-btn-hot sf-contact" href={CONTACT_URL} target="_blank" rel="noopener noreferrer">
-          Get in touch
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        {!FROM_PORTFOLIO && (
+          <a className="r5-btn r5-btn-hot sf-contact" href={CONTACT_URL} target="_blank" rel="noopener noreferrer">
+            Get in touch
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
       </div>
       <div className="r5-outline">
         <Wordmark />
