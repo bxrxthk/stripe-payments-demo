@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState, type CSSProperties } from 'react'
 import { useReducedMotion } from 'motion/react'
 
 type Kind = 'money' | 'count' | 'percent'
@@ -14,66 +14,109 @@ const formatFor = (kind: Kind, value: number, currency: string): Format => {
 }
 
 const IN_TESTS = import.meta.env.MODE === 'test'
-// Fast at the start, then a long, soft landing with no overshoot: it settles once, exactly on the value.
-const easeOut = (p: number) => 1 - Math.pow(1 - p, 4)
+const DIGITS = '0123456789'
 
-/**
- * Counts a value from where it was to where it is: one smooth ease-out, one number drawn per
- * frame, and the exact value on the last frame. Nothing else runs behind it.
- */
-function useCountTo(target: number, start: number) {
-  const reduce = useReducedMotion()
-  const still = reduce || IN_TESTS
-  const [shown, setShown] = useState(still ? target : start)
-  const now = useRef(still ? target : start)
-  useEffect(() => {
-    if (still) {
-      now.current = target
-      setShown(target)
-      return
-    }
-    const from = now.current
-    const delta = target - from
-    if (delta === 0) return
-    const ms = 700 + Math.min(500, Math.log10(Math.abs(delta) + 1) * 90)
-    const t0 = performance.now()
-    let id = 0
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / ms)
-      const v = p < 1 ? from + delta * easeOut(p) : target
-      now.current = v
-      setShown(v)
-      if (p < 1) id = requestAnimationFrame(tick)
-    }
-    id = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(id)
-  }, [target, still])
-  return shown
+interface Slot {
+  /** Stable per place value, counted from the right, so a digit keeps its column as the value changes. */
+  key: string
+  char: string
+  digit: number | null
+  frac: boolean
 }
 
-/** The figure as text, with the cents in their own span so they can be set smaller. */
-function Parts({ value, locale, format }: { value: number; locale: string; format: Format }) {
+/** The final text split into slots: one per digit, one per sign or separator. */
+export function slotsFor(value: number, locale: string, format: Format): Slot[] {
   const parts = new Intl.NumberFormat(locale, format).formatToParts(value)
+  const out: Slot[] = []
+  for (const p of parts) {
+    const frac = p.type === 'fraction' || p.type === 'decimal'
+    for (const ch of p.value) out.push({ key: '', char: ch, digit: DIGITS.includes(ch) ? Number(ch) : null, frac })
+  }
+  // Key from the right: the units digit is always "d0", tens "d1", and so on.
+  let d = 0
+  let s = 0
+  for (let i = out.length - 1; i >= 0; i--) out[i].key = out[i].digit === null ? `s${s++}-${out[i].char}` : `d${d++}`
+  return out
+}
+
+const TURNS = 3
+const STRIP = (TURNS + 1) * 10
+
+/**
+ * A figure whose digits spin like the reels of a slot machine. Each digit is a reel of 0 to 9
+ * (four times over) behind a window exactly one line tall, so the digits above and below are
+ * never seen once it lands. The final digit is laid out in place, invisible, which fixes the
+ * width and the baseline from the first frame, so signs, commas and the decimal point never move.
+ *
+ * On a new value every reel first sits, unseen, on the digit it shows now, then spins three
+ * full turns and eases onto its new digit. The reels stop one after another, left to right.
+ * Nothing is swapped at the end: the reel simply stays where it landed.
+ *
+ * "direct" is for figures that change as you type, like the converter: one short roll, no turns.
+ */
+export function Roller({ value, locale, format, fromZero, mode = 'slot' }: { value: number; locale: string; format: Format; fromZero: boolean; mode?: 'slot' | 'direct' }) {
+  const reduce = !!useReducedMotion()
+  const slots = slotsFor(value, locale, format)
+  // The value the reels show now. NaN means "show zeros" before the first spin.
+  const [landed, setLanded] = useState(() => ({ value: fromZero && mode === 'slot' && !reduce ? Number.NaN : value, spun: false }))
+  const pending = mode === 'slot' && !reduce && !Object.is(landed.value, value)
+  useLayoutEffect(() => {
+    if (mode !== 'slot') return
+    if (Object.is(landed.value, value)) return
+    if (reduce) {
+      setLanded({ value, spun: false })
+      return
+    }
+    // Two frames: the reels are painted on their old digits first, then they spin.
+    let b = 0
+    const a = requestAnimationFrame(() => {
+      b = requestAnimationFrame(() => setLanded({ value, spun: true }))
+    })
+    return () => {
+      cancelAnimationFrame(a)
+      cancelAnimationFrame(b)
+    }
+  }, [value, landed.value, reduce, mode])
+
+  const before = new Map<string, number>()
+  if (pending && !Number.isNaN(landed.value)) for (const x of slotsFor(landed.value, locale, format)) if (x.digit !== null) before.set(x.key, x.digit)
+
+  const digitCount = slots.filter((x) => x.digit !== null).length
+  let n = 0
   return (
-    <>
-      {parts.map((x, i) =>
-        x.type === 'fraction' || x.type === 'decimal' ? (
-          <span key={i} className="flow-frac">
-            {x.value}
+    <span className={`roll roll-${mode} ${pending ? 'is-set' : ''} ${reduce ? 'is-still' : ''}`} aria-hidden="true">
+      {slots.map((x) => {
+        if (x.digit === null) {
+          return (
+            <span key={x.key} className={`roll-sym ${x.frac ? 'flow-frac' : ''}`}>
+              {x.char}
+            </span>
+          )
+        }
+        const order = n++
+        const row = mode === 'direct' ? 10 + x.digit : pending ? (before.get(x.key) ?? 0) : TURNS * 10 + x.digit
+        // Left to right, each reel spins a little longer, so they stop one after another.
+        const ms = Math.round(720 + (digitCount > 1 ? (order / (digitCount - 1)) * 560 : 0))
+        const style = { '--row': row, '--spin': `${ms}ms` } as CSSProperties
+        return (
+          <span key={x.key} className={`roll-slot ${x.frac ? 'flow-frac' : ''}`}>
+            <span className="roll-place">{x.char}</span>
+            <span className="roll-strip" style={style}>
+              {Array.from({ length: mode === 'direct' ? 20 : STRIP }, (_, i) => (
+                <span key={i}>{i % 10}</span>
+              ))}
+            </span>
           </span>
-        ) : (
-          x.value
-        ),
-      )}
-    </>
+        )
+      })}
+    </span>
   )
 }
 
 /**
- * A figure that counts to its new value: money in minor units (cents), counts, or a share
- * from 0 to 1. It counts up from zero on first show, follows the reduced-motion setting, and
- * gives screen readers the final text only. An invisible copy of the final figure holds the
- * width, so nothing around it moves while it counts.
+ * A figure that rolls to its new value: money in minor units (cents), counts, or a share
+ * from 0 to 1. It rolls in on first show, rolls from the old value on a change, follows the
+ * reduced-motion setting, and gives screen readers the final text only.
  */
 export function Flow({
   value,
@@ -89,32 +132,22 @@ export function Flow({
   locale?: string
   /** Set the cents smaller than the main figure. */
   cents?: boolean
-  /** Count up from zero when it first shows. */
+  /** Roll in from zero when it first shows. */
   roll?: boolean
 }) {
   const n = kind === 'money' ? Math.round(value) / 100 : kind === 'count' ? Math.round(value) : value
-  const shown = useCountTo(n, roll ? 0 : n)
   const format = formatFor(kind, n, currency)
-  const shownValue = kind === 'count' ? Math.round(shown) : shown
+  const text = new Intl.NumberFormat(locale, format).format(n)
   return (
     <span className={`flow ${cents ? 'flow-cents' : ''}`}>
-      <span className="sr-only">{new Intl.NumberFormat(locale, format).format(n)}</span>
-      <span className="flow-ghost" aria-hidden="true">
-        <Parts value={n} locale={locale} format={format} />
-      </span>
-      <span className="flow-live" aria-hidden="true">
-        <Parts value={shownValue} locale={locale} format={format} />
-      </span>
+      <span className="sr-only">{text}</span>
+      {IN_TESTS ? <span aria-hidden="true">{text}</span> : <Roller value={n} locale={locale} format={format} fromZero={roll} />}
     </span>
   )
 }
 
-/** The same count, for a figure that already has its own label, like the converter's result. */
+/** The same roll, for a figure that already has its own label, like the converter's result. */
 export function RollNumber({ value, locale, format }: { value: number; locale: string; format: Format }) {
-  const shown = useCountTo(value, value)
-  return (
-    <span className="flow-live" aria-hidden="true">
-      {new Intl.NumberFormat(locale, format).format(shown)}
-    </span>
-  )
+  if (IN_TESTS) return <span aria-hidden="true">{new Intl.NumberFormat(locale, format).format(value)}</span>
+  return <Roller value={value} locale={locale} format={format} fromZero={false} mode="direct" />
 }

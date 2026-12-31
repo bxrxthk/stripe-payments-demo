@@ -51,7 +51,12 @@ const CARDS: Floating[] = [
           <span>Test card</span>
         </div>
         <span className="r5-sim" />
-        <div className="r5-num">4242 4242 4242 4242</div>
+        <div className="r5-num" aria-label="4242 4242 4242 4242">
+          <span>4242</span>
+          <span>4242</span>
+          <span>4242</span>
+          <span>4242</span>
+        </div>
         <div className="r5-meta">
           <span>Card holder</span>
           <span>12 / 34</span>

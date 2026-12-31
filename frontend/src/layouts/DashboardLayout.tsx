@@ -16,8 +16,6 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
 
 const RAIL_KEY = "lumora.rail";
-const NAV_KEY = "lumora.phone-nav";
-type PhoneNav = "dock" | "top";
 
 export function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -28,21 +26,7 @@ export function DashboardLayout() {
     }
   });
   const [refreshing, setRefreshing] = useState(false);
-  // Two phone menus to compare for now: a liquid glass dock at the bottom, or a frosted top bar.
-  const [phoneNav, setPhoneNav] = useState<PhoneNav>(() => {
-    try {
-      return localStorage.getItem(NAV_KEY) === "top" ? "top" : "dock";
-    } catch {
-      return "dock";
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(NAV_KEY, phoneNav);
-    } catch {
-      /* keep it for this visit */
-    }
-  }, [phoneNav]);
+
   useEffect(() => {
     try {
       localStorage.setItem(RAIL_KEY, collapsed ? "collapsed" : "open");
@@ -52,7 +36,7 @@ export function DashboardLayout() {
   }, [collapsed]);
   return (
     <DashboardDataProvider>
-      <div className={`desk ${collapsed ? "is-collapsed" : ""} nav-${phoneNav}`}>
+      <div className={`desk ${collapsed ? "is-collapsed" : ""} nav-dock`}>
         <Rail />
         <Dock />
         <RailEdge collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
@@ -60,7 +44,6 @@ export function DashboardLayout() {
           <TopBar onRefreshing={setRefreshing} />
           <main className="desk-content">
             <PageSwap />
-            <NavPicker value={phoneNav} onChange={setPhoneNav} />
           </main>
         </div>
       </div>
@@ -143,19 +126,6 @@ function Dock() {
   );
 }
 
-/** A small switch, on phones only, to compare the two menu styles. It goes once one is picked. */
-function NavPicker({ value, onChange }: { value: PhoneNav; onChange: (v: PhoneNav) => void }) {
-  return (
-    <div className="nav-picker" role="radiogroup" aria-label="Phone menu style">
-      <span>Menu style</span>
-      {(["dock", "top"] as const).map((v) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}>
-          {v === "dock" ? "Glass dock" : "Frosted top bar"}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /**
  * The collapse handle: a round button riding the sidebar's edge, beside the logo, so it is
