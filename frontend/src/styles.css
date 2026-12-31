@@ -9469,8 +9469,16 @@ textarea {
 /* ===== Hero scene: a contactless card taps the reader, the screen turns to a tick, and the
    payment pieces appear around it. Drawn in em, so one font-size scales the whole picture.
    Every colour reads a --pc-* palette variable. Motion is transform and opacity only, once. ===== */
-.hs-scene {
+.hs-play {
   --ok: #35d68f;
+  /* The app's failed colour as it is on dark, since the scene is always dark */
+  --hs-bad: #ff7a70;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--r5-cream);
+  pointer-events: none;
+}
+.hs-scene {
   position: absolute;
   z-index: 2;
   font-size: clamp(15px, min(1.25vw, 2.15svh), 20px);
@@ -9478,10 +9486,6 @@ textarea {
   height: 34em;
   right: max(28px, calc((100% - 1200px) / 2 + 28px));
   top: max(68px, calc(46% - 17em));
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-  color: var(--r5-cream);
-  pointer-events: none;
 }
 .hs-o { position: absolute; left: 50%; top: 16.6em; width: 0; height: 0; }
 .hs-o * { position: absolute; }
@@ -9502,6 +9506,7 @@ textarea {
 .hs-screen strong { left: 0; right: 0; font-size: 3.35em; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
 .hs-screen u { left: 5.1em; top: 1.5em; width: 4em; height: 4em; border-radius: 50%; background: var(--ok); color: #06331f; text-decoration: none; }
 .hs-screen svg { inset: 0; width: 100%; height: 100%; }
+.hs-screen u.hs-bad { background: var(--hs-bad); color: #3d0905; }
 .hs-led i { width: 2em; height: 0.62em; top: -3em; border-radius: 1em; background: #1f9d63; }
 .hs-led i:nth-child(1) { left: -4.75em; }
 .hs-led i:nth-child(2) { left: -2.25em; }
@@ -9610,11 +9615,11 @@ textarea {
 .hs-fx .hs-r2 { right: 1.43em; top: 9.25em; }
 
 /* Motion: transform and opacity only, once, then still */
-.hs-scene.is-armed .hs-anim { animation: var(--n) var(--t, 0.8s) var(--e, var(--r5-ease)) var(--dl, 0s) both; }
-.hs-scene:not(.is-on) .hs-anim { animation-play-state: paused; }
+.hs-play.is-armed .hs-anim { animation: var(--n) var(--t, 0.8s) var(--e, var(--r5-ease)) var(--dl, 0s) both; }
+.hs-play:not(.is-on) .hs-anim { animation-play-state: paused; }
 .hs-was { opacity: 0; }
-.hs-scene.is-armed .hs-bob { animation: hs-bob 5s ease-in-out 4.6s infinite alternate; }
-.hs-scene:not(.is-on) .hs-bob { animation-play-state: paused; }
+.hs-play.is-armed .hs-bob { animation: hs-bob 5s ease-in-out 4.6s infinite alternate; }
+.hs-play:not(.is-on) .hs-bob { animation-play-state: paused; }
 @keyframes hs-rise { from { opacity: 0; transform: translate3d(0, 1.6em, 0); } }
 @keyframes hs-fade { from { opacity: 0; } }
 @keyframes hs-out { from { opacity: 1; } to { opacity: 0; } }
@@ -9685,4 +9690,100 @@ textarea {
   .hs-fx hr { top: 6.4em; }
   .hs-fx .hs-r,
   .hs-fx .hs-r2 { top: 8.2em; }
+}
+
+/* ===== Page not found: the same reader, but the card is declined. The words say plainly that
+   the page is missing and nothing was charged. Always dark, like the hero. ===== */
+.nf {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  min-height: max(calc(100svh - 120px), 620px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px 56px;
+  padding-block: 120px 72px;
+  padding-inline: max(28px, calc((100% - 1200px) / 2 + 28px));
+  color: var(--r5-cream);
+  background:
+    radial-gradient(58% 62% at 70% 46%, rgb(var(--pc-5a3420, 90 52 32) / 0.62), rgb(var(--pc-2b1a10, 43 26 16) / 0.5) 55%, transparent),
+    var(--r5-night);
+}
+.nf-copy {
+  max-width: 30em;
+}
+.nf-kicker {
+  margin: 0 0 12px;
+  font: 500 var(--t-label)/1.2 var(--font);
+  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.62);
+}
+.nf h1 {
+  margin: 0;
+  font: 600 var(--t-page)/1.08 var(--font);
+  letter-spacing: var(--tr-display);
+  text-wrap: balance;
+}
+.nf-line {
+  margin: 16px 0 0;
+  max-width: 36ch;
+  font-size: var(--t-body);
+  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.74);
+}
+.nf-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 26px;
+}
+.nf-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--t-body);
+  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.74);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nf-quiet:hover {
+  color: var(--r5-cream);
+}
+/* The reader alone, no floating pieces: a smaller box, the device in its middle */
+.nf-scene {
+  position: relative;
+  font-size: clamp(14px, min(1.3vw, 2.2svh), 19px);
+  width: 26em;
+  height: 26em;
+}
+.nf-scene .hs-o {
+  top: 15em;
+}
+.nf-scene .hs-far {
+  display: none;
+}
+@media (max-width: 860px) {
+  .nf {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding-block: 104px 48px;
+  }
+  .nf-scene {
+    justify-self: center;
+    font-size: clamp(13px, 3.6vw, 17px);
+    width: 22em;
+    height: 22em;
+  }
+  .nf-scene .hs-o {
+    top: 13em;
+  }
+  .nf-scene .hs-dev {
+    font-size: 0.86em;
+  }
+}
+@media (max-width: 600px) {
+  .nf {
+    padding-inline: 16px;
+  }
 }

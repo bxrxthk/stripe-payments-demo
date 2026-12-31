@@ -4,7 +4,7 @@ import { CheckoutLayout } from './layouts/CheckoutLayout'
 import { DashboardLayout } from './layouts/DashboardLayout'
 import { ShopLayout } from './layouts/ShopLayout'
 import { CartProvider } from './lib/CartContext'
-import { PREVIEW } from './lib/env'
+import { IN_MEMORY_ROUTES } from './lib/env'
 import { ThemeProvider } from './lib/theme'
 import { SettingsProvider } from './lib/settings'
 import { TooltipLayer } from './components/Tooltip'
@@ -20,7 +20,7 @@ import { WorkspacePage } from './pages/dashboard/WorkspacePage'
 // The claude.ai preview runs in a frame with no addresses of its own, so it keeps the route in
 // memory. Everywhere else, including the hosted demo (built with VITE_ROUTER=browser), real
 // addresses, so a refresh or a shared link opens the same page.
-const Router = PREVIEW && import.meta.env.VITE_ROUTER !== 'browser' ? MemoryRouter : BrowserRouter
+const Router = IN_MEMORY_ROUTES ? MemoryRouter : BrowserRouter
 
 export default function App() {
   return (

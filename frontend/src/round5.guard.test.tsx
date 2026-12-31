@@ -65,7 +65,8 @@ test('the footer offers the test card to copy, what it is built with, the links 
   expect(f.getByRole('heading', { name: 'Built with' })).toBeInTheDocument()
   expect(f.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Stripe', 'React', 'Spring Boot'])
   const links = within(f.getByRole('navigation', { name: 'Footer' })).getAllByRole('link').map((a) => a.textContent)
-  expect(links).toEqual(['Shop', 'How it works', 'Dashboard'])
+  // The in-memory preview adds a way to see the 404 page; the hosted demo doesn't need it
+  expect(links).toEqual(['Shop', 'How it works', 'Dashboard', 'Page not found'])
   expect(f.getByText('Made by Bharathkumar K')).toBeInTheDocument()
   // One way to get in touch: Barry's Fiverr page in a new tab, and no email or phone
   const contact = f.getByRole('link', { name: /Get in touch/ })

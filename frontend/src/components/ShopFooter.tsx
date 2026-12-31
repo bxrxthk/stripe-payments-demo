@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckIcon, CopyIcon } from './Icons'
 import { Wordmark } from './Wordmark'
+import { IN_MEMORY_ROUTES } from '../lib/env'
 
 /** Stripe's test Visa. Any future date and any three-digit CVC work with it. */
 const TEST_CARD = '4242 4242 4242 4242'
@@ -61,6 +62,9 @@ export function ShopFooter() {
           <a href="#collection">Shop</a>
           <a href="#how">How it works</a>
           <Link to="/dashboard">Dashboard</Link>
+          {/* The claude.ai preview has no address bar, so it gets a way to see the 404 page.
+              On the hosted demo any made-up address shows it. */}
+          {IN_MEMORY_ROUTES && <Link to="/preview-404">Page not found</Link>}
         </nav>
       </div>
       <div className="container sf-made">

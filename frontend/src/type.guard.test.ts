@@ -10,8 +10,9 @@ const pkg = readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
 const SCALE = ['small', 'label', 'body', 'input', 'section', 'page', 'display', 'wordmark', 'money-s', 'money-m', 'money-l', 'money-xl']
 const WEIGHTS = new Set(['400', '500', '600', '700'])
 // Pictures, not type: the $ on the coin is lettering inside its SVG, and the hero scene is a drawing
-// sized in em from one base size (everything inside it is em, so it scales as one).
-const ART = /\.coin-sign|^\.hs-scene$/
+// sized in em from one base size (everything inside it is em, so it scales as one), on the
+// home page and on Page not found.
+const ART = /\.coin-sign|^\.hs-scene$|^\.nf-scene$/
 
 /** Every declaration with the selector of the rule it sits in. */
 function decls(text: string) {
