@@ -7,7 +7,7 @@ const css = readFileSync(join(__dirname, 'styles.css'), 'utf8').replace(/\/\*[\s
 const fonts = readFileSync(join(__dirname, 'fonts.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const pkg = readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
 
-const SCALE = ['small', 'label', 'body', 'input', 'logo', 'section', 'page', 'display', 'wordmark', 'money-s', 'money-m', 'money-l', 'money-xl']
+const SCALE = ['small', 'label', 'body', 'input', 'section', 'page', 'display', 'wordmark', 'money-s', 'money-m', 'money-l', 'money-xl']
 const WEIGHTS = new Set(['400', '500', '600', '700'])
 // Pictures, not type: the $ on the coin is lettering inside its SVG, and the hero scene is a drawing
 // sized in em from one base size (everything inside it is em, so it scales as one).

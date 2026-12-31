@@ -1,8 +1,9 @@
 import { pc } from '../lib/palette'
+import { Wordmark } from './Wordmark'
 /**
  * Lumora's mark, kept minimal: a cream L for the desk and a dot for the lamp, on an ember
- * tile. The same drawing as the favicon. The name is set in the same lettering as the big
- * LUMORA at the foot of the shop: Geist 700 in capitals (by CSS, so it still reads "Lumora").
+ * tile. The same drawing as the favicon. Beside it, the outlined LUMORA, the same drawing as
+ * the big word at the foot of the shop. Screen readers hear "Lumora".
  */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -12,7 +13,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <path d="M11 8v15h11" fill="none" stroke="#fff4ea" style={{ stroke: pc('fff4ea') }} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="21.5" cy="11.5" r="3" fill="#fff4ea" style={{ fill: pc('fff4ea') }} />
       </svg>
-      {!compact && <span className="logo-word">Lumora</span>}
+      {!compact && <Wordmark className="logo-word" label="Lumora" />}
     </span>
   )
 }

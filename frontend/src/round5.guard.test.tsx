@@ -28,19 +28,22 @@ test('the shop has no sample-data banner, and the hero card number is four group
   expect(num.querySelectorAll('span')).toHaveLength(4)
 })
 
-test('the logo name is LUMORA in the footer lettering, and the footer says nothing twice', async () => {
+test('the logo name is the outlined LUMORA from the footer, and the footer says nothing twice', async () => {
   await openDashboard()
   const css = readFileSync(join(__dirname, 'styles.css'), 'utf8')
-  const rule = css.match(/\.logo-word \{\s*\/\*[\s\S]*?\*\/([^}]*)\}/)![1]
-  expect(rule).toMatch(/font: 700 var\(--t-logo\)\/1 var\(--font\)/)
-  expect(rule).toMatch(/text-transform: uppercase/)
-  expect(rule).toMatch(/letter-spacing: -0\.025em/)
-  // One definition: other .logo-word rules only set colour or show and hide it
-  const others = [...css.matchAll(/\.logo-word[^{,]*\{([^}]*)\}/g)].map((m) => m[1]).filter((b) => !b.includes('The logo name'))
-  expect(others.length).toBeGreaterThan(3)
-  for (const b of others) expect(b).not.toMatch(/font|letter-spacing/)
-  const header = document.querySelector('.r5-header .logo-word')!
-  expect(header.textContent).toBe('Lumora')
+  // One drawing for both: the footer word and the logo use the same path
+  const logo = document.querySelector('.r5-header .logo-word') as SVGSVGElement
+  const big = document.querySelector('.r5-outline .wordmark') as SVGSVGElement
+  expect(logo.tagName.toLowerCase()).toBe('svg')
+  expect(logo.querySelector('path')!.getAttribute('d')).toBe(big.querySelector('path')!.getAttribute('d'))
+  expect(logo).toHaveAttribute('role', 'img')
+  expect(logo).toHaveAttribute('aria-label', 'Lumora')
+  expect(big).toHaveAttribute('aria-hidden', 'true')
+  // The font's own outlines, unmerged: the L keeps its small fold (a second corner inside it)
+  expect(logo.querySelector('path')!.getAttribute('d')!).toMatch(/^M74 0V-710H226V-40\.6L141\.6 -127\.8H553\.4V0Z/)
+  // Outline only, with a line that keeps its width at any size
+  expect(css).toMatch(/\.wordmark path \{[^}]*fill: none;[^}]*stroke: currentColor;[^}]*vector-effect: non-scaling-stroke/)
+  expect(css).not.toMatch(/-webkit-text-stroke/)
   expect(screen.getByRole('link', { name: 'Lumora home' })).toBeInTheDocument()
   const footer = document.querySelector('.r5-footer')!
   expect(footer.querySelector('.logo')).toBeNull()
@@ -70,7 +73,7 @@ test('the footer offers the test card to copy, what it is built with, the links 
   expect(contact).toHaveAttribute('rel', 'noopener noreferrer')
   expect(footer.textContent).not.toMatch(/@|\+91|mailto/)
   expect(footer.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull()
-  expect(footer.querySelector('.r5-outline')!.textContent!.trim()).toBe('LUMORA')
+  expect(footer.querySelector('.r5-outline .wordmark')).not.toBeNull()
 })
 
 test('the hero is the card reader scene: no lamp, the four payment pieces, and the wordmark', async () => {

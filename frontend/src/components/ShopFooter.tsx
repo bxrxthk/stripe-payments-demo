@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckIcon, CopyIcon } from './Icons'
+import { Wordmark } from './Wordmark'
 
 /** Stripe's test Visa. Any future date and any three-digit CVC work with it. */
 const TEST_CARD = '4242 4242 4242 4242'
@@ -69,9 +70,9 @@ export function ShopFooter() {
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>
-      <span className="r5-outline" aria-hidden="true">
-        LUMORA
-      </span>
+      <div className="r5-outline">
+        <Wordmark />
+      </div>
     </footer>
   )
 }
