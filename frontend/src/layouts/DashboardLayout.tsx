@@ -157,7 +157,6 @@ function RailEdge({ collapsed, onToggle }: { collapsed: boolean; onToggle: () =>
       data-tip={label}
     >
       <ChevronLeftIcon />
-      <kbd aria-hidden="true">[</kbd>
     </button>
   );
 }

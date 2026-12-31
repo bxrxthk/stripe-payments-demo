@@ -54,3 +54,8 @@ test('the amount and its text sit above the wallet, and the badges stay in the n
   const actions = declsFor('.ov-actions').filter((d) => d.prop === 'position')
   expect(actions.every((d) => d.value === 'relative' || d.value === 'static')).toBe(true)
 })
+
+test('the sidebar button tip shows its words only, with no key symbol', () => {
+  const tip = declsFor('.rail-edge::after').find((d) => d.prop === 'content')
+  expect(tip?.value).toBe('attr(data-tip)')
+})

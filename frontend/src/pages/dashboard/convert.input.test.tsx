@@ -58,6 +58,18 @@ test('the send amount opens the phone number pad: decimal pad, Done key, no keys
   amount.blur()
   expect(document.documentElement).not.toHaveClass('kb-open')
 
+  // Type what should arrive instead: it stays exact, and what to send is worked out
+  const get = screen.getByLabelText('Amount to receive in Indian rupee')
+  expect(get).toHaveAttribute('inputmode', 'decimal')
+  await user.clear(get)
+  await user.type(get, '2000')
+  expect(get).toHaveValue('2000')
+  expect(amount).toHaveValue('23.41')
+  expect(screen.getByRole('button', { name: /Hold to convert/ })).toHaveTextContent('$23.41 to ₹2,000.00')
+  // Swapping keeps the typed amount exact on its new side
+  await user.click(screen.getByRole('button', { name: /^Swap/ }))
+  expect(screen.getByLabelText('Amount in Indian rupee')).toHaveValue('2000')
+
   const marks = document.querySelectorAll<HTMLElement>('.cv-steps button')
   const norm = (v: string) => {
     const d = document.createElement('div')
@@ -66,3 +78,27 @@ test('the send amount opens the phone number pad: decimal pad, Done key, no keys
   }
   expect([...marks].map((m) => m.style.left)).toEqual([25, 50, 75, 100].map((p) => norm(stepAt(p))))
 }, 20000)
+
+test('typing what should arrive keeps it exact and works out what to send', async () => {
+  const { sides } = await import('./ConvertPage')
+  // Receive exactly 2,000 INR at 85.45: send 23.41 USD, and 2,000.00 arrives
+  expect(sides('to', 200_000, 85.45)).toEqual({ fromCents: 2341, toCentsOut: 200_000 })
+  expect(sides('from', 2341, 85.45)).toEqual({ fromCents: 2341, toCentsOut: 200_038 })
+  expect(sides('to', 0, 85.45)).toEqual({ fromCents: 0, toCentsOut: 0 })
+  // A tiny amount still asks for at least a cent
+  expect(sides('to', 1, 85.45).fromCents).toBe(1)
+})
+
+test('a figure drawn as reels is measured as drawn, scaled to the base size, with a margin', async () => {
+  const { measure, SAFETY } = await import('../../lib/useFitText')
+  const out = document.createElement('output')
+  out.style.fontSize = '20px'
+  const roll = document.createElement('span')
+  roll.className = 'roll'
+  out.appendChild(roll)
+  document.body.appendChild(out)
+  roll.getBoundingClientRect = () => ({ width: 200 }) as DOMRect
+  // 200px wide at 20px means 300px at the 30px base, plus the margin
+  expect(measure(out, '2,31,460.98', 30)).toBeCloseTo(300 * SAFETY)
+  out.remove()
+})

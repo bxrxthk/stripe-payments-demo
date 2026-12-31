@@ -1,9 +1,9 @@
 import { motion } from 'motion/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CURRENCIES } from '../lib/fx'
 import { useReducedMotion } from '../lib/motion'
 import { PALETTES, hexRgb, shift, type PaletteId } from '../lib/palette'
-import { DEFAULTS, useSettings, type Settings } from '../lib/settings'
+import { DEFAULTS, paintGlass, snapGlass, useSettings } from '../lib/settings'
 import { useTheme, type ThemeMode } from '../lib/theme'
 import { Modal } from './Modal'
 import { CheckIcon, SlidersIcon, XIcon } from './Icons'
@@ -53,6 +53,26 @@ const sw = (hex: string, id: PaletteId) => `rgb(${shift(hexRgb(hex), PALETTES.fi
 
 /** Each palette as a small live swatch: its brand colour, its glow and its night, as the cards draw them. */
 function Swatches({ value, onPick }: { value: PaletteId; onPick: (v: PaletteId) => void }) {
+  // The tick moves the moment you tap; the colours follow a frame later, so the tap never waits
+  // on the page repainting. Quick taps in a row end on the last one.
+  const [picked, setPicked] = useState(value)
+  const pending = useRef<PaletteId | null>(null)
+  useEffect(() => {
+    if (pending.current === null) setPicked(value)
+  }, [value])
+  const tap = (id: PaletteId) => {
+    setPicked(id)
+    const first = pending.current === null
+    pending.current = id
+    if (!first) return
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const last = pending.current!
+        pending.current = null
+        onPick(last)
+      }),
+    )
+  }
   return (
     <div className="st-field">
       <span className="st-label" id="st-palette">
@@ -64,9 +84,9 @@ function Swatches({ value, onPick }: { value: PaletteId; onPick: (v: PaletteId) 
             key={p.id}
             type="button"
             role="radio"
-            aria-checked={value === p.id}
+            aria-checked={picked === p.id}
             className="st-swatch"
-            onClick={() => onPick(p.id)}
+            onClick={() => tap(p.id)}
           >
             <span
               className="st-swatch-art"
@@ -77,7 +97,7 @@ function Swatches({ value, onPick }: { value: PaletteId; onPick: (v: PaletteId) 
             >
               <i style={{ background: sw('16100c', p.id) }} />
               <i style={{ background: sw('fff4ea', p.id) }} />
-              {value === p.id && <CheckIcon width={16} height={16} />}
+              {picked === p.id && <CheckIcon width={16} height={16} />}
             </span>
             <span className="st-swatch-name">
               {p.name}
@@ -91,9 +111,9 @@ function Swatches({ value, onPick }: { value: PaletteId; onPick: (v: PaletteId) 
 }
 
 /** A small glass dock over a striped strip, so the frost level shows before you leave the sheet. */
-function GlassPreview({ level }: { level: Settings['glass'] }) {
+function GlassPreview() {
   return (
-    <div className="st-glass" data-level={level} aria-hidden="true">
+    <div className="st-glass" aria-hidden="true">
       <div className="st-glass-bg">
         <span>Payments</span>
         <span>$4,591.08</span>
@@ -121,6 +141,70 @@ function usePhone() {
     return () => mq.removeEventListener?.('change', f)
   }, [])
   return on
+}
+
+const glassWord = (g: number) => (g <= 15 ? 'Clear' : g < 44 ? 'Light frost' : g <= 56 ? 'Soft' : g < 85 ? 'Heavy frost' : 'Frosted')
+
+/**
+ * Menu glass as a slider from clear to frosted. The dock and the preview follow the thumb as it
+ * moves (no re-render, just the page's glass variables); letting go saves it, with a gentle snap
+ * onto Soft, the level the dock was designed with.
+ */
+function GlassSlider({ value, onCommit }: { value: number; onCommit: (g: number) => void }) {
+  const ref = useRef<HTMLInputElement>(null)
+  const [word, setWord] = useState(glassWord(value))
+  useEffect(() => {
+    if (ref.current && Number(ref.current.value) !== value) ref.current.value = String(value)
+    setWord(glassWord(value))
+  }, [value])
+  const live = () => {
+    const g = Number(ref.current!.value)
+    paintGlass(g)
+    setWord(glassWord(g))
+    ref.current!.style.setProperty('--pct', `${g}%`)
+  }
+  const commit = () => {
+    const g = snapGlass(Number(ref.current!.value))
+    ref.current!.value = String(g)
+    ref.current!.style.setProperty('--pct', `${g}%`)
+    paintGlass(g)
+    setWord(glassWord(g))
+    if (g !== value) onCommit(g)
+  }
+  return (
+    <div className="st-field">
+      <span className="st-label st-label-row">
+        <label htmlFor="st-glass">Menu glass</label>
+        <span className="st-value" aria-hidden="true">
+          {word}
+        </span>
+      </span>
+      <div className="st-range">
+        <input
+          id="st-glass"
+          ref={ref}
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          defaultValue={value}
+          style={{ ['--pct' as string]: `${value}%` }}
+          aria-valuetext={word}
+          onInput={live}
+          onPointerUp={commit}
+          onKeyUp={commit}
+          onBlur={commit}
+          onTouchEnd={commit}
+        />
+        <span className="st-range-ends" aria-hidden="true">
+          <span>Clear</span>
+          <span className="st-range-mid">Soft</span>
+          <span>Frosted</span>
+        </span>
+      </div>
+      <GlassPreview />
+    </div>
+  )
 }
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
@@ -152,22 +236,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             ]}
             onPick={setMode}
           />
-          {phone && (
-            <div className="st-field">
-              <Choice
-                label="Menu glass"
-                name="glass"
-                value={settings.glass}
-                options={[
-                  { value: 'clear', label: 'Clear' },
-                  { value: 'soft', label: 'Soft' },
-                  { value: 'frosted', label: 'Frosted' },
-                ]}
-                onPick={(glass) => set({ glass })}
-              />
-              <GlassPreview level={settings.glass} />
-            </div>
-          )}
+          {phone && <GlassSlider value={settings.glass} onCommit={(glass) => set({ glass })} />}
           <Choice
             label="Motion"
             name="motion"

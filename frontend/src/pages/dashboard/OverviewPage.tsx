@@ -37,6 +37,8 @@ export function OverviewPage() {
   const money = dm.text
   // Opens on the period chosen in Settings; the switch on the page still works for this visit.
   const [days, setDays] = useState<Period>(() => settings.period)
+  // Changing the setting (Settings opens on top of Overview) switches the page straight away.
+  useEffect(() => setDays(settings.period), [settings.period])
   const [chartBig, setChartBig] = useState(false)
   const [chartKind, setChartKind] = useState<ChartKind>('bars')
   const closeChart = useCallback(() => setChartBig(false), [])

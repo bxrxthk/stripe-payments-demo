@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { DEFAULTS, SETTINGS_KEY, loadSettings } from './lib/settings'
+import { DEFAULTS, SETTINGS_KEY, glassAt, loadSettings, snapGlass } from './lib/settings'
 
 beforeAll(async () => {
   vi.stubEnv('VITE_PREVIEW', 'true')
@@ -13,6 +13,11 @@ beforeAll(async () => {
 test('saved settings are read back, and anything unknown falls back to its default', () => {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify({ palette: 'forest', glass: 'neon', currency: 'INR', period: 9 }))
   expect(loadSettings()).toEqual({ ...DEFAULTS, palette: 'forest', currency: 'INR' })
+  // The three named glass levels saved before the slider move onto it
+  for (const [old, g] of [['clear', 0], ['soft', 50], ['frosted', 100]] as const) {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ glass: old }))
+    expect(loadSettings().glass).toBe(g)
+  }
   localStorage.setItem(SETTINGS_KEY, 'not json')
   expect(loadSettings()).toEqual(DEFAULTS)
   localStorage.removeItem(SETTINGS_KEY)
@@ -41,18 +46,28 @@ test('Settings changes the palette, motion, currency and period at once, saves t
     'Rose',
     'Graphite',
   ])
+  // Quick taps: the tick follows each tap at once, and the page ends on the last one
+  await user.click(within(colour).getByRole('radio', { name: /Cobalt/ }))
+  expect(within(colour).getByRole('radio', { name: /Cobalt/ })).toHaveAttribute('aria-checked', 'true')
+  await user.click(within(colour).getByRole('radio', { name: /Violet/ }))
   await user.click(within(colour).getByRole('radio', { name: /Forest/ }))
-  expect(root.dataset.palette).toBe('forest')
+  expect(within(colour).getByRole('radio', { name: /Forest/ })).toHaveAttribute('aria-checked', 'true')
+  expect(within(colour).getAllByRole('radio', { checked: true })).toHaveLength(1)
+  await waitFor(() => expect(root.dataset.palette).toBe('forest'))
   expect(document.getElementById('lumora-palette')?.textContent).toContain('--pc-ff5a1f:')
 
   await user.click(within(sheet).getByRole('radio', { name: 'Reduced' }))
   expect(root.dataset.motion).toBe('reduced')
   await user.click(within(sheet).getByRole('radio', { name: '₹ INR' }))
+  await user.click(within(sheet).getByRole('radio', { name: '7 days' }))
+  // Overview sits under the sheet and switches straight away
+  expect(screen.getByText(/Collected, last 7 days/)).toBeInTheDocument()
   await user.click(within(sheet).getByRole('radio', { name: '30 days' }))
+  expect(screen.getByText(/Collected, last 30 days/)).toBeInTheDocument()
   expect(within(sheet).getByText(/converted at the sample rates/)).toBeInTheDocument()
 
   const saved = JSON.parse(localStorage.getItem('lumora.settings.r5')!)
-  expect(saved).toEqual({ palette: 'forest', glass: 'soft', motion: 'reduced', currency: 'INR', period: 30 })
+  expect(saved).toEqual({ palette: 'forest', glass: 50, motion: 'reduced', currency: 'INR', period: 30 })
 
   // Dashboard totals now read in rupees, with Indian grouping and a note that they're converted
   await user.click(within(sheet).getByRole('button', { name: 'Done' }))
@@ -67,3 +82,11 @@ test('Settings changes the palette, motion, currency and period at once, saves t
   expect(document.getElementById('lumora-palette')).toBeNull()
   expect(JSON.parse(localStorage.getItem('lumora.settings.r5')!)).toEqual(DEFAULTS)
 }, 25000)
+
+test('the glass slider runs from clear to frosted, with Soft exactly as designed and a snap onto it', () => {
+  expect(glassAt(50)).toMatchObject({ blur: 12, sat: 150, td: 0.5, tl: 0.5 })
+  expect(glassAt(0).blur).toBeLessThan(4)
+  expect(glassAt(100).blur).toBeGreaterThan(20)
+  expect(glassAt(25).blur).toBeCloseTo(7)
+  expect([snapGlass(46), snapGlass(55), snapGlass(43), snapGlass(101)]).toEqual([50, 50, 43, 100])
+})

@@ -31,6 +31,15 @@ const toCents = (typed: string) => {
   return Number.isFinite(n) ? Math.round(n * 100) : 0
 }
 /** Cents back to something you could have typed: 1250 -> "12.50", 1200 -> "12". */
+/**
+ * Both amounts from the one that was typed. The typed side is kept to the cent; the other is
+ * worked out at the rate and rounded to the cent, so "receive 2,000 INR" arrives as 2,000.00.
+ */
+export function sides(fixed: 'from' | 'to', cents: number, rate: number) {
+  if (fixed === 'to') return { fromCents: cents > 0 ? Math.max(1, Math.round(cents / rate)) : 0, toCentsOut: cents }
+  return { fromCents: cents, toCentsOut: Math.round(cents * rate) }
+}
+
 const toTyped = (cents: number) => {
   const s = (cents / 100).toFixed(2)
   return s.endsWith('.00') ? s.slice(0, -3) : s
@@ -184,6 +193,9 @@ export function ConvertPage() {
   const [from, setFrom] = useState<Ccy>('USD')
   const [to, setTo] = useState<Ccy>('INR')
   const [typed, setTyped] = useState('')
+  // Which amount was typed and stays exactly as typed: what you send, or what arrives. The other
+  // one is worked out at the sample rate and rounded to the cent.
+  const [fixed, setFixed] = useState<'from' | 'to'>('from')
   const [flips, setFlips] = useState(0)
   const [holding, setHolding] = useState(false)
   const [done, setDone] = useState<Done[]>([])
@@ -210,24 +222,28 @@ export function ConvertPage() {
   }, [collectedUsd, done])
 
   const rate = rateOf(from, to)
-  const fromCents = toCents(typed)
-  const toCentsOut = Math.round(fromCents * rate)
+  const { fromCents, toCentsOut } = sides(fixed, toCents(typed), rate)
   const balance = balances[from]
   const pct = balance > 0 ? Math.min(100, Math.round((fromCents / balance) * 100)) : 0
   const over = fromCents > balance
   const canConvert = fromCents > 0 && !over
   const outText = toCentsOut > 0 ? new Intl.NumberFormat(ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(toCentsOut / 100) : '0'
+  // What each box shows: the typed text on the fixed side, the worked-out amount on the other.
+  const sendText = fixed === 'from' ? typed : fromCents > 0 ? toTyped(fromCents) : ''
+  const getTyped = fixed === 'to' ? typed : toCentsOut > 0 ? toTyped(toCentsOut) : ''
+  const [editingGet, setEditingGet] = useState(false)
   const sendRef = useRef<HTMLInputElement>(null)
   const getRef = useRef<HTMLOutputElement>(null)
+  const getInputRef = useRef<HTMLInputElement>(null)
   // Both amounts stay whole as digits are added: they shrink, never below a readable size (16px
-  // for the box you type in, so phones don't zoom), then take a line of their own.
-  const sendFit = useFitText(sendRef, typed || '0', 16)
-  const getFit = useFitText(getRef, outText, 18)
+  // for the boxes you type in, so phones don't zoom), then take a line of their own.
+  const sendFit = useFitText(sendRef, sendText || '0', 16)
+  const getFit = useFitText(editingGet ? getInputRef : getRef, editingGet ? getTyped || '0' : outText, 16)
   // On a phone the number pad slides up over the page: bring both amounts into view above it.
   const keepInView = () => {
     if (!window.matchMedia?.('(pointer: coarse)').matches) return
     window.setTimeout(() => {
-      document.querySelector('.cv-cards')?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+      document.querySelector('.cv-cards')?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
     }, 320)
   }
 
@@ -237,6 +253,12 @@ export function ConvertPage() {
 
   const onType = (v: string) => {
     setJustDone(null)
+    setFixed('from')
+    setTyped(cleanAmount(v))
+  }
+  const onTypeGet = (v: string) => {
+    setJustDone(null)
+    setFixed('to')
     setTyped(cleanAmount(v))
   }
 
@@ -244,7 +266,8 @@ export function ConvertPage() {
     setFlips((n) => n + 1)
     setFrom(to)
     setTo(from)
-    setTyped(toCentsOut > 0 ? toTyped(Math.min(toCentsOut, balances[to] || toCentsOut)) : '')
+    // The amount you typed moves with its currency and stays exact on its new side.
+    setFixed((f) => (f === 'from' ? 'to' : 'from'))
     setJustDone(null)
   }
 
@@ -261,6 +284,7 @@ export function ConvertPage() {
 
   const setPct = (p: number) => {
     setJustDone(null)
+    setFixed('from')
     setTyped(p <= 0 ? '' : toTyped(Math.floor((balance * p) / 100)))
   }
 
@@ -269,6 +293,7 @@ export function ConvertPage() {
     setDone((list) => [d, ...list].slice(0, 6))
     setJustDone(d)
     setTyped('')
+    setFixed('from')
     setHolding(false)
   }
 
@@ -314,7 +339,7 @@ export function ConvertPage() {
           >
             <div className="cv-row">
               <CoinBadge code={from} />
-              <label className={`cv-amount ${sendFit.long ? 'is-long' : ''}`} style={{ '--u': Math.max(1, typed.length - (typed.includes('.') ? 0.58 : 0)) } as CSSProperties}>
+              <label className={`cv-amount ${sendFit.long ? 'is-long' : ''}`} style={{ '--u': Math.max(1, sendText.length - (sendText.includes('.') ? 0.58 : 0)) } as CSSProperties}>
                 <span className="sr-only">Amount in {ccy(from).name}</span>
                 <input
                   ref={sendRef}
@@ -325,7 +350,7 @@ export function ConvertPage() {
                   autoCorrect="off"
                   spellCheck={false}
                   placeholder="0"
-                  value={typed}
+                  value={sendText}
                   onChange={(e) => onType(e.target.value)}
                   onFocus={keepInView}
                   onKeyDown={(e) => {
@@ -368,18 +393,47 @@ export function ConvertPage() {
           >
             <div className="cv-row">
               <CoinBadge code={to} />
-              <output
-                ref={getRef}
-                className={`cv-amount cv-out ${getFit.long ? 'is-long' : ''}`}
-                style={{ '--u': rollUnits(slotsFor(toCentsOut / 100, ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }), false), ...(getFit.size ? { fontSize: getFit.size } : {}) } as CSSProperties}
-                aria-live="polite" aria-label={`You get, in ${ccy(to).name}`}>
-                <span className="sr-only">{toCentsOut > 0 ? toTyped(toCentsOut) : '0'}</span>
-                <RollNumber
-                  value={toCentsOut / 100}
-                  locale={ccy(to).locale}
-                  format={{ minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }}
+              <div className={`cv-amount cv-get ${getFit.long ? 'is-long' : ''} ${editingGet ? 'is-editing' : ''}`}>
+                <output
+                  ref={getRef}
+                  className="cv-out"
+                  style={{ '--u': rollUnits(slotsFor(toCentsOut / 100, ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }), false), ...(getFit.size && !editingGet ? { fontSize: getFit.size } : {}) } as CSSProperties}
+                  aria-live="polite"
+                  aria-label={`You get, in ${ccy(to).name}`}
+                >
+                  <span className="sr-only">{toCentsOut > 0 ? toTyped(toCentsOut) : '0'}</span>
+                  <RollNumber
+                    value={toCentsOut / 100}
+                    locale={ccy(to).locale}
+                    format={{ minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }}
+                  />
+                </output>
+                {/* Tap the amount you get to type it instead: it then stays exact, and the
+                    amount you send is worked out from it. */}
+                <input
+                  ref={getInputRef}
+                  className="cv-get-input"
+                  type="text"
+                  inputMode="decimal"
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder="0"
+                  aria-label={`Amount to receive in ${ccy(to).name}`}
+                  value={getTyped}
+                  onChange={(e) => onTypeGet(e.target.value)}
+                  onFocus={() => {
+                    setEditingGet(true)
+                    keepInView()
+                  }}
+                  onBlur={() => setEditingGet(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                  style={getFit.size && editingGet ? { fontSize: getFit.size } : undefined}
                 />
-              </output>
+              </div>
               <CcyPicker value={to} onChange={pickTo} label="Convert to" />
             </div>
             <div className="cv-sub">
