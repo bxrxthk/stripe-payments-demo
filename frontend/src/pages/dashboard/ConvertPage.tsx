@@ -5,11 +5,15 @@ import { CURRENCIES, ccy, fmt, rateOf, showRate, type Ccy } from '../../lib/fx'
 import { Coin } from '../../components/dashboard/Coin'
 import { SCALLOP } from '../../components/dashboard/Flair'
 import { Flow, RollNumber, rollUnits, slotsFor } from '../../components/motion/Flow'
-import { BackspaceIcon, CheckIcon, ChevronDownIcon, InfoIcon, SwapIcon } from '../../components/Icons'
+import { CheckIcon, ChevronDownIcon, InfoIcon, SwapIcon } from '../../components/Icons'
 import { CoinLoader } from '../../components/Spinner'
+import { cleanAmount } from '../../lib/amountInput'
+import { useFitText } from '../../lib/useFitText'
 
 const HOLD_MS = 1200
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'] as const
+const STEPS = [25, 50, 75, 100] as const
+/** Where a share sits on the slider: the thumb's centre runs from 4px to the track's end less 4px. */
+export const stepAt = (p: number) => `calc(4px + (100% - 8px) * ${p / 100})`
 
 interface Done {
   id: number
@@ -184,15 +188,6 @@ export function ConvertPage() {
   const [done, setDone] = useState<Done[]>([])
   const [justDone, setJustDone] = useState<Done | null>(null)
   const holdTimer = useRef<number | null>(null)
-  // On phones the number pad shows, so keep the system keyboard from covering it.
-  const [padOn, setPadOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 760px)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia?.('(max-width: 760px)')
-    if (!mq) return
-    const on = () => setPadOn(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
   const nextId = useRef(1)
 
   // What the store has collected, in USD cents, less what was converted out of USD here.
@@ -220,28 +215,28 @@ export function ConvertPage() {
   const pct = balance > 0 ? Math.min(100, Math.round((fromCents / balance) * 100)) : 0
   const over = fromCents > balance
   const canConvert = fromCents > 0 && !over
+  const outText = toCentsOut > 0 ? new Intl.NumberFormat(ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(toCentsOut / 100) : '0'
+  const sendRef = useRef<HTMLInputElement>(null)
+  const getRef = useRef<HTMLOutputElement>(null)
+  // Both amounts stay whole as digits are added: they shrink, never below a readable size (16px
+  // for the box you type in, so phones don't zoom), then take a line of their own.
+  const sendFit = useFitText(sendRef, typed || '0', 16)
+  const getFit = useFitText(getRef, outText, 18)
+  // On a phone the number pad slides up over the page: bring both amounts into view above it.
+  const keepInView = () => {
+    if (!window.matchMedia?.('(pointer: coarse)').matches) return
+    window.setTimeout(() => {
+      document.querySelector('.cv-cards')?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    }, 320)
+  }
 
   useEffect(() => () => {
     if (holdTimer.current) window.clearTimeout(holdTimer.current)
   }, [])
 
-  const press = (k: (typeof KEYS)[number]) => {
-    setJustDone(null)
-    setTyped((t) => {
-      if (k === 'del') return t.slice(0, -1)
-      if (k === '.') return t.includes('.') ? t : (t || '0') + '.'
-      const [, dec = ''] = t.split('.')
-      if (t.includes('.') && dec.length >= 2) return t
-      if (t === '0') return k
-      return (t + k).slice(0, 12)
-    })
-  }
-
   const onType = (v: string) => {
     setJustDone(null)
-    const clean = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1')
-    const [w, d] = clean.split('.')
-    setTyped(d !== undefined ? `${w}.${d.slice(0, 2)}` : w.slice(0, 10))
+    setTyped(cleanAmount(v))
   }
 
   const swap = () => {
@@ -318,14 +313,24 @@ export function ConvertPage() {
           >
             <div className="cv-row">
               <CoinBadge code={from} />
-              <label className="cv-amount" style={{ '--u': Math.max(1, typed.length - (typed.includes('.') ? 0.58 : 0)) } as CSSProperties}>
+              <label className={`cv-amount ${sendFit.long ? 'is-long' : ''}`} style={{ '--u': Math.max(1, typed.length - (typed.includes('.') ? 0.58 : 0)) } as CSSProperties}>
                 <span className="sr-only">Amount in {ccy(from).name}</span>
                 <input
-                  inputMode={padOn ? 'none' : 'decimal'}
+                  ref={sendRef}
+                  type="text"
+                  inputMode="decimal"
+                  enterKeyHint="done"
                   autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   placeholder="0"
                   value={typed}
                   onChange={(e) => onType(e.target.value)}
+                  onFocus={keepInView}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                  style={sendFit.size ? { fontSize: sendFit.size } : undefined}
                   aria-invalid={over}
                   aria-describedby="cv-from-balance"
                 />
@@ -363,8 +368,9 @@ export function ConvertPage() {
             <div className="cv-row">
               <CoinBadge code={to} />
               <output
-                className="cv-amount cv-out"
-                style={{ '--u': rollUnits(slotsFor(toCentsOut / 100, ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }), false) } as CSSProperties}
+                ref={getRef}
+                className={`cv-amount cv-out ${getFit.long ? 'is-long' : ''}`}
+                style={{ '--u': rollUnits(slotsFor(toCentsOut / 100, ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }), false), ...(getFit.size ? { fontSize: getFit.size } : {}) } as CSSProperties}
                 aria-live="polite" aria-label={`You get, in ${ccy(to).name}`}>
                 <span className="sr-only">{toCentsOut > 0 ? toTyped(toCentsOut) : '0'}</span>
                 <RollNumber
@@ -412,20 +418,19 @@ export function ConvertPage() {
             style={{ ['--pct' as string]: `${pct}%` }}
           />
           <div className="cv-steps" aria-hidden="true">
-            {[25, 50, 75, 100].map((p) => (
-              <button type="button" key={p} tabIndex={-1} onClick={() => setPct(p)} className={pct === p ? 'is-on' : ''}>
+            {STEPS.map((p) => (
+              <button
+                type="button"
+                key={p}
+                tabIndex={-1}
+                onClick={() => setPct(p)}
+                className={`${pct === p ? 'is-on' : ''} ${p === 100 ? 'is-end' : ''}`}
+                style={{ left: stepAt(p) }}
+              >
                 {p}%
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="cv-pad" role="group" aria-label="Number pad">
-          {KEYS.map((k) => (
-            <button type="button" key={k} onClick={() => press(k)} aria-label={k === 'del' ? 'Delete' : k === '.' ? 'Decimal point' : k}>
-              {k === 'del' ? <BackspaceIcon width={22} height={22} /> : k}
-            </button>
-          ))}
         </div>
 
         <div className="cv-go">

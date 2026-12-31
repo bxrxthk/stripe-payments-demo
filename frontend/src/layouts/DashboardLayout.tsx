@@ -26,6 +26,7 @@ export function DashboardLayout() {
     }
   });
   const [refreshing, setRefreshing] = useState(false);
+  useKeyboardOpen();
 
   useEffect(() => {
     try {
@@ -255,4 +256,33 @@ function PageSwap() {
       {outlet}
     </motion.div>
   );
+}
+
+/** Typing fields that bring up the phone keyboard (not sliders, boxes or buttons). */
+const TYPES = /^(text|search|email|tel|url|number|password|)$/;
+const typesText = (t: EventTarget | null) =>
+  t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && TYPES.test(t.type));
+
+/**
+ * Marks the page while a phone's keyboard is up (a text field has focus on a touch screen),
+ * so the glass dock can step aside instead of sitting on top of the fields.
+ */
+export function useKeyboardOpen() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const touch = () => window.matchMedia?.("(pointer: coarse)").matches ?? false;
+    const on = (e: FocusEvent) => {
+      if (touch() && typesText(e.target)) root.classList.add("kb-open");
+    };
+    const off = (e: FocusEvent) => {
+      if (!typesText(e.relatedTarget)) root.classList.remove("kb-open");
+    };
+    document.addEventListener("focusin", on);
+    document.addEventListener("focusout", off);
+    return () => {
+      document.removeEventListener("focusin", on);
+      document.removeEventListener("focusout", off);
+      root.classList.remove("kb-open");
+    };
+  }, []);
 }
