@@ -103,7 +103,11 @@ export function LiveCard({ preview, amount }: { preview: PayPreview; amount: str
                     </motion.span>
                   </AnimatePresence>
                 </div>
-                <span className="lc-chip" />
+                <span className="lc-chip">
+                  <svg viewBox="0 0 48 36" aria-hidden="true">
+                    <path d="M0 12h14M0 24h14M34 12h14M34 24h14M14 6c0-2 2-3 3-3h14c1 0 3 1 3 3v24c0 2-2 3-3 3H17c-1 0-3-1-3-3Z M24 3v8M24 25v8M14 18h20" />
+                  </svg>
+                </span>
                 <div className="lc-number">
                   {groups.map((g, i) => (
                     <span key={i}>{g}</span>
