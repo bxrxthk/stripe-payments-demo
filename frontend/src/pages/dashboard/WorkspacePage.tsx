@@ -8,6 +8,7 @@ import { PaymentRecord } from "../../components/dashboard/PaymentRecord";
 import { Flow } from "../../components/motion/Flow";
 import { SuccessTick } from "../../components/motion/SuccessTick";
 import { CoinLoader } from "../../components/Spinner";
+import { chipScrollTarget, hiddenSides } from "../../lib/chipScroll";
 import { accentFor } from "../../lib/accents";
 import { useDashboardData } from "../../lib/DashboardData";
 import { isPaid } from "../../lib/dashboard";
@@ -19,6 +20,7 @@ import {
   PERIODS,
   inPeriod,
   matchesQuery,
+  headline,
   outcomeFromParam,
   totals,
   type Outcome,
@@ -54,6 +56,42 @@ export function WorkspacePage() {
   }, [queryParam]);
   useEffect(() => setShown(PAGE), [period, outcome, query]);
 
+  // The chip row follows the filter, whatever changed it (the bar, a chip, "Need a look", the
+  // address, Back): it slides sideways, and only sideways, until the picked chip is in full view.
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const row = chipsRef.current;
+    if (!row) return;
+    const chip = row.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!chip) return;
+    const left = chipScrollTarget({
+      rowWidth: row.clientWidth,
+      scrollWidth: row.scrollWidth,
+      scrollLeft: row.scrollLeft,
+      chipLeft: chip.offsetLeft,
+      chipWidth: chip.offsetWidth,
+      first: chip === row.firstElementChild,
+    });
+    if (left !== null) row.scrollTo?.({ left, behavior: reduce ? "auto" : "smooth" });
+  }, [outcome, reduce]);
+  useEffect(() => {
+    const row = chipsRef.current;
+    if (!row) return;
+    const read = () => {
+      const h = hiddenSides(row.scrollLeft, row.clientWidth, row.scrollWidth);
+      setEdges((e) => (e.left === h.left && e.right === h.right ? e : h));
+    };
+    read();
+    row.addEventListener("scroll", read, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
+    ro?.observe(row);
+    return () => {
+      row.removeEventListener("scroll", read);
+      ro?.disconnect();
+    };
+  }, []);
+
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -68,7 +106,10 @@ export function WorkspacePage() {
       .filter((p) => match(p.status) && matchesQuery(p, query))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [scoped, outcome, query]);
-  const sum = totals(rows);
+  // The cards and the outcome bar describe the whole period, whatever the filter or search, so they
+  // stay as context; the big amount follows the status filter; search narrows only the list.
+  const sum = useMemo(() => totals(scoped), [scoped]);
+  const head = useMemo(() => headline(scoped, outcome), [scoped, outcome]);
   const counts = useMemo(
     () => Object.fromEntries(OUTCOMES.map((o) => [o.value, scoped.filter((p) => o.match(p.status)).length])),
     [scoped],
@@ -112,9 +153,7 @@ export function WorkspacePage() {
       >
         <div className="py-hero-top">
           <span className="ov-lede">
-            <span className="live" aria-hidden="true" /> You kept, {scopeWords}
-            {outcome !== "all" && <> · {OUTCOMES.find((o) => o.value === outcome)!.label.toLowerCase()}</>}
-            {query.trim() && <> · “{query.trim()}”</>}
+            <span className={`live tone-${outcome}`} aria-hidden="true" /> {head.label}, {scopeWords}
           </span>
           <div className="ov-seg" role="radiogroup" aria-label="Period">
             {PERIODS.map((p) => (
@@ -128,7 +167,7 @@ export function WorkspacePage() {
 
         <div className="py-hero-body">
           <p className="py-money num" aria-live="polite">
-            <Flow value={sum.kept} cents />
+            <Flow value={head.amount} cents />
           </p>
           <dl className="py-stats">
             <div>
@@ -182,7 +221,12 @@ export function WorkspacePage() {
       </motion.section>
 
       <div className="py-tools">
-        <div className="py-outcomes" role="tablist" aria-label="Show">
+        <div
+          className={`py-outcomes ${edges.left ? "fade-l" : ""} ${edges.right ? "fade-r" : ""}`}
+          role="tablist"
+          aria-label="Show"
+          ref={chipsRef}
+        >
           {OUTCOMES.map((o) => (
             <button
               key={o.value}

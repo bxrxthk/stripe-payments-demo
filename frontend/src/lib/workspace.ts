@@ -82,3 +82,29 @@ export function totals(rows: Payment[]): Totals {
   }
   return { count: rows.length, received, refunded, kept: received - refunded, paidCount, failedCount }
 }
+
+/** The words over the big amount on Payments, for each status filter. */
+export const HEADLINE_LABELS: Record<Outcome, string> = {
+  all: 'You kept',
+  paid: 'Paid',
+  refunded: 'Sent back',
+  failed: "Didn't go through",
+  open: 'Not finished yet',
+}
+
+/**
+ * The big amount on Payments for one status filter, over the period's payments: what was kept
+ * (paid less refunds) for All; the paid total; what went back; and for failed and unfinished
+ * payments the amounts that were asked for, which are never part of what was kept.
+ */
+export function headline(rows: Payment[], outcome: Outcome): { label: string; amount: number } {
+  const match = OUTCOMES.find((o) => o.value === outcome)!.match
+  let amount = 0
+  for (const p of rows) {
+    if (!match(p.status)) continue
+    if (outcome === 'all') amount += isPaid(p) ? p.amountTotal - p.amountRefunded : 0
+    else if (outcome === 'refunded') amount += p.amountRefunded
+    else amount += p.amountTotal
+  }
+  return { label: HEADLINE_LABELS[outcome], amount }
+}

@@ -9222,3 +9222,50 @@ body {
   border: 1.5px solid rgb(var(--pc-16100c, 22 16 12) / 0.55);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
+
+/* Payments filters: the chip row is a positioned scroller so it can follow the filter, with a soft
+   fade on whichever side has more chips */
+.py-outcomes {
+  position: relative;
+}
+.py-outcomes.fade-r {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+.py-outcomes.fade-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
+  mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
+.py-outcomes.fade-l.fade-r {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+/* The outcome bar looks thin but takes a finger-sized tap */
+.py-bar-part {
+  position: relative;
+}
+.py-bar-part::after {
+  content: "";
+  position: absolute;
+  inset: -17px -1.5px;
+}
+/* "Shown below" and "Need a look" take the same height, so nothing under the card moves */
+.py-stats small,
+.py-stat-link {
+  display: block;
+  height: 16px;
+  line-height: 16px;
+}
+/* The live dot on Payments takes the colour of the status being shown */
+.py-hero .live.tone-paid { color: var(--py-paid); }
+.py-hero .live.tone-refunded { color: var(--py-refunded); }
+.py-hero .live.tone-failed { color: var(--py-failed); }
+.py-hero .live.tone-open { color: var(--py-open); }
+.py-hero .live:not(.tone-all) {
+  background: currentColor;
+  animation-name: live-pulse-tone;
+}
+@keyframes live-pulse-tone {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
+  to { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent); }
+}
