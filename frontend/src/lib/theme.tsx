@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 type Theme = 'light' | 'dark'
-const KEY = 'lumora.theme'
+const KEY = 'lumora.theme.r5'
 
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: 'light', toggle: () => {} })
 
@@ -12,7 +12,8 @@ function initial(): Theme {
   } catch {
     // storage unavailable
   }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  // Round 5 is a night brand: dark is the default, light stays one tap away.
+  return 'dark'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
