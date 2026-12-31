@@ -68,8 +68,6 @@ export function ShopLayout() {
       </main>
       <footer className="r5-footer">
         <div className="container r5-footer-inner">
-          <Logo />
-          <p>A demo store. Payments run in Stripe test mode, so no real money moves.</p>
           <nav aria-label="Footer">
             <a href="#collection">Shop</a>
             <a href="#how">How it works</a>

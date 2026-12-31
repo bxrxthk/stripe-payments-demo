@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -24,6 +26,26 @@ test('the shop has no sample-data banner, and the hero card number is four group
   expect(screen.queryByText(/Interactive preview with sample data/)).not.toBeInTheDocument()
   const num = document.querySelector('.hs-card-num')!
   expect(num.querySelectorAll('span')).toHaveLength(4)
+})
+
+test('the logo name is LUMORA in the footer lettering, and the footer says nothing twice', async () => {
+  await openDashboard()
+  const css = readFileSync(join(__dirname, 'styles.css'), 'utf8')
+  const rule = css.match(/\.logo-word \{\s*\/\*[\s\S]*?\*\/([^}]*)\}/)![1]
+  expect(rule).toMatch(/font: 700 var\(--t-logo\)\/1 var\(--font\)/)
+  expect(rule).toMatch(/text-transform: uppercase/)
+  expect(rule).toMatch(/letter-spacing: -0\.025em/)
+  // One definition: other .logo-word rules only set colour or show and hide it
+  const others = [...css.matchAll(/\.logo-word[^{,]*\{([^}]*)\}/g)].map((m) => m[1]).filter((b) => !b.includes('The logo name'))
+  expect(others.length).toBeGreaterThan(3)
+  for (const b of others) expect(b).not.toMatch(/font|letter-spacing/)
+  const header = document.querySelector('.r5-header .logo-word')!
+  expect(header.textContent).toBe('Lumora')
+  expect(screen.getByRole('link', { name: 'Lumora home' })).toBeInTheDocument()
+  const footer = document.querySelector('.r5-footer')!
+  expect(footer.querySelector('.logo')).toBeNull()
+  expect(footer.textContent).not.toMatch(/test mode/)
+  expect(document.querySelector('.r5-note')!.textContent).toMatch(/Stripe test mode/)
 })
 
 test('the hero is the card reader scene: no lamp, the four payment pieces, and the wordmark', async () => {

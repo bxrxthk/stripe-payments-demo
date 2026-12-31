@@ -28,7 +28,8 @@ typography:
     label:    "13px"                          # labels, chips, buttons, table text
     body:     "15px"                          # paragraphs, list rows
     input:    "16px"                          # typed text in fields (phones zoom under 16px)
-    section:  "20px"                          # section and panel titles, logo name
+    logo:     "18px"                          # the logo name: LUMORA in capitals, Geist 700, -0.025em
+    section:  "20px"                          # section and panel titles
     page:     "clamp(26px, 2.6vw, 32px)"      # page titles, hero lede
     display:  "clamp(44px, 6.6vw, 96px)"      # marketing headlines
     wordmark: "min(21.5vw, 46vh)"             # the giant LUMORA, fitted to the hero width by JS
@@ -76,6 +77,8 @@ Below the hero the page walks down in loudness: the collection band, then a full
 - Money and numbers use tabular figures everywhere (set once on `body`), marketing cards included, so the rolling reels never shift.
 - Buttons and fields inherit the font. Typed text is never under 16px on phones, so iOS doesn't zoom.
 - Body lines stay under 70 characters.
+- The logo name uses the footer word's lettering: LUMORA in Geist 700 capitals at -0.025em, filled at logo size (an outline would blur at 18px), beside the L tile. The capitals come from CSS, so screen readers still hear "Lumora". One `.logo-word` rule sets it; other rules only change its colour or hide it.
+- The footer doesn't repeat the logo or the test mode line: the big outlined LUMORA is the sign-off, and the hero already says it's test mode.
 - `type.guard.test.ts` fails if another family, a width axis, a weight outside 400 to 700 or a size off the scale comes back.
 
 ## Layout

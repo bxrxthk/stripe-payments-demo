@@ -46,6 +46,7 @@
   --t-label: 13px;
   --t-body: 15px;
   --t-input: 16px;
+  --t-logo: 18px;
   --t-section: 20px;
   --t-page: clamp(26px, 2.6vw, 32px);
   --t-display: clamp(44px, 6.6vw, 96px);
@@ -405,9 +406,6 @@ button {
   height: 28px;
 }
 .logo-word {
-  font-weight: 700;
-  font-size: var(--t-section);
-  letter-spacing: var(--tr-tight);
   color: var(--ink);
 }
 .logo-link {
@@ -3254,13 +3252,8 @@ body {
   gap: 16px;
   height: 68px;
 }
-.r5-header .logo-word,
-.r5-footer .logo-word {
+.r5-header .logo-word {
   color: var(--r5-cream);
-  font-family: var(--font);
-  font-weight: 700;
-  font-size: var(--t-section);
-  letter-spacing: var(--tr-tight);
 }
 .r5-nav {
   display: flex;
@@ -3616,13 +3609,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px 32px;
-}
-.r5-footer p {
-  max-width: 44ch;
-  font-size: var(--t-body);
-  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.6);
 }
 .r5-footer nav {
   display: flex;
@@ -3643,7 +3631,6 @@ body {
   text-align: center;
   white-space: nowrap;
   font: 700 var(--t-wordmark)/0.9 var(--font);
-  letter-spacing: var(--tr-display);
   letter-spacing: -0.025em;
   color: transparent;
   -webkit-text-stroke: 1.5px rgb(var(--pc-ff5a1f, 255 90 31) / 0.55);
@@ -3811,10 +3798,6 @@ body {
 .checkout-header .logo-word,
 .rail .logo-word {
   color: var(--r5-cream);
-  font-family: var(--font);
-  font-weight: 700;
-  font-size: var(--t-section);
-  letter-spacing: var(--tr-tight);
 }
 .checkout-header .secure-pill {
   color: rgb(var(--pc-fff4ea, 255 244 234) / 0.75);
@@ -5293,10 +5276,6 @@ body {
   }
   .r5-header {
     margin-bottom: -60px;
-  }
-  .r5-header .logo-word {
-    font-size: var(--t-section);
-  letter-spacing: var(--tr-tight);
   }
   .r5-nav a {
     min-height: 40px;
@@ -6982,8 +6961,11 @@ body {
   box-shadow: 0 6px 16px -8px rgb(var(--pc-ff5a1f, 255 90 31) / 0.55);
 }
 .logo-word {
-  font: 700 var(--t-section)/1 var(--font);
-  letter-spacing: var(--tr-tight);
+  /* The logo name in the same lettering as the big LUMORA: Geist 700 capitals with
+     the same spacing as the footer word */
+  font: 700 var(--t-logo)/1 var(--font);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
 }
 
 /* Convert: the main column fills its space so it sits close to the side panel */

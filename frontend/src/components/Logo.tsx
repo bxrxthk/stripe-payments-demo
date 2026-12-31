@@ -1,7 +1,8 @@
 import { pc } from '../lib/palette'
 /**
  * Lumora's mark, kept minimal: a cream L for the desk and a dot for the lamp, on an ember
- * tile. The same drawing as the favicon. The word is set in the brand's wide, heavy face.
+ * tile. The same drawing as the favicon. The name is set in the same lettering as the big
+ * LUMORA at the foot of the shop: Geist 700 in capitals (by CSS, so it still reads "Lumora").
  */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
