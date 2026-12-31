@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#4f46e5"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e1d13"/><stop offset="1" stop-color="#110a06"/></linearGradient>
+    <radialGradient id="o" cx="0.4" cy="0.38" r="0.65"><stop offset="0" stop-color="#fff6e8"/><stop offset="0.35" stop-color="#ffc27a"/><stop offset="0.75" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ff5a1f"/></radialGradient>
+    <radialGradient id="h" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff7a3d" stop-opacity="0.55"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc27a" stop-opacity="0.6"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0.05"/></linearGradient>
+    <radialGradient id="s" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd9a8" stop-opacity="0.9"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#t)"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="none" stroke="#ff7a3d" stroke-opacity="0.35"/>
+  <path d="M18.4 14 L23.6 14 L26.4 22.6 L15.2 22.6 Z" fill="url(#c)"/>
+  <ellipse cx="20.8" cy="22.6" rx="5.6" ry="1.6" fill="url(#s)"/>
+  <circle cx="21" cy="11" r="8" fill="url(#h)"/>
+  <path d="M10.2 7.4 V22.6 H23.6" fill="none" stroke="#fff4ea" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="21" cy="11" r="4" fill="url(#o)"/>
+</svg>

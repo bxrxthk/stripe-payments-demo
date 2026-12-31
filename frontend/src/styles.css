@@ -7331,3 +7331,26 @@ body {
   display: inline-grid;
   place-items: center;
 }
+
+/* Logo: dark tile mark and a wide, heavy word */
+.logo-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  box-shadow: 0 6px 16px -8px rgba(255, 90, 31, 0.55);
+}
+.logo-word {
+  font: 800 20px/1 var(--r5-disp);
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+}
+
+/* Convert: the main column fills its space so it sits close to the side panel */
+.cv {
+  max-width: 1180px;
+  gap: 24px;
+}
+.cv-main {
+  max-width: none;
+}
