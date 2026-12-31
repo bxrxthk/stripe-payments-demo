@@ -1,18 +1,31 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import {
-  CheckIcon,
-  PlusIcon,
-  ReceiptIcon,
-  ShieldIcon,
-  TruckIcon,
-} from "../components/Icons";
+import { useEffect, useRef, useState } from "react";
+import { CheckIcon, PlusIcon } from "../components/Icons";
 import { ProductArt } from "../components/ProductArt";
+import { HeroStage } from "../components/hero/HeroStage";
 import { useCart } from "../lib/CartContext";
 import { MAX_PER_PRODUCT } from "../lib/cart";
 import { formatMoney } from "../lib/money";
 import type { Product } from "../lib/types";
 import { useProducts } from "../lib/useProducts";
+
+const STEPS = [
+  {
+    title: "Your card goes to Stripe",
+    text: "Card details go from the payment form straight to Stripe. They never touch Lumora's server.",
+  },
+  {
+    title: "Stripe checks with your bank",
+    text: "Card, UPI or wallet. Stripe asks the bank and gets a yes or a no.",
+  },
+  {
+    title: "A signed message confirms it",
+    text: "Stripe tells the server the payment went through. The server checks the message is really from Stripe before it marks the order paid.",
+  },
+  {
+    title: "Your receipt is ready",
+    text: "The page waits for that confirmation, then shows what you paid and how.",
+  },
+];
 
 export function ShopPage() {
   const { products, error } = useProducts();
@@ -27,84 +40,44 @@ export function ShopPage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="container hero-center">
-          <p className="hero-pill">
-            <span className="hero-chip">
-              <span className="dot" aria-hidden="true" /> Test mode
-            </span>
-            <span className="hero-pill-text">
-              Payments run on Stripe, no real money moves
-            </span>
-          </p>
-          <h1>Good things for a calmer desk.</h1>
-          <p className="hero-lede">
-            Simple, well-made pieces with honest prices. Pay by card, UPI or
-            wallet in under a minute.
-          </p>
-          <div className="hero-ctas">
-            <a href="#collection" className="btn btn-primary btn-lg">
-              Shop the collection
-            </a>
-            <Link to="/dashboard" className="btn btn-secondary btn-lg">
-              See the merchant dashboard
-            </Link>
-          </div>
-        </div>
+      <HeroStage />
 
+      <section className="r5-shop" id="collection">
         <div className="container">
-          <div className="frame" id="collection">
-            <div className="frame-head">
-              <h2>The collection</h2>
-              <p>
-                {products
-                  ? `${products.length} pieces, free shipping, tax shown before you pay`
-                  : " "}
-              </p>
-            </div>
-            {error && <p className="banner banner-danger">{error}</p>}
-            <div className="product-grid">
+          <div className="r5-head">
+            <h2 className="r5-h2">The collection</h2>
+            <p>
               {products
-                ? products.map((p) => (
-                    <ProductCard
-                      key={p.id}
-                      product={p}
-                      onAdded={() => setToast(`${p.name} added to your bag`)}
-                    />
-                  ))
-                : !error &&
-                  Array.from({ length: 6 }, (_, i) => (
-                    <div key={i} className="product-card is-loading" />
-                  ))}
-            </div>
+                ? `${products.length} pieces with free shipping. Tax shows in your bag before you pay.`
+                : " "}
+            </p>
+          </div>
+          {error && <p className="banner banner-danger">{error}</p>}
+          <div className="r5-grid">
+            {products
+              ? products.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    onAdded={() => setToast(`${p.name} added`)}
+                  />
+                ))
+              : !error &&
+                Array.from({ length: 6 }, (_, i) => (
+                  <div key={i} className="r5-p is-loading" />
+                ))}
           </div>
         </div>
       </section>
 
-      <section className="container promises">
-        <Promise
-          icon={<TruckIcon />}
-          title="Free shipping"
-          text="On every order, with no minimum."
-        />
-        <Promise
-          icon={<ReceiptIcon />}
-          title="No extra fees"
-          text="Tax is shown in your bag, before checkout."
-        />
-        <Promise
-          icon={<ShieldIcon />}
-          title="Secure payments"
-          text="Card details go straight to the payment provider."
-        />
-      </section>
+      <FlowBand />
 
       {toast && (
-        <div className="toast" role="status">
+        <div className="toast r5-toast" role="status">
           <span className="toast-check">
             <CheckIcon width={14} height={14} />
           </span>
-          {toast}
+          <span className="r5-toast-text">{toast}</span>
           <button className="toast-action" onClick={() => setDrawerOpen(true)}>
             View bag
           </button>
@@ -114,23 +87,50 @@ export function ShopPage() {
   );
 }
 
-function Promise({
-  icon,
-  title,
-  text,
-}: {
-  icon: ReactNode;
-  title: string;
-  text: string;
-}) {
+function FlowBand() {
+  const railRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (reduce) {
+      rail.style.setProperty("--p", "1");
+      return;
+    }
+    const update = () => {
+      const r = rail.getBoundingClientRect();
+      const v = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (v * 0.85 - r.top) / (r.height + v * 0.3)));
+      rail.style.setProperty("--p", p.toFixed(3));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   return (
-    <div className="promise">
-      <span className="promise-icon">{icon}</span>
-      <div>
-        <h3>{title}</h3>
-        <p>{text}</p>
+    <section className="r5-flow" id="how">
+      <div className="container">
+        <div className="r5-head">
+          <h2 className="r5-h2">What happens when you tap Pay</h2>
+          <p>
+            Lumora marks an order paid only when Stripe confirms it, never
+            because the browser says so.
+          </p>
+        </div>
+        <ol className="r5-rail" ref={railRef}>
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="r5-step">
+              <span className="r5-n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -143,33 +143,32 @@ function ProductCard({
 }) {
   const { lines, dispatch } = useCart();
   const inBag = lines.find((l) => l.productId === product.id)?.quantity ?? 0;
+  const full = inBag >= MAX_PER_PRODUCT;
   return (
-    <article className="product-card">
-      <div className="product-media">
+    <article className="r5-p">
+      <div className="r5-art">
         <ProductArt productId={product.id} accent={product.accent} />
         {inBag > 0 && <span className="in-bag">{inBag} in bag</span>}
       </div>
-      <div className="product-info">
-        <div>
+      <div className="r5-info">
+        <div className="r5-name">
           <h3>{product.name}</h3>
-          <p>{product.tagline}</p>
+          <p>{full ? `Limit of ${MAX_PER_PRODUCT} per order` : product.tagline}</p>
         </div>
-        <div className="product-buy">
-          <span className="price">
-            {formatMoney(product.unitAmount, product.currency)}
-          </span>
-          <button
-            className="add-btn"
-            aria-label={`Add ${product.name} to bag`}
-            disabled={inBag >= MAX_PER_PRODUCT}
-            onClick={() => {
-              dispatch({ type: "add", productId: product.id });
-              onAdded();
-            }}
-          >
-            <PlusIcon width={18} height={18} />
-          </button>
-        </div>
+        <span className="r5-price">
+          {formatMoney(product.unitAmount, product.currency)}
+        </span>
+        <button
+          className="r5-add"
+          aria-label={`Add ${product.name} to bag`}
+          disabled={full}
+          onClick={() => {
+            dispatch({ type: "add", productId: product.id });
+            onAdded();
+          }}
+        >
+          <PlusIcon width={18} height={18} />
+        </button>
       </div>
     </article>
   );
