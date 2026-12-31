@@ -1,7 +1,7 @@
 ---
 version: round-5
 name: Lumora
-description: Lumora is a made-up desk goods store that demos a Stripe payment flow. Round 5 splits the brand in two moods. Marketing is a lamp-lit night with one loud filament orange and a giant wordmark, with real payment UI floating in 3D. Money screens (checkout, receipt, dashboard) are quiet: plain ink on light grey, one button. One font, Geist, everywhere.
+description: Lumora is a made-up desk goods store that demos a Stripe payment flow. Round 5 splits the brand in two moods. Marketing is a lamp-lit night with one loud filament orange and a giant wordmark, with a card reader taking a contactless tap in 3D. Money screens (checkout, receipt, dashboard) are quiet: plain ink on light grey, one button. One font, Geist, everywhere.
 
 colors:
   night: "#16100c"        # lamp-lit room, marketing ground
@@ -42,14 +42,14 @@ typography:
 rounded: { card: 18px, product: 22px, input: 10px, pay: 12px, pill: 9999px }
 motion:
   ease: "cubic-bezier(.2,.9,.25,1)"
-  load: "lamp flickers on, wordmark letters rise, cards fly in from depth with a 90ms stagger"
-  cursor: "cards follow the mouse: translate by depth x 22px, rotate up to 12deg"
-  scroll: "cards spread away from the lamp as the hero scrolls out"
+  load: "once, in view: the test card taps the reader, the screen turns to a tick, the four payment pieces pop out around it"
+  cursor: "computers only: pieces move up to 12px by depth with the mouse"
+  scroll: "computers only: pieces ease apart as the hero scrolls out, on a scroll timeline"
 ---
 
 ## Overview
 
-Lumora's name is light, so the hero is a dark desk lit by the Halo lamp. The lamp is the light source, and the payment UI floats in its light: a receipt, the 4242 test card, an order confirmation, a refund, a UPI approval, an exchange rate, today's takings. Every card speaks the shopper's language, never API names. A full-width LUMORA wordmark in ember sits at the bottom and bleeds off the edge. Cards sit both in front of and behind the wordmark, which gives the depth.
+The hero is one payment, told in a few seconds: the 4242 test card taps a card reader on a dark desk, the reader's lights run, its screen turns from "Tap to pay" to a green tick, and four payment pieces appear around it: today's sales (with the new $96.12 added), the order confirmation, the receipt and a US dollar to rupee card. Every piece speaks the shopper's language, never API names. The scene is drawn in em, so one font-size scales it; every colour reads a palette variable; motion is transform and opacity only, plays once in view, and with less motion the finished picture shows at once. A full-width LUMORA wordmark in ember sits at the bottom, behind the scene.
 
 Below the hero the page walks down in loudness: the collection band, then a full ember band explaining how a payment is confirmed. Checkout, receipt and dashboard are their own calm pages (the round 4 look). The footer goes back to night with an outlined wordmark.
 
@@ -81,7 +81,7 @@ Below the hero the page walks down in loudness: the collection band, then a full
 ## Layout
 
 - Content width 1240px, gutters `max(5vw, 16px)`.
-- Hero: copy top-left (Autopilot), lamp at 58% across, wordmark full-bleed at the bottom, cards placed by `--x`/`--y` percentages per breakpoint.
+- Hero: copy top-left, the reader scene on the right (47 by 34 em), wordmark full width at the bottom. Under 1180px the copy, the scene and the wordmark stack; on phones the scene keeps the reader, the order confirmation and the currency card.
 - Collection: 3 / 2 / 1 columns. Flow: 4 steps on a horizontal rail, vertical on phones. Checkout: order summary beside the payment form.
 
 ## Elevation & depth
@@ -92,14 +92,14 @@ Below the hero the page walks down in loudness: the collection band, then a full
 
 ## Motion
 
-- One orchestrated load moment, then motion only answers the person: cursor follow and scroll spread in the hero, the rail filling as you scroll the flow band.
+- One orchestrated load moment, then motion only answers the person: the pieces' small mouse follow and scroll spread in the hero (computers only), the rail filling as you scroll the flow band.
 - Idle drift on hero cards is 6 to 9 seconds, plus or minus 7px. Nothing else drifts.
 - `prefers-reduced-motion`: everything shows in its final place, no drift, no follow, no spread, rail full.
 - No motion on checkout, receipt or dashboard except the state the person just changed.
 
 ## Components
 
-- **Hero card**: `night-face` gradient, 18px radius, 13px text, one strong figure in Geist 700.
+- **Hero pieces**: dark ones on a warm `night-face` gradient with a hairline, the receipt in light paper; 1.15em radius, one strong figure in Geist 600.
 - **Test card**: ember radial gradient, chip, 4242 number in Geist with tabular figures and open tracking, 1.586 ratio.
 - **Product card**: the existing studio SVG art on its own palette, name, tagline, price in Geist 700, round ink add button that turns ember on hover.
 - **Pay button**: full width, 52px, `calm-ink`, label carries the total ("Pay $115.56").
@@ -121,9 +121,9 @@ Below the hero the page walks down in loudness: the collection band, then a full
 
 | Width | Changes |
 |---|---|
-| ≥ 900px | All seven hero cards, nav links, 3-column collection |
-| 600–900px | Five hero cards, lamp moves right, 2-column collection |
-| < 600px | Three hero cards (receipt, test card, order confirmed), lamp and theme switch hide, nav keeps Shop and Dashboard, bag stays, 1-column collection, vertical flow rail, toast spans the screen |
+| ≥ 1180px | Hero copy beside the reader scene with all four pieces, mouse follow and scroll spread, nav links, 3-column collection |
+| 760–1179px | Copy, scene and wordmark stack; the scene keeps all four pieces; no mouse follow |
+| < 760px | The scene keeps the reader, the order confirmation and the currency card; theme switch hides, nav keeps Shop and Dashboard, bag stays, 1-column collection under 600px, vertical flow rail, toast spans the screen |
 
 Touch targets are 44px or more. Inputs are 16px so phones don't zoom.
 

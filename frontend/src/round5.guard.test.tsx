@@ -22,8 +22,23 @@ async function openDashboard() {
 test('the shop has no sample-data banner, and the hero card number is four groups', async () => {
   await openDashboard()
   expect(screen.queryByText(/Interactive preview with sample data/)).not.toBeInTheDocument()
-  const num = document.querySelector('.r5-num')!
+  const num = document.querySelector('.hs-card-num')!
   expect(num.querySelectorAll('span')).toHaveLength(4)
+})
+
+test('the hero is the card reader scene: no lamp, the four payment pieces, and the wordmark', async () => {
+  await openDashboard()
+  const hero = document.querySelector('.r5-hero')!
+  expect(hero.querySelector('.r5-lamp, .r5-glow, .r5-c')).toBeNull()
+  const scene = hero.querySelector('.hs-scene')!
+  expect(scene).toHaveAttribute('aria-hidden', 'true')
+  expect(scene.querySelector('.hs-reader')).not.toBeNull()
+  for (const piece of ['.hs-today', '.hs-order', '.hs-receipt', '.hs-fx']) expect(scene.querySelector(piece)).not.toBeNull()
+  expect(scene.querySelector('.hs-order')!.textContent).toContain('Order confirmed')
+  expect(scene.querySelector('.hs-fx')!.textContent).toContain('₹')
+  expect(screen.getByRole('heading', { name: 'Lumora' })).toBeInTheDocument()
+  // No preview controls from the design file
+  expect(hero.textContent).not.toMatch(/Play it again|Preview only/)
 })
 
 test('the dashboard keeps the minimal logo, the glass dock, the inversion copy and the coin loader', async () => {

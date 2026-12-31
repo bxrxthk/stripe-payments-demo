@@ -132,7 +132,8 @@ test('Ember sets nothing, so it looks exactly as before; every other palette set
     for (const hex of PALETTE_BASE) expect(out).toContain(`--pc-${hex}:`)
   }
   // Every colour the stylesheet reads through a palette variable is in the list
-  const used = new Set([...css.matchAll(/--pc-([0-9a-f]{6})/g)].map((m) => m[1]))
+  const hero = readFileSync(resolve(__dirname, '..', 'components', 'hero', 'HeroStage.tsx'), 'utf8')
+  const used = new Set([...(css + hero).matchAll(/--pc-([0-9a-f]{6})/g)].map((m) => m[1]))
   for (const hex of used) expect(PALETTE_BASE as readonly string[]).toContain(hex)
 })
 
