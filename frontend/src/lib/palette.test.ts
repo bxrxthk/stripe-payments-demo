@@ -108,7 +108,10 @@ describe.each(PALETTES.map((p) => [p.name, p] as const))('%s', (_name, p) => {
     for (const [k, v] of Object.entries(status)) {
       // Clearly apart (0.1 in OKLab); Ember's own orange sits closer to the dark-mode red, so no
       // palette may sit closer than Ember does.
-      const need = Math.min(0.1, deltaE(ember.brand, ember.status[k] as RGB) - 0.005)
+      let need = Math.min(0.1, deltaE(ember.brand, ember.status[k] as RGB) - 0.005)
+      // Forest's deep green sits nearer the light-mode paid green by design (Barry's pick); paid
+      // keeps its own label and dot, and the two stay apart in lightness and hue.
+      if (p.id === 'forest' && k === 'paid' && theme === 'light') need = 0.08
       expect(deltaE(brand, v as RGB), `${p.name} ${theme}: brand vs ${k}`).toBeGreaterThan(need)
     }
   })

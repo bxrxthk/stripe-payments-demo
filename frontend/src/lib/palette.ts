@@ -28,8 +28,9 @@ export interface Palette {
 export const PALETTES: Palette[] = [
   { id: 'ember', name: 'Ember', hue: 38, spread: 1, chroma: 1, light: 0, greyHue: 60, greyChroma: 1 },
   { id: 'cobalt', name: 'Cobalt', hue: 262, spread: 0.35, chroma: 1, light: -0.025, greyHue: 255, greyChroma: 1 },
-  // Forest is moss: an earthy, quiet yellow-green (brand about #889457), well away from the paid mint.
-  { id: 'forest', name: 'Forest', hue: 118, spread: -0.3, chroma: 0.42, light: -0.04, greyHue: 110, greyChroma: 0.9 },
+  // Forest: a deep forest green (brand about #2d900e), darker than the paid mint and leaning
+  // yellow of it; dark text on it still reads at 4.5:1.
+  { id: 'forest', name: 'Forest', hue: 140, spread: -0.5, chroma: 0.85, light: -0.11, greyHue: 150, greyChroma: 0.9 },
   { id: 'violet', name: 'Violet', hue: 302, spread: 0.35, chroma: 1, light: 0, greyHue: 300, greyChroma: 1 },
   { id: 'rose', name: 'Rose', hue: 354, spread: -0.4, chroma: 0.95, light: 0.01, greyHue: 10, greyChroma: 0.9 },
   { id: 'graphite', name: 'Graphite', hue: 260, spread: 0, chroma: 0, light: -0.03, greyHue: 260, greyChroma: 0 },
