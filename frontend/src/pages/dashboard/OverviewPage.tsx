@@ -5,6 +5,7 @@ import { ProductArt } from '../../components/ProductArt'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
 import { BadgeLink, CardStack, splitMoney } from '../../components/dashboard/Flair'
 import { Coin } from '../../components/dashboard/Coin'
+import { CoinLoader } from '../../components/Spinner'
 import { ChartIcon, ListIcon, StoreIcon, UndoIcon } from '../../components/Icons'
 import { CountUp } from '../../components/motion/CountUp'
 import { STATUS_LABELS, STATUS_TONES } from '../../components/StatusBadge'
@@ -101,11 +102,7 @@ export function OverviewPage() {
   if (!data) {
     return (
       <div className="ov">
-        <div className="ov-kpis">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="tile tile-skel" />
-          ))}
-        </div>
+        <CoinLoader text="Counting your payments" />
       </div>
     )
   }

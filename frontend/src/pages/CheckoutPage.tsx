@@ -134,7 +134,7 @@ export function CheckoutPage() {
             <h2>Payment</h2>
             {!checkout && !error && (
               <div className="pay-loading">
-                <Spinner /> Preparing a secure payment…
+                <Spinner size={22} /> Preparing a secure payment…
               </div>
             )}
             {checkout &&
