@@ -126,6 +126,16 @@ export function Roller({ value, locale, format, fromZero, mode = 'slot' }: { val
  * from 0 to 1. It rolls in on first show, rolls from the old value on a change, follows the
  * reduced-motion setting, and gives screen readers the final text only.
  */
+/** How wide a figure is, in digit widths, so a long amount can shrink to fit its box (--u). */
+export function rollUnits(slots: Slot[], cents: boolean) {
+  let n = 0
+  for (const s of slots) {
+    const w = s.digit !== null ? 1 : s.char === '.' || s.char === ',' ? 0.42 : s.char === '%' ? 1.35 : /\s/.test(s.char) ? 0.4 : 1.02
+    n += s.frac && cents ? w * 0.5 : w
+  }
+  return Math.max(1, Math.round(n * 100) / 100)
+}
+
 export function Flow({
   value,
   kind = 'money',
@@ -147,7 +157,7 @@ export function Flow({
   const format = formatFor(kind, n, currency)
   const text = new Intl.NumberFormat(locale, format).format(n)
   return (
-    <span className={`flow ${cents ? 'flow-cents' : ''}`}>
+    <span className={`flow ${cents ? 'flow-cents' : ''}`} style={{ '--u': rollUnits(slotsFor(n, locale, format), cents) } as CSSProperties}>
       <span className="sr-only">{text}</span>
       {IN_TESTS ? <span aria-hidden="true">{text}</span> : <Roller value={n} locale={locale} format={format} fromZero={roll} />}
     </span>

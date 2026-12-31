@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type CSSProperties } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useDashboardData } from '../../lib/DashboardData'
 import { CURRENCIES, ccy, fmt, rateOf, showRate, type Ccy } from '../../lib/fx'
 import { Coin } from '../../components/dashboard/Coin'
 import { SCALLOP } from '../../components/dashboard/Flair'
-import { Flow, RollNumber } from '../../components/motion/Flow'
+import { Flow, RollNumber, rollUnits, slotsFor } from '../../components/motion/Flow'
 import { BackspaceIcon, CheckIcon, ChevronDownIcon, InfoIcon, SwapIcon } from '../../components/Icons'
 import { CoinLoader } from '../../components/Spinner'
 
@@ -40,24 +40,138 @@ function CoinBadge({ code, size = 40 }: { code: Ccy; size?: number }) {
   )
 }
 
+/** The currency picker: a pill that opens a small menu of the three currencies, each with its coin,
+ * name and a tick on the current one. Keyboard: arrows, Home, End, a letter, Enter or Space, Escape. */
 function CcyPicker({ value, onChange, label }: { value: Ccy; onChange: (c: Ccy) => void; label: string }) {
+  const id = useId()
+  const reduce = useReducedMotion()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const wrap = useRef<HTMLDivElement>(null)
+  const face = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    if (!open) return
+    list.current?.focus()
+    const away = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [open])
+  const show = () => {
+    setActive(Math.max(0, CURRENCIES.findIndex((c) => c.code === value)))
+    setOpen(true)
+  }
+  const hide = (refocus = true) => {
+    setOpen(false)
+    if (refocus) face.current?.focus()
+  }
+  const choose = (i: number) => {
+    if (CURRENCIES[i].code !== value) onChange(CURRENCIES[i].code)
+    hide()
+  }
+  const keys = (e: KeyboardEvent) => {
+    const last = CURRENCIES.length - 1
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        setActive((i) => Math.min(last, i + 1))
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        setActive((i) => Math.max(0, i - 1))
+        break
+      case 'Home':
+        e.preventDefault()
+        setActive(0)
+        break
+      case 'End':
+        e.preventDefault()
+        setActive(last)
+        break
+      case 'Enter':
+      case ' ':
+        e.preventDefault()
+        choose(active)
+        break
+      case 'Escape':
+        e.preventDefault()
+        hide()
+        break
+      case 'Tab':
+        hide(false)
+        break
+      default:
+        if (e.key.length === 1) {
+          const i = CURRENCIES.findIndex((c) => c.code.toLowerCase().startsWith(e.key.toLowerCase()))
+          if (i >= 0) setActive(i)
+        }
+    }
+  }
   return (
-    <label className="cv-pill">
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as Ccy)}>
-        {CURRENCIES.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.code}
-          </option>
-        ))}
-      </select>
-      <span className="cv-pill-face" aria-hidden="true">
+    <div className={`cv-pill ${open ? 'is-open' : ''}`} ref={wrap}>
+      <button
+        type="button"
+        ref={face}
+        className="cv-pill-face"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${label}, ${ccy(value).name}`}
+        onClick={() => (open ? hide() : show())}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            show()
+          }
+        }}
+      >
         {value}
-        <ChevronDownIcon width={16} height={16} />
-      </span>
-    </label>
+        <ChevronDownIcon width={16} height={16} aria-hidden="true" />
+      </button>
+      <MenuPresence>
+        {open && (
+          <motion.ul
+            key="menu"
+            ref={list}
+            className="cv-menu"
+            role="listbox"
+            tabIndex={-1}
+            aria-label={label}
+            aria-activedescendant={`${id}-${active}`}
+            onKeyDown={keys}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.95 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97, transition: { duration: 0.13 } }}
+            transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 480, damping: 32 }}
+          >
+            {CURRENCIES.map((c, i) => (
+              <li
+                key={c.code}
+                id={`${id}-${i}`}
+                role="option"
+                aria-selected={c.code === value}
+                className={i === active ? 'active' : ''}
+                onPointerMove={() => setActive(i)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choose(i)}
+              >
+                <CoinBadge code={c.code} size={32} />
+                <span className="cv-menu-text">
+                  <b>{c.code}</b>
+                  <small>{c.name}</small>
+                </span>
+                {c.code === value && <CheckIcon className="cv-menu-tick" width={18} height={18} aria-hidden="true" />}
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </MenuPresence>
+    </div>
   )
 }
+
+const MenuPresence = import.meta.env.MODE === 'test' ? ({ children }: { children: ReactNode }) => <>{children}</> : AnimatePresence
 
 export function ConvertPage() {
   const { payments, error } = useDashboardData()
@@ -204,7 +318,7 @@ export function ConvertPage() {
           >
             <div className="cv-row">
               <CoinBadge code={from} />
-              <label className="cv-amount">
+              <label className="cv-amount" style={{ '--u': Math.max(1, typed.length - (typed.includes('.') ? 0.58 : 0)) } as CSSProperties}>
                 <span className="sr-only">Amount in {ccy(from).name}</span>
                 <input
                   inputMode={padOn ? 'none' : 'decimal'}
@@ -248,7 +362,10 @@ export function ConvertPage() {
           >
             <div className="cv-row">
               <CoinBadge code={to} />
-              <output className="cv-amount cv-out" aria-live="polite" aria-label={`You get, in ${ccy(to).name}`}>
+              <output
+                className="cv-amount cv-out"
+                style={{ '--u': rollUnits(slotsFor(toCentsOut / 100, ccy(to).locale, { minimumFractionDigits: toCentsOut % 100 ? 2 : 0, maximumFractionDigits: 2 }), false) } as CSSProperties}
+                aria-live="polite" aria-label={`You get, in ${ccy(to).name}`}>
                 <span className="sr-only">{toCentsOut > 0 ? toTyped(toCentsOut) : '0'}</span>
                 <RollNumber
                   value={toCentsOut / 100}

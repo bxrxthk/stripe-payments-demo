@@ -6406,14 +6406,6 @@ body {
   position: relative;
   display: inline-flex;
 }
-.cv-pill select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
-}
 .cv-pill-face {
   display: inline-flex;
   align-items: center;
@@ -6425,7 +6417,8 @@ body {
   color: #1a0b03;
   font: 800 15px/1 var(--r5-disp);
   font-stretch: 110%;
-  pointer-events: none;
+  border: 0;
+  cursor: pointer;
   transition: transform 0.2s var(--r5-ease);
 }
 .cv-card:last-child .cv-pill-face {
@@ -6434,7 +6427,7 @@ body {
 .cv-pill:hover .cv-pill-face {
   transform: translateY(-1px);
 }
-.cv-pill select:focus-visible + .cv-pill-face {
+.cv-pill-face:focus-visible {
   outline: 3px solid var(--r5-glow);
   outline-offset: 2px;
 }
@@ -9057,13 +9050,26 @@ body {
   pointer-events: none;
   user-select: none;
 }
+/* Keep the wallet's own place: beside the amount in the grid on wider screens, and pinned at the
+   right on phones (set in the phone rules), so the cents still run over it there. Only its
+   stacking is set here. */
 .ov-hero-art {
-  position: relative;
   z-index: 0;
+}
+@media (min-width: 641px) {
+  .ov-hero-art {
+    position: relative;
+  }
 }
 .ov-hero-copy {
   position: relative;
   z-index: 1;
+}
+/* The refunds line can pass over the wallet's soft shadow on phones; a faint lift keeps it crisp */
+@media (max-width: 640px) {
+  .ov-hero-note {
+    text-shadow: 0 0 6px var(--surface), 0 0 2px var(--surface);
+  }
 }
 /* The wallet's soft shadow is drawn past the art's box; let it show instead of cutting it */
 .card-stack {
@@ -9092,4 +9098,74 @@ body {
   mask-repeat: no-repeat;
   -webkit-mask-position: 0 0;
   mask-position: 0 0;
+}
+
+/* Converter currency menu (kept from the preview edit): a small sheet under the pill */
+[data-theme="light"] .cv-card:last-child .cv-pill-face { box-shadow: inset 0 0 0 1px #d5cec6; }
+.cv-pill.is-open { z-index: 30; }
+.cv-pill-face svg { transition: transform 0.25s var(--r5-ease); }
+.cv-pill.is-open .cv-pill-face svg { transform: rotate(180deg); }
+@media (max-width: 760px) {
+  .cv-pill-face::after { content: ""; position: absolute; inset: -4px 0; }
+}
+.cv-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  display: flex; flex-direction: column; gap: 2px;
+  width: 236px; margin: 0; padding: 6px; list-style: none; box-sizing: border-box;
+  background: var(--surface); border: 1px solid var(--border-2); border-radius: 22px; outline: none;
+  transform-origin: top right;
+  box-shadow: 0 24px 48px -16px rgba(22, 16, 12, 0.45), 0 4px 12px rgba(22, 16, 12, 0.12);
+}
+.cv-menu li {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) 18px; align-items: center; gap: 12px;
+  min-height: 52px; padding: 0 12px 0 10px; border-radius: 16px; cursor: pointer; color: var(--ink);
+  transition: background 0.15s;
+}
+.cv-menu li.active { background: color-mix(in srgb, var(--r5-ember) 14%, transparent); }
+.cv-menu-text { display: grid; gap: 3px; }
+.cv-menu b { font: 800 15px/1 var(--r5-disp); font-stretch: 110%; }
+.cv-menu small { color: var(--ink-2); font-size: 13px; line-height: 1.2; }
+.cv-menu .cv-menu-tick { color: var(--r5-ember); }
+[data-theme="dark"] .cv-menu { background: #2b2018; box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7); }
+
+/* Figures shrink to fit their box instead of running out of it (kept from the preview edit).
+   --u is the figure's width in digit widths, set from the figure itself. */
+.roll-slot { padding-inline: 0.16em; margin-inline: -0.16em; }
+.flow-cents .flow-frac { letter-spacing: -0.02em; }
+.ov-money .flow, .py-money .flow, .py-stats .flow, .fx-money .flow, .kpi-value .flow, .cv-b-amt .flow {
+  font-size: min(1em, calc(var(--fit) / (var(--u, 1) * var(--em, 0.75))));
+  letter-spacing: -0.03em;
+}
+.ov-money, .py-money, .kpi-value { --em: 0.79; }
+.ov-money { --fit: calc(100cqi - 140px); }
+@container ovhero (max-width: 560px) { .ov-money { --fit: 100cqi; } }
+.py-money { --fit: calc((100cqi - 72px) / 2.25); }
+.py-stats dd { --fit: calc(((100cqi - 68px) * 0.5555 - 20px) / 3 - 34px); }
+@container py (max-width: 1040px) {
+  .py-money { --fit: calc(100cqi - 52px); }
+  .py-stats dd { --fit: calc((100cqi - 68px) / 3 - 34px); }
+}
+@container py (max-width: 560px) {
+  .py-money { --fit: calc(100cqi - 40px); }
+  .py-stats dd { --fit: calc((100cqi - 46px) / 2 - 34px); }
+}
+.py-stats > div:nth-child(2) .flow { --em: 0.88; }
+@container ovhero (max-width: 560px) {
+  .ov-hero .ov-hero-art { position: absolute; top: 54px; right: -24px; width: 46%; }
+}
+.fx, .kpi { container-type: inline-size; }
+.fx-money { --fit: calc(100cqi - 62px); }
+.kpi-value { --fit: 100cqi; }
+@media (max-width: 760px) { .kpi-value { --fit: calc(100cqi - 108px); } }
+.cv-b-amt { --fit: 170px; }
+.cv-cards { container-type: inline-size; }
+.cv-amount { --fit: calc(100cqi - 200px); }
+.cv-amount input, .cv-out {
+  font-size: min(clamp(30px, 3.4vw, 40px), calc(var(--fit) / (var(--u, 1) * 0.7)));
+  transition: font-size 0.25s var(--r5-ease);
+}
+@media (max-width: 760px) {
+  .cv-amount { --fit: calc(100cqi - 186px); }
+  .cv-amount input, .cv-out { font-size: min(30px, calc(var(--fit) / (var(--u, 1) * 0.7))); }
+  .cv-amount input { font-size: max(16px, min(30px, calc(var(--fit) / (var(--u, 1) * 0.7)))); }
 }
