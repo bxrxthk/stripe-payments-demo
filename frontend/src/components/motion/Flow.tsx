@@ -41,18 +41,47 @@ export function Flow({
     return () => cancelAnimationFrame(id)
   }, [n])
   const format = formatFor(kind, n, currency)
+  const parts = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions).formatToParts(n)
   return (
     <span className={`flow ${cents ? 'flow-cents' : ''}`}>
-      <span className="sr-only">{new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions).format(n)}</span>
+      <span className="sr-only">{parts.map((x) => x.value).join('')}</span>
+      {/* The final figure, invisible, holds the width from the first frame, so nothing
+          around it shifts while the digits roll or when they land. */}
+      <span className="flow-ghost" aria-hidden="true">
+        {parts.map((x, i) =>
+          x.type === 'fraction' || x.type === 'decimal' ? (
+            <span key={i} className="flow-ghost-frac">
+              {x.value}
+            </span>
+          ) : (
+            x.value
+          ),
+        )}
+      </span>
       <RollNumber value={shown} locale={locale} format={format} />
     </span>
   )
 }
+
+// A long, soft ease-out with no overshoot: the digits glide to a stop instead of bouncing on it.
+const GLIDE = { duration: 1100, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+const FADE = { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
 
 const IN_TESTS = import.meta.env.MODE === 'test'
 
 /** NumberFlow itself, hidden from screen readers. In tests (no custom elements) it prints plain text. */
 export function RollNumber({ value, locale, format }: { value: number; locale: string; format: Format }) {
   if (IN_TESTS) return <span aria-hidden="true">{new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions).format(value)}</span>
-  return <NumberFlow value={value} locales={locale} format={format} aria-hidden="true" willChange />
+  return (
+    <NumberFlow
+      value={value}
+      locales={locale}
+      format={format}
+      aria-hidden="true"
+      willChange
+      transformTiming={GLIDE}
+      spinTiming={GLIDE}
+      opacityTiming={FADE}
+    />
+  )
 }

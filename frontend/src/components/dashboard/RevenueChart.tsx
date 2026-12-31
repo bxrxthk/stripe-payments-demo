@@ -99,7 +99,7 @@ export function RevenueChart({
     <div className="chart">
       <div className="chart-tools">
         {!asTable && (
-          <div className="chart-kind" role="radiogroup" aria-label="Chart style">
+          <div className={`chart-kind is-${kind}`} role="radiogroup" aria-label="Chart style">
             {(["bars", "line"] as const).map((k) => (
               <button
                 key={k}
@@ -108,7 +108,7 @@ export function RevenueChart({
                 aria-checked={kind === k}
                 onClick={() => setKind(k)}
               >
-                {k === "bars" ? "Bars" : "Line"}
+                <span>{k === "bars" ? "Bars" : "Line"}</span>
               </button>
             ))}
           </div>

@@ -102,3 +102,22 @@ test('a merchant can filter payments and hold to refund part of one', async () =
   expect(await screen.findByText(/Refund sent/, undefined, { timeout: 4000 })).toBeInTheDocument()
   expect(screen.getAllByText('Partial refund').length).toBeGreaterThan(0)
 }, 20000)
+
+test('the sidebar collapses from its edge button and with the [ key', async () => {
+  const { default: App } = await import('./App')
+  const user = userEvent.setup()
+  window.history.pushState({}, '', '/')
+  render(<App />)
+  await user.click((await screen.findAllByRole('link', { name: 'Dashboard' }))[0])
+  const edge = await screen.findByRole('button', { name: 'Collapse sidebar' }, { timeout: 4000 })
+  expect(edge).toHaveAttribute('aria-expanded', 'true')
+  await user.click(edge)
+  expect(screen.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute('aria-expanded', 'false')
+  expect(document.querySelector('.desk')).toHaveClass('is-collapsed')
+  // The [ key opens it again, but not while typing in a field
+  await user.keyboard('[[')
+  expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
+  expect(document.querySelector('.desk')).not.toHaveClass('is-collapsed')
+  // The minimal logo still links home to the overview
+  expect(screen.getByRole('link', { name: 'Dashboard overview' })).toBeInTheDocument()
+}, 20000)

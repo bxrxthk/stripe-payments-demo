@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { RevenueChart } from '../../components/dashboard/RevenueChart'
@@ -25,10 +26,11 @@ export function TrendsPage() {
   return (
     <div className="trends">
       <div className="scope-row">
-        <div className="seg" role="radiogroup" aria-label="Period">
+        <div className="ov-seg" role="radiogroup" aria-label="Period">
           {SPANS.map((d) => (
-            <button key={d} role="radio" aria-checked={days === d} onClick={() => setDays(d)}>
-              {d} days
+            <button key={d} role="radio" aria-checked={days === d} aria-label={`${d} days`} onClick={() => setDays(d)}>
+              {days === d && <motion.span layoutId="trends-seg-pill" className="ov-seg-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <span>{d}d</span>
             </button>
           ))}
         </div>

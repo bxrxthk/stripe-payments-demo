@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon } from "./Icons";
 
 export interface SelectOption<T extends string> {
@@ -27,6 +28,7 @@ export function Select<T extends string>({
 }: Props<T>) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion() || import.meta.env.MODE === "test";
   const [active, setActive] = useState(() =>
     Math.max(
       0,
@@ -127,8 +129,14 @@ export function Select<T extends string>({
         <span id={`${id}-value`}>{current.label}</span>
         <ChevronDownIcon width={16} height={16} aria-hidden="true" />
       </button>
+      <MenuPresence>
       {open && (
-        <ul
+        <motion.ul
+          key="menu"
+          initial={reduce ? false : { opacity: 0, y: -6, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 520, damping: 34 } }}
+          exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.14 } }}
+          style={{ transformOrigin: "top center" }}
           ref={listRef}
           className="select-menu"
           role="listbox"
@@ -154,8 +162,12 @@ export function Select<T extends string>({
               )}
             </li>
           ))}
-        </ul>
+        </motion.ul>
       )}
+      </MenuPresence>
     </div>
   );
 }
+
+// Tests run without layout or timers for exit motion, so the menu leaves at once there.
+const MenuPresence = import.meta.env.MODE === "test" ? ({ children }: { children: ReactNode }) => <>{children}</> : AnimatePresence;

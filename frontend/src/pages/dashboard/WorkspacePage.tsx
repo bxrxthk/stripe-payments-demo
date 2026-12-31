@@ -225,7 +225,13 @@ export function WorkspacePage() {
               </button>
             </div>
           ) : (
-            <>
+            <motion.div
+              key={`${period}-${outcome}-${query.trim()}`}
+              className="py-list-body"
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            >
               {groups.map((g, gi) => (
                 <div className="py-day" key={g.key} role="group" aria-label={g.label}>
                   <div className="py-day-head">
@@ -258,7 +264,7 @@ export function WorkspacePage() {
                   Show {Math.min(PAGE, rows.length - shown)} more of {rows.length - shown}
                 </button>
               )}
-            </>
+            </motion.div>
           )}
         </section>
 

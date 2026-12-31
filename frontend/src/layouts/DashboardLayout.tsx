@@ -2,7 +2,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import {
-  ArrowLeftIcon,
   ChartIcon,
   CheckIcon,
   GridIcon,
@@ -37,7 +36,8 @@ export function DashboardLayout() {
   return (
     <DashboardDataProvider>
       <div className={`desk ${collapsed ? "is-collapsed" : ""}`}>
-        <Rail collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+        <Rail />
+        <RailEdge collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <div className={`desk-main ${refreshing ? "is-refreshing" : ""}`}>
           <TopBar onRefreshing={setRefreshing} />
           <main className="desk-content">
@@ -49,7 +49,7 @@ export function DashboardLayout() {
   );
 }
 
-function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+function Rail() {
   const { pathname } = useLocation();
   const onPayments = pathname.startsWith("/dashboard/payments");
   return (
@@ -58,16 +58,6 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
         <Link to="/dashboard" className="rail-brand" aria-label="Dashboard overview">
           <Logo />
         </Link>
-        <button
-          type="button"
-          className="rail-toggle"
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          <ArrowLeftIcon width={16} height={16} />
-        </button>
       </div>
       <nav className="rail-nav" aria-label="Dashboard">
         <NavLink to="/dashboard" end title="Overview">
@@ -100,6 +90,46 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
         <span className="muted">Test mode, no real money</span>
       </div>
     </aside>
+  );
+}
+
+/**
+ * The collapse handle: a round button riding the sidebar's edge, beside the logo, so it is
+ * always in the same easy place. The [ key does the same.
+ */
+function RailEdge({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      onToggle();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onToggle]);
+  const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  return (
+    <button
+      type="button"
+      className="rail-edge"
+      onClick={onToggle}
+      aria-expanded={collapsed ? false : true}
+      aria-label={label}
+      aria-keyshortcuts="["
+      data-tip={label}
+    >
+      <ChevronLeftIcon />
+      <kbd aria-hidden="true">[</kbd>
+    </button>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
   );
 }
 
@@ -170,22 +200,25 @@ function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
   );
 }
 
-/** Pages slide and fade into each other when you move around the dashboard. */
+/**
+ * Pages rise and fade in when you move around the dashboard. The old page leaves at once,
+ * so a switch can never wait on an animation that didn't finish.
+ */
 function PageSwap() {
   const outlet = useOutlet();
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
   return (
-    <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo({ top: 0 })}>
-      <motion.div
-        key={pathname}
-        initial={reduce ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduce ? undefined : { opacity: 0, y: -10 }}
-        transition={{ duration: 0.28, ease: [0.2, 0.9, 0.25, 1] }}
-      >
-        {outlet}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={reduce ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {outlet}
+    </motion.div>
   );
 }

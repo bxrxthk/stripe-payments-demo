@@ -32,10 +32,17 @@ export function ShopPage() {
   const [toast, setToast] = useState<string | null>(null);
   const { setDrawerOpen } = useCart();
 
+  const [toastOut, setToastOut] = useState(false);
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2600);
-    return () => clearTimeout(t);
+    setToastOut(false);
+    // It fades and drops away before it goes, instead of vanishing.
+    const out = setTimeout(() => setToastOut(true), 2600);
+    const t = setTimeout(() => setToast(null), 2860);
+    return () => {
+      clearTimeout(out);
+      clearTimeout(t);
+    };
   }, [toast]);
 
   return (
@@ -73,7 +80,7 @@ export function ShopPage() {
       <FlowBand />
 
       {toast && (
-        <div className="toast r5-toast" role="status">
+        <div className={`toast r5-toast ${toastOut ? "is-leaving" : ""}`} role="status">
           <span className="toast-check">
             <CheckIcon width={14} height={14} />
           </span>

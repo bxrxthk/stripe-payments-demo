@@ -1,6 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
-/** Native <dialog>: focus trapping, Esc to close and an inert background come for free. */
+const OUT_MS = 200
+
+/**
+ * Native <dialog>: focus trapping, Esc to close and an inert background come for free.
+ * It springs in, and on close it fades and sinks away before it leaves the page.
+ */
 export function Modal({
   onClose,
   labelledBy,
@@ -13,21 +18,29 @@ export function Modal({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const [closing, setClosing] = useState(false)
   useEffect(() => {
     const d = ref.current
     if (d && !d.open) d.showModal?.()
   }, [])
+  const close = useCallback(() => {
+    if (closing) return
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || import.meta.env.MODE === 'test'
+    if (still) return onClose()
+    setClosing(true)
+    window.setTimeout(onClose, OUT_MS)
+  }, [closing, onClose])
   return (
     <dialog
       ref={ref}
-      className={`modal ${className}`}
+      className={`modal ${closing ? 'is-closing' : ''} ${className}`}
       aria-labelledby={labelledBy}
       onCancel={(e) => {
         e.preventDefault()
-        onClose()
+        close()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose()
+        if (e.target === ref.current) close()
       }}
     >
       {children}

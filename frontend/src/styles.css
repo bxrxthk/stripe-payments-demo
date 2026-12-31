@@ -8516,3 +8516,259 @@ body {
     font-size: clamp(40px, 15cqi, 64px);
   }
 }
+
+/* ===== Smooth everywhere: figures that glide to a stop, and motion on every press,
+   open, close and switch ===== */
+.flow {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+.flow > .flow-ghost,
+.flow > number-flow-react,
+.flow > span[aria-hidden="true"]:not(.flow-ghost) {
+  grid-area: 1 / 1;
+}
+.flow > number-flow-react {
+  justify-self: start;
+}
+.flow-ghost {
+  visibility: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.flow-ghost-frac {
+  font-size: inherit;
+}
+.flow-cents .flow-ghost-frac {
+  font-size: 0.5em;
+}
+/* Bars or Line: the ember pill slides between the two (CSS only, so page changes never wait on it) */
+.chart-kind {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  isolation: isolate;
+}
+.chart-kind::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--r5-ember);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chart-kind.is-line::before {
+  transform: translateX(100%);
+}
+.chart-kind button[aria-checked="true"] {
+  background: none;
+}
+/* Every press gives a small squeeze and springs back; colours and borders ease, never snap */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a,
+  [role="tab"],
+  [role="radio"],
+  input,
+  .select-trigger {
+    transition-property: background-color, color, border-color, box-shadow, opacity, transform, filter;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  button:not(:disabled):active,
+  [role="tab"]:active,
+  .btn:active,
+  .ov-best-btn:active,
+  .badge-link:active {
+    transform: scale(0.965);
+    transition-duration: 0.08s;
+  }
+  .py-row:not(:disabled):active {
+    transform: scale(0.99);
+  }
+  /* The hold buttons keep their own long fill */
+  .cv-hold:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  /* Dialogs rise in over a fading backdrop and sink away on close */
+  .modal[open] {
+    animation: modal-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal[open]::backdrop {
+    animation: backdrop-in 0.3s ease-out;
+  }
+  .modal.is-closing {
+    animation: modal-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  .modal.is-closing::backdrop {
+    animation: backdrop-out 0.2s ease-in forwards;
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  }
+  @keyframes modal-out {
+    to { opacity: 0; transform: translateY(10px) scale(0.97); }
+  }
+  @keyframes backdrop-in {
+    from { opacity: 0; }
+  }
+  @keyframes backdrop-out {
+    to { opacity: 0; }
+  }
+
+  /* Payments on a phone: the list and the record slide in when you go between them */
+  .py-tools,
+  .py-list,
+  .py-record-wrap {
+    animation: py-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .py-list {
+    animation-delay: 0.05s;
+  }
+  .py-record-wrap {
+    animation-delay: 0.08s;
+  }
+}
+/* Elements that motion moves frame by frame must not also ease their transform in CSS */
+@media (prefers-reduced-motion: no-preference) {
+  button[style*="transform"],
+  a[style*="transform"],
+  [role="tab"][style*="transform"] {
+    transition-property: background-color, color, border-color, box-shadow, opacity, filter;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .refresh-btn,
+  .cv-flip {
+    transition-property: background-color, color, border-color, box-shadow, opacity, filter;
+  }
+  .refresh-btn:active,
+  .cv-flip:active {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r5-toast {
+    animation: toast-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .r5-toast.is-leaving {
+    animation: toast-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  @keyframes toast-in {
+    from { opacity: 0; translate: 0 16px; scale: 0.96; }
+  }
+  @keyframes toast-out {
+    to { opacity: 0; translate: 0 12px; scale: 0.97; }
+  }
+}
+
+/* Minimal logo: the flat ember tile, no glow */
+.logo-mark {
+  box-shadow: none;
+  border-radius: 9px;
+}
+
+/* Collapse handle: a round button on the sidebar's edge, level with the logo */
+.desk {
+  --rail-w: 232px;
+}
+.desk.is-collapsed {
+  --rail-w: 76px;
+}
+.desk .rail-head {
+  justify-content: flex-start;
+}
+.desk.is-collapsed .rail-head {
+  justify-content: center;
+}
+.rail-edge {
+  position: fixed;
+  top: 30px;
+  left: calc(var(--rail-w) - 9px);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: 0 6px 16px -6px rgba(22, 16, 12, 0.45), 0 0 0 4px var(--bg);
+  cursor: pointer;
+  transition:
+    left 0.35s var(--r5-ease),
+    transform 0.3s cubic-bezier(0.3, 1.6, 0.4, 1),
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+[data-theme="dark"] .rail-edge {
+  background: #2a1f17;
+  border-color: rgba(255, 236, 220, 0.18);
+  color: var(--ink);
+}
+.rail-edge svg {
+  transition: transform 0.4s var(--r5-ease);
+}
+.desk.is-collapsed .rail-edge svg {
+  transform: rotate(180deg);
+}
+.rail-edge:hover {
+  transform: scale(1.12);
+  background: var(--r5-ember);
+  border-color: transparent;
+  color: var(--r5-night);
+}
+.rail-edge:active {
+  transform: scale(0.94);
+}
+.rail-edge:focus-visible {
+  outline: 3px solid var(--r5-glow);
+  outline-offset: 2px;
+}
+.rail-edge kbd {
+  display: none;
+}
+/* Its label shows as a small tip beside it, with the key */
+.rail-edge::after {
+  content: attr(data-tip) "   [";
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--r5-night);
+  color: var(--r5-cream);
+  font: 600 12px/1 var(--font);
+  white-space: pre;
+  opacity: 0;
+  transform: translate(-4px, -50%);
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.25s var(--r5-ease);
+}
+.rail-edge:hover::after,
+.rail-edge:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition-delay: 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-edge,
+  .rail-edge svg {
+    transition: none;
+  }
+}
+/* Where the sidebar is icons-only by width, or a top bar on phones, there's nothing to collapse */
+@media (max-width: 1180px) {
+  .rail-edge {
+    display: none;
+  }
+}
