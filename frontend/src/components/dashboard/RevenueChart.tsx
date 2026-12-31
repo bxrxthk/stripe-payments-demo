@@ -35,7 +35,7 @@ export function RevenueChart({ points }: { points: DayPoint[] }) {
 
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([entry]) =>
       setWidth(Math.max(200, entry.contentRect.width)),
     );
