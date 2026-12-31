@@ -4024,3 +4024,142 @@ body {
     transition: none;
   }
 }
+
+/* ===== Round 5, calm pages: checkout, receipt, dashboard, bag =====
+   Same brand as the shop (night, ember, Archivo titles, warm greys), but quiet:
+   no motion, no giant type, ember only as a small accent. */
+:root {
+  --bg: #f5f3f0;
+  --bg-2: #ebe7e2;
+  --surface: #ffffff;
+  --surface-2: #f8f6f3;
+  --border: #e6e1db;
+  --border-2: #d5cec6;
+  --ink: #16100c;
+  --ink-2: #5c5249;
+  --ink-3: #857a70;
+  --brand: #ff5a1f;
+  --brand-hover: #ff7a3d;
+  --brand-soft: #ffeadf;
+  --brand-ink: #b83a0b;
+  --on-brand: #16100c;
+  --focus: 0 0 0 3px rgba(255, 90, 31, 0.28);
+  --scrim: rgba(22, 16, 12, 0.45);
+}
+[data-theme="dark"] {
+  --bg: #120d0a;
+  --bg-2: #1a1410;
+  --surface: #1e1712;
+  --surface-2: #241c16;
+  --border: #2f251d;
+  --border-2: #3d3027;
+  --ink: #fff4ea;
+  --ink-2: #c4b5a8;
+  --ink-3: #8f8174;
+  --brand: #ff6a32;
+  --brand-hover: #ff8450;
+  --brand-soft: rgba(255, 106, 50, 0.14);
+  --brand-ink: #ff8f5e;
+  --on-brand: #16100c;
+  --focus: 0 0 0 3px rgba(255, 106, 50, 0.35);
+  --scrim: rgba(0, 0, 0, 0.62);
+}
+
+/* Titles share the shop's typeface, set calm: condensed, bold, sentence case */
+.title-lg,
+.title-md,
+.desk-top h1,
+.drawer-head h2 {
+  font-family: var(--r5-disp);
+  font-stretch: 78%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.summary-amount,
+.record-amount {
+  font-family: var(--r5-disp);
+  font-stretch: 78%;
+  font-weight: 800;
+}
+
+/* Primary button: solid night, the same ink as the shop's hero */
+.btn-primary {
+  background: var(--r5-night);
+  border-color: var(--r5-night);
+  color: var(--r5-cream);
+  box-shadow: 0 1px 2px rgba(22, 16, 12, 0.2), 0 10px 22px -12px rgba(22, 16, 12, 0.55);
+}
+.btn-primary:hover:not(:disabled) {
+  background: #2a1f17;
+  box-shadow: 0 1px 2px rgba(22, 16, 12, 0.2), 0 14px 26px -12px rgba(22, 16, 12, 0.6);
+}
+[data-theme="dark"] .btn-primary {
+  background: var(--r5-cream);
+  border-color: var(--r5-cream);
+  color: var(--r5-night);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.8);
+}
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: #fff;
+}
+
+/* Checkout header: the shop's night bar, so paying still feels like Lumora */
+.checkout-header {
+  background: var(--r5-night);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 rgba(255, 236, 220, 0.08);
+}
+.checkout-header .logo-word,
+.rail .logo-word {
+  color: var(--r5-cream);
+  font-family: var(--r5-disp);
+  font-stretch: 85%;
+  font-weight: 800;
+  font-size: 21px;
+}
+.checkout-header .secure-pill {
+  color: rgba(255, 244, 234, 0.75);
+  border-left-color: rgba(255, 236, 220, 0.16);
+}
+.checkout-header .icon-btn {
+  background: transparent;
+  border-color: rgba(255, 236, 220, 0.2);
+  color: var(--r5-cream);
+  box-shadow: none;
+}
+.checkout-header .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.checkout-header .test-pill {
+  color: var(--r5-glow);
+  background: rgba(255, 176, 112, 0.12);
+}
+
+/* Dashboard rail: night, like the shop's hero and footer */
+.desk .rail {
+  background: var(--r5-night);
+  color: var(--r5-cream);
+}
+.desk .rail-nav a {
+  color: rgba(255, 244, 234, 0.66);
+}
+.desk .rail-nav a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.desk .rail-nav a.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 236, 220, 0.12);
+  box-shadow: inset 3px 0 0 var(--r5-ember);
+}
+.desk .rail-foot,
+.desk .rail-foot .muted {
+  color: rgba(255, 244, 234, 0.5);
+}
+.desk .rail-foot span:first-child {
+  color: var(--r5-cream);
+}
+.desk .rail-nav a:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 176, 112, 0.45);
+}
