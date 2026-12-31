@@ -9013,3 +9013,33 @@ body {
   .r5-c1 { --x: 4%; --y: 57.4%; }
   .r5-c4 { --y: 78%; }
 }
+
+/* Hero scroll spread: computers only, and only where the browser runs it on a scroll timeline
+   off the main thread. Phones and tablets get none, so the cards scroll with the page. */
+@supports (animation-timeline: scroll()) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .r5-c {
+      animation: r5-spread linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 80vh;
+    }
+    .r5-word {
+      animation: r5-lift-word linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 80vh;
+    }
+  }
+}
+@keyframes r5-spread {
+  to { translate: var(--sx, 0) var(--sy, 0); }
+}
+@keyframes r5-lift-word {
+  from { translate: -50% 0; }
+  to { translate: -50% -60px; }
+}
+/* Touch screens: the floating pieces stay in place inside the hero, never pushed off the edges */
+@media (hover: none), (pointer: coarse) {
+  .r5-c {
+    will-change: auto;
+  }
+}

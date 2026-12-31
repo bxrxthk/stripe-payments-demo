@@ -165,45 +165,47 @@ export function HeroStage() {
       word.style.fontSize = `${size.toFixed(1)}px`
     }
 
-    // Each card spreads away from the lamp. Offsets ignore transforms, so this is stable.
-    let dirs: [number, number][] = []
+    // Each card spreads away from the lamp as you scroll. The spread runs in CSS on a scroll
+    // timeline (off the main thread), so here we only measure where each card should go.
+    // Offsets ignore transforms, so this is stable.
     const measure = () => {
       const cx = hero.clientWidth * 0.6
       const cy = hero.clientHeight * 0.42
-      dirs = cards.map((c) => {
+      cards.forEach((c) => {
+        const d = Number(c.dataset.depth)
         const dx = c.offsetLeft + c.offsetWidth / 2 - cx
         const dy = c.offsetTop + c.offsetHeight / 2 - cy
         const len = Math.hypot(dx, dy) || 1
-        return [dx / len, dy / len]
+        const push = 160 + 260 * d
+        c.style.setProperty('--sx', `${((dx / len) * push).toFixed(0)}px`)
+        c.style.setProperty('--sy', `${((dy / len) * push).toFixed(0)}px`)
       })
     }
 
+    // The mouse tilt, on computers only. Touch screens get no per-frame work at all, so the
+    // cards simply scroll with the page.
+    const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false
     let mx = 0
     let my = 0
     let tx = 0
     let ty = 0
-    let sp = 0
     let raf = 0
     const frame = () => {
       mx += (tx - mx) * 0.07
       my += (ty - my) * 0.07
-      const p = Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight * 0.8)))
-      sp += (p - sp) * 0.18
-      cards.forEach((c, i) => {
+      cards.forEach((c) => {
         const d = Number(c.dataset.depth)
-        const [ux, uy] = dirs[i] ?? [0, 0]
-        const push = sp * (160 + 260 * d)
         c.style.transform =
-          `perspective(1100px) translate3d(${(mx * 22 * d + ux * push).toFixed(1)}px,${(my * 16 * d + uy * push).toFixed(1)}px,${(d * 40).toFixed(0)}px) ` +
+          `perspective(1100px) translate3d(${(mx * 22 * d).toFixed(1)}px,${(my * 16 * d).toFixed(1)}px,${(d * 40).toFixed(0)}px) ` +
           `rotateY(${(mx * 12).toFixed(2)}deg) rotateX(${(-my * 9).toFixed(2)}deg)`
       })
-      word.style.transform = `translate3d(${(-mx * 10).toFixed(1)}px,${(-sp * 60).toFixed(1)}px,0)`
-      lamp.style.transform = `translate3d(${(mx * 8).toFixed(1)}px,${(my * 6 - sp * 40).toFixed(1)}px,0)`
-      const moving = Math.abs(tx - mx) > 0.001 || Math.abs(ty - my) > 0.001 || Math.abs(p - sp) > 0.001
+      word.style.transform = `translate3d(${(-mx * 10).toFixed(1)}px,0,0)`
+      lamp.style.transform = `translate3d(${(mx * 8).toFixed(1)}px,${(my * 6).toFixed(1)}px,0)`
+      const moving = Math.abs(tx - mx) > 0.001 || Math.abs(ty - my) > 0.001
       raf = moving ? requestAnimationFrame(frame) : 0
     }
     const kick = () => {
-      if (!reduce && !raf) raf = requestAnimationFrame(frame)
+      if (!reduce && fine && !raf) raf = requestAnimationFrame(frame)
     }
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
@@ -221,17 +223,13 @@ export function HeroStage() {
     })
     const fallback = window.setTimeout(start, 1500)
 
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => (fit(), measure(), kick())) : null
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => (fit(), measure())) : null
     ro?.observe(hero)
-    if (!reduce) {
-      window.addEventListener('pointermove', onMove, { passive: true })
-      window.addEventListener('scroll', kick, { passive: true })
-    }
+    if (!reduce && fine) window.addEventListener('pointermove', onMove, { passive: true })
     return () => {
       ro?.disconnect()
       window.clearTimeout(fallback)
       window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('scroll', kick)
       if (raf) cancelAnimationFrame(raf)
     }
   }, [])
