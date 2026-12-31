@@ -16,6 +16,15 @@ test('Netlify serves index.html for every address and builds with real addresses
   expect(pkg.scripts['build:preview']).toMatch(/--base \.\//)
 })
 
+test('Cloudflare gets the same headers, added only on its own builds', () => {
+  const headers = readFileSync(join(__dirname, '..', 'cloudflare', '_headers'), 'utf8')
+  expect(headers).toMatch(/^\/\*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n/)
+  expect(headers).toMatch(/\/assets\/\*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable/)
+  const vite = readFileSync(join(__dirname, '..', 'vite.config.ts'), 'utf8')
+  expect(vite).toMatch(/process\.env\.WORKERS_CI !== '1' && process\.env\.CF_PAGES !== '1'/)
+  expect(vite).toMatch(/fileName: '_headers'/)
+})
+
 test('with VITE_ROUTER=browser the demo opens the page in the address bar', async () => {
   vi.stubEnv('VITE_PREVIEW', 'true')
   vi.stubEnv('VITE_ROUTER', 'browser')

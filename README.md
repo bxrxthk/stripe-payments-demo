@@ -157,7 +157,9 @@ Webhook tests sign payloads with HMAC-SHA256 exactly as Stripe does, so signatur
 
 `npm run build:preview` keeps the route in memory and uses relative asset paths, so the build also works inside a frame or from a subfolder.
 
-To host the demo, `netlify.toml` is set up for Netlify: import the repository in Netlify and it builds `frontend` with `npm run build:site` (the same sample API, but real addresses like `/dashboard/payments`) and serves `frontend/dist-preview`, with every path falling back to `index.html` so a refresh or a shared link opens the same page. No environment variables or keys are needed.
+The hosted demo runs as a Cloudflare Worker with static assets (name `lumora-demo`, deployed from `main`). Its build runs from the repository root: it installs and builds in `frontend` with `npm run build:site`, then writes a `wrangler.json` whose assets directory is `frontend/dist-preview` and whose `not_found_handling` is `single-page-application`, so any address that isn't a file, like `/dashboard/payments`, gets `index.html`. On a Cloudflare build (`WORKERS_CI=1`, or `CF_PAGES=1` on Pages) the build also adds a `_headers` file, from `frontend/cloudflare/_headers`, with the security headers and a year's caching for `/assets`. No environment variables or keys are needed.
+
+The demo can also run on Netlify: `netlify.toml` is set up for it: import the repository in Netlify and it builds `frontend` with `npm run build:site` (the same sample API, but real addresses like `/dashboard/payments`) and serves `frontend/dist-preview`, with every path falling back to `index.html` so a refresh or a shared link opens the same page. No environment variables or keys are needed.
 
 ## Going further
 
