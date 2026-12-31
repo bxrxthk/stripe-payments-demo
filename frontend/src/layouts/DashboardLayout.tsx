@@ -16,6 +16,8 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
 
 const RAIL_KEY = "lumora.rail";
+const NAV_KEY = "lumora.phone-nav";
+type PhoneNav = "dock" | "top";
 
 export function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -26,6 +28,21 @@ export function DashboardLayout() {
     }
   });
   const [refreshing, setRefreshing] = useState(false);
+  // Two phone menus to compare for now: a liquid glass dock at the bottom, or a frosted top bar.
+  const [phoneNav, setPhoneNav] = useState<PhoneNav>(() => {
+    try {
+      return localStorage.getItem(NAV_KEY) === "top" ? "top" : "dock";
+    } catch {
+      return "dock";
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(NAV_KEY, phoneNav);
+    } catch {
+      /* keep it for this visit */
+    }
+  }, [phoneNav]);
   useEffect(() => {
     try {
       localStorage.setItem(RAIL_KEY, collapsed ? "collapsed" : "open");
@@ -35,13 +52,15 @@ export function DashboardLayout() {
   }, [collapsed]);
   return (
     <DashboardDataProvider>
-      <div className={`desk ${collapsed ? "is-collapsed" : ""}`}>
+      <div className={`desk ${collapsed ? "is-collapsed" : ""} nav-${phoneNav}`}>
         <Rail />
+        <Dock />
         <RailEdge collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <div className={`desk-main ${refreshing ? "is-refreshing" : ""}`}>
           <TopBar onRefreshing={setRefreshing} />
           <main className="desk-content">
             <PageSwap />
+            <NavPicker value={phoneNav} onChange={setPhoneNav} />
           </main>
         </div>
       </div>
@@ -90,6 +109,51 @@ function Rail() {
         <span className="muted">Test mode, no real money</span>
       </div>
     </aside>
+  );
+}
+
+const DOCK = [
+  { to: "/dashboard", label: "Overview", Icon: GridIcon, end: true },
+  { to: "/dashboard/payments", label: "Payments", Icon: ListIcon, end: false },
+  { to: "/dashboard/trends", label: "Trends", Icon: ChartIcon, end: false },
+  { to: "/dashboard/convert", label: "Convert", Icon: SwapIcon, end: false },
+  { to: "/", label: "Store", Icon: StoreIcon, end: true },
+] as const;
+
+/**
+ * Phones: the menu as a liquid glass dock at the bottom, in easy reach of a thumb.
+ * A drop of ember glides to the page you are on.
+ */
+function Dock() {
+  const { pathname } = useLocation();
+  const at = Math.max(
+    0,
+    DOCK.findIndex((d) => (d.end ? pathname === d.to || pathname === `${d.to}/` : pathname.startsWith(d.to))),
+  );
+  return (
+    <nav className="dock" aria-label="Dashboard, phone" style={{ ["--at" as string]: at }}>
+      <span className="dock-drop" aria-hidden="true" />
+      {DOCK.map(({ to, label, Icon, end }) => (
+        <NavLink key={to} to={to} end={end} className="dock-item">
+          <Icon width={20} height={20} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+/** A small switch, on phones only, to compare the two menu styles. It goes once one is picked. */
+function NavPicker({ value, onChange }: { value: PhoneNav; onChange: (v: PhoneNav) => void }) {
+  return (
+    <div className="nav-picker" role="radiogroup" aria-label="Phone menu style">
+      <span>Menu style</span>
+      {(["dock", "top"] as const).map((v) => (
+        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}>
+          {v === "dock" ? "Glass dock" : "Frosted top bar"}
+        </button>
+      ))}
+    </div>
   );
 }
 
