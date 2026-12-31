@@ -8524,12 +8524,11 @@ body {
   vertical-align: baseline;
 }
 .flow > .flow-ghost,
-.flow > number-flow-react,
-.flow > span[aria-hidden="true"]:not(.flow-ghost) {
+.flow > .flow-live {
   grid-area: 1 / 1;
-}
-.flow > number-flow-react {
   justify-self: start;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .flow-ghost {
   visibility: hidden;
@@ -8537,11 +8536,11 @@ body {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.flow-ghost-frac {
-  font-size: inherit;
-}
-.flow-cents .flow-ghost-frac {
+.flow-cents .flow-frac {
   font-size: 0.5em;
+}
+.flow-live {
+  font-variant-numeric: tabular-nums;
 }
 /* Bars or Line: the ember pill slides between the two (CSS only, so page changes never wait on it) */
 .chart-kind {
