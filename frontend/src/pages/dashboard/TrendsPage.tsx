@@ -5,6 +5,7 @@ import { RevenueChart } from '../../components/dashboard/RevenueChart'
 import { Flow } from '../../components/motion/Flow'
 import { StatusBreakdown } from '../../components/dashboard/StatusBreakdown'
 import { change, dailySeries, inRange, kpis } from '../../lib/dashboard'
+import { useDisplayMoney } from '../../lib/settings'
 import { useDashboardData } from '../../lib/DashboardData'
 
 const SPANS = [7, 14, 30]
@@ -12,6 +13,7 @@ const SPANS = [7, 14, 30]
 /** How sales are moving: the answer first, then the chart and the outcomes it rests on. */
 export function TrendsPage() {
   const { payments, error } = useDashboardData()
+  const dm = useDisplayMoney()
   const [days, setDays] = useState(14)
   const navigate = useNavigate()
 
@@ -40,7 +42,7 @@ export function TrendsPage() {
 
       {data && (
         <p className="answer">
-          <strong className="num"><Flow value={data.now.gross} /></strong> came in over the last {days} days
+          <strong className="num"><Flow value={dm.cents(data.now.gross)} currency={dm.code} locale={dm.locale} /></strong> came in over the last {days} days
           {data.delta !== null && (
             <>
               , {data.delta >= 0 ? 'up' : 'down'} <strong className="num">{Math.abs(data.delta * 100).toFixed(0)}%</strong>{' '}

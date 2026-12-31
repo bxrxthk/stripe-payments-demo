@@ -6,6 +6,7 @@ import { ShopLayout } from './layouts/ShopLayout'
 import { CartProvider } from './lib/CartContext'
 import { PREVIEW } from './lib/env'
 import { ThemeProvider } from './lib/theme'
+import { SettingsProvider } from './lib/settings'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ReceiptPage } from './pages/ReceiptPage'
@@ -21,6 +22,7 @@ const Router = PREVIEW ? MemoryRouter : BrowserRouter
 export default function App() {
   return (
     <ThemeProvider>
+      <SettingsProvider>
       <CartProvider>
         <Router>
           <ScrollToTop />
@@ -42,6 +44,7 @@ export default function App() {
           </Routes>
         </Router>
       </CartProvider>
+      </SettingsProvider>
     </ThemeProvider>
   )
 }

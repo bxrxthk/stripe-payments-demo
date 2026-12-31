@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
+import { useReducedMotion } from '../../lib/motion'
 
 /**
  * The payment success tick, played with Lottie. Lottie loads only when a tick is about to show,

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type CSSProperties } from 'react'
-import { useReducedMotion } from 'motion/react'
+import { useReducedMotion } from '../../lib/motion'
 
 type Kind = 'money' | 'count' | 'percent'
 export type Format = Intl.NumberFormatOptions

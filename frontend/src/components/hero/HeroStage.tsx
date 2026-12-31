@@ -1,3 +1,4 @@
+import { prefersLessMotion } from '../../lib/motion'
 import { SplitText } from '../motion/SplitText'
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -154,7 +155,7 @@ export function HeroStage() {
     const lamp = lampRef.current
     if (!hero || !word || !lamp) return
     const cards = Array.from(hero.querySelectorAll<HTMLElement>('.r5-c'))
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const reduce = prefersLessMotion()
 
     // Size the wordmark so it spans the hero, capped at half its height.
     const fit = () => {

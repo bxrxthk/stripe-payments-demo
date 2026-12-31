@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useReducedMotion } from '../../lib/motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProductArt } from '../../components/ProductArt'
@@ -16,10 +17,10 @@ import { brandName, formatDate } from '../../lib/format'
 import { formatMoney } from '../../lib/money'
 import type { Payment } from '../../lib/types'
 import { ACCENTS } from '../../lib/accents'
+import { useDisplayMoney, useSettings } from '../../lib/settings'
 
 const PERIODS = [7, 14, 30] as const
 type Period = (typeof PERIODS)[number]
-const money = (n: number) => formatMoney(Math.round(n))
 const DAY = 86_400_000
 
 
@@ -31,7 +32,11 @@ const DAY = 86_400_000
 export function OverviewPage() {
   const { payments, error } = useDashboardData()
   const navigate = useNavigate()
-  const [days, setDays] = useState<Period>(14)
+  const { settings } = useSettings()
+  const dm = useDisplayMoney()
+  const money = dm.text
+  // Opens on the period chosen in Settings; the switch on the page still works for this visit.
+  const [days, setDays] = useState<Period>(() => settings.period)
   const [chartBig, setChartBig] = useState(false)
   const [chartKind, setChartKind] = useState<ChartKind>('bars')
   const closeChart = useCallback(() => setChartBig(false), [])
@@ -124,16 +129,19 @@ export function OverviewPage() {
             <div className="ov-hero-copy">
               <p className="ov-money num" ref={moneyRef}>
                 <span className="ov-money-ink">
-                  <Flow value={data.net} cents />
+                  <Flow value={dm.cents(data.net)} currency={dm.code} locale={dm.locale} cents />
                 </span>
                 {/* The same figure in cream, shown only where it sits over the dark wallet,
                     so every digit and the cents stay readable right to the wallet's edge. */}
                 <span className="ov-money-inv" aria-hidden="true" ref={invRef}>
-                  <Flow value={data.net} cents />
+                  <Flow value={dm.cents(data.net)} currency={dm.code} locale={dm.locale} cents />
                 </span>
               </p>
               <Delta value={data.netDelta} />
-              <p className="ov-hero-note">After {money(data.refunded)} in refunds. Sample data, test mode.</p>
+              <p className="ov-hero-note">
+                After {money(data.refunded)} in refunds. Sample data, test mode.
+                {dm.converted && ' Converted from USD at sample rates.'}
+              </p>
             </div>
             <motion.div
               ref={artRef}
@@ -216,7 +224,11 @@ export function OverviewPage() {
           <Tile key={k.label} index={i + 5} className="kpi">
             <span className="kpi-label">{k.label}</span>
             <span className="kpi-value num">
-              <Flow value={k.value} kind={k.kind} cents />
+              {k.kind === 'money' ? (
+                <Flow value={dm.cents(k.value)} currency={dm.code} locale={dm.locale} cents />
+              ) : (
+                <Flow value={k.value} kind={k.kind} cents />
+              )}
             </span>
             <Delta value={k.delta} points={k.points} />
             <Spark values={k.spark} />

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type CSSProperties } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useReducedMotion } from '../../lib/motion'
 import { useDashboardData } from '../../lib/DashboardData'
 import { CURRENCIES, ccy, fmt, rateOf, showRate, type Ccy } from '../../lib/fx'
 import { Coin } from '../../components/dashboard/Coin'

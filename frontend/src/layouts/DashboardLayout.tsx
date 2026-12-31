@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "../lib/motion";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import {
@@ -13,6 +14,7 @@ import {
 import { Logo } from "../components/Logo";
 import { Spinner } from "../components/Spinner";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { SettingsButton } from "../components/SettingsSheet";
 import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
 
 const RAIL_KEY = "lumora.rail";
@@ -226,6 +228,7 @@ function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
           </AnimatePresence>
         </motion.button>
         <ThemeToggle />
+        <SettingsButton />
       </div>
       <span className={`refresh-bar ${phase === "spinning" ? "is-on" : ""}`} aria-hidden="true" />
       <span className="sr-only" role="status">

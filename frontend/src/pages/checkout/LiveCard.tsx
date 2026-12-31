@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useReducedMotion } from '../../lib/motion'
 import type { PointerEvent } from 'react'
 import type { CardBrand } from '../../lib/card'
 import { CardMark } from '../../components/CardMark'

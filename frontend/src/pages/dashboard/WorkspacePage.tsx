@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "../../lib/motion";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SearchIcon, XIcon } from "../../components/Icons";
@@ -9,6 +10,7 @@ import { Flow } from "../../components/motion/Flow";
 import { SuccessTick } from "../../components/motion/SuccessTick";
 import { CoinLoader } from "../../components/Spinner";
 import { chipScrollTarget, hiddenSides } from "../../lib/chipScroll";
+import { useDisplayMoney } from "../../lib/settings";
 import { accentFor } from "../../lib/accents";
 import { useDashboardData } from "../../lib/DashboardData";
 import { isPaid } from "../../lib/dashboard";
@@ -46,6 +48,7 @@ export function WorkspacePage() {
   const [done, setDone] = useState<string | null>(null);
   const recordRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const dm = useDisplayMoney();
 
   const outcome = outcomeFromParam(params.get("status"));
   const pickedId = params.get("id");
@@ -167,13 +170,13 @@ export function WorkspacePage() {
 
         <div className="py-hero-body">
           <p className="py-money num" aria-live="polite">
-            <Flow value={head.amount} cents />
+            <Flow value={dm.cents(head.amount)} currency={dm.code} locale={dm.locale} cents />
           </p>
           <dl className="py-stats">
             <div>
               <dt>Came in</dt>
               <dd className="num">
-                <Flow value={sum.received} cents />
+                <Flow value={dm.cents(sum.received)} currency={dm.code} locale={dm.locale} cents />
               </dd>
               <small>
                 {sum.paidCount} paid {sum.paidCount === 1 ? "payment" : "payments"}
@@ -183,7 +186,7 @@ export function WorkspacePage() {
               <dt>Refunded</dt>
               <dd className="num">
                 {sum.refunded > 0 && "−"}
-                <Flow value={sum.refunded} cents />
+                <Flow value={dm.cents(sum.refunded)} currency={dm.code} locale={dm.locale} cents />
               </dd>
               <small>{sum.refunded > 0 ? "Back to customers" : "Nothing went back"}</small>
             </div>

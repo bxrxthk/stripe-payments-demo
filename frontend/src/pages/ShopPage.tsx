@@ -1,3 +1,4 @@
+import { prefersLessMotion } from '../lib/motion'
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, PlusIcon } from "../components/Icons";
 import { ProductArt } from "../components/ProductArt";
@@ -99,7 +100,7 @@ function FlowBand() {
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const reduce = prefersLessMotion();
     const steps = Array.from(rail.querySelectorAll<HTMLElement>(".r5-step"));
     // Each step's dot turns solid once the filling line reaches its centre.
     const light = (p: number) => {

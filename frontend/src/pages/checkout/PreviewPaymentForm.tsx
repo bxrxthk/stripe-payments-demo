@@ -1,6 +1,7 @@
 // Sample payment form for the static preview only. It never sends card data anywhere:
 // the real app uses Stripe's Payment Element (see StripePaymentForm.tsx).
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useReducedMotion } from '../../lib/motion'
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { CardIcon, LockIcon, PhoneIcon, ShieldIcon, WalletIcon } from '../../components/Icons'
 import { Modal } from '../../components/Modal'

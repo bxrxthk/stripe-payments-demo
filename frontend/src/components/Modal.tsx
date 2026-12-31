@@ -1,3 +1,4 @@
+import { prefersLessMotion } from '../lib/motion'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 const OUT_MS = 200
@@ -25,7 +26,7 @@ export function Modal({
   }, [])
   const close = useCallback(() => {
     if (closing) return
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || import.meta.env.MODE === 'test'
+    const still = prefersLessMotion() || import.meta.env.MODE === 'test'
     if (still) return onClose()
     setClosing(true)
     window.setTimeout(onClose, OUT_MS)

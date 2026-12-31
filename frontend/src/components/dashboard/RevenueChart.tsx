@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { DayPoint } from "../../lib/dashboard";
-import { formatMoney } from "../../lib/money";
+import { useDisplayMoney } from "../../lib/settings";
 
 const dayFmt = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -41,6 +41,11 @@ export function RevenueChart({
   kind?: ChartKind;
   onKind?: (k: ChartKind) => void;
 }) {
+  const dm = useDisplayMoney();
+  const tick = (cents: number) =>
+    dm.converted
+      ? new Intl.NumberFormat(dm.locale, { style: "currency", currency: dm.code, notation: "compact", maximumFractionDigits: 1 }).format(dm.cents(cents) / 100)
+      : compact(cents);
   const [ownKind, setOwnKind] = useState<ChartKind>("bars");
   const kind = kindProp ?? ownKind;
   const setKind = onKind ?? setOwnKind;
@@ -135,7 +140,7 @@ export function RevenueChart({
                 <tr key={p.date.toISOString()}>
                   <td>{dayFmt.format(p.date)}</td>
                   <td className="right num">{p.count}</td>
-                  <td className="right num">{formatMoney(p.gross)}</td>
+                  <td className="right num">{dm.text(p.gross)}</td>
                 </tr>
               ))}
             </tbody>
@@ -171,7 +176,7 @@ export function RevenueChart({
                   textAnchor="end"
                   dominantBaseline="middle"
                 >
-                  {compact(t)}
+                  {tick(t)}
                 </text>
               </g>
             ))}
@@ -260,7 +265,7 @@ export function RevenueChart({
               }}
             >
               <span className="tooltip-date">{longFmt.format(h.date)}</span>
-              <strong className="num">{formatMoney(h.gross)}</strong>
+              <strong className="num">{dm.text(h.gross)}</strong>
               <span className="tooltip-sub">
                 {h.count} {h.count === 1 ? "payment" : "payments"}
               </span>

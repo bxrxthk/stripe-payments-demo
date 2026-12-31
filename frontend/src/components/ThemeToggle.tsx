@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useReducedMotion } from '../lib/motion'
 import { useTheme } from '../lib/theme'
 import { MoonIcon, SunIcon } from './Icons'
 

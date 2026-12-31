@@ -1,3 +1,4 @@
+import { pc } from '../../lib/palette'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
@@ -62,20 +63,20 @@ export function CardStack() {
     <svg className="card-stack" viewBox="0 0 260 220" aria-hidden="true">
       <defs>
         <linearGradient id="cs-a" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff9a5c" />
-          <stop offset="1" stopColor="#e0430c" />
+          <stop offset="0" stopColor="#ff9a5c" style={{ stopColor: pc('ff9a5c') }} />
+          <stop offset="1" stopColor="#e0430c" style={{ stopColor: pc('e0430c') }} />
         </linearGradient>
         <linearGradient id="cs-b" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff4ea" />
-          <stop offset="1" stopColor="#e9d8c6" />
+          <stop offset="0" stopColor="#fff4ea" style={{ stopColor: pc('fff4ea') }} />
+          <stop offset="1" stopColor="#e9d8c6" style={{ stopColor: pc('e9d8c6') }} />
         </linearGradient>
         <linearGradient id="cs-c" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffc48a" />
-          <stop offset="1" stopColor="#ff8a3d" />
+          <stop offset="0" stopColor="#ffc48a" style={{ stopColor: pc('ffc48a') }} />
+          <stop offset="1" stopColor="#ff8a3d" style={{ stopColor: pc('ff8a3d') }} />
         </linearGradient>
         <linearGradient id="cs-sleeve" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a2b20" />
-          <stop offset="1" stopColor="#140e0a" />
+          <stop offset="0" stopColor="#3a2b20" style={{ stopColor: pc('3a2b20') }} />
+          <stop offset="1" stopColor="#140e0a" style={{ stopColor: pc('140e0a') }} />
         </linearGradient>
         <filter id="cs-soft" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="8" />
@@ -87,16 +88,16 @@ export function CardStack() {
       </g>
       <g className="cs-card cs-2">
         <rect x="62" y="22" width="150" height="96" rx="14" transform="rotate(-4 137 70)" fill="url(#cs-b)" />
-        <rect x="80" y="44" width="26" height="19" rx="4" transform="rotate(-4 137 70)" fill="#d9a46b" />
+        <rect x="80" y="44" width="26" height="19" rx="4" transform="rotate(-4 137 70)" fill="#d9a46b" style={{ fill: pc('d9a46b') }} />
       </g>
       <g className="cs-card cs-3">
         <rect x="74" y="30" width="150" height="96" rx="14" transform="rotate(8 149 78)" fill="url(#cs-a)" />
-        <rect x="92" y="52" width="26" height="19" rx="4" transform="rotate(8 149 78)" fill="#ffe0b8" />
-        <circle cx="200" cy="104" r="9" transform="rotate(8 149 78)" fill="#fff4ea" opacity="0.85" />
+        <rect x="92" y="52" width="26" height="19" rx="4" transform="rotate(8 149 78)" fill="#ffe0b8" style={{ fill: pc('ffe0b8') }} />
+        <circle cx="200" cy="104" r="9" transform="rotate(8 149 78)" fill="#fff4ea" style={{ fill: pc('fff4ea') }} opacity="0.85" />
       </g>
       <path className="cs-sleeve" d={SLEEVE} fill="url(#cs-sleeve)" />
-      <path d="M30 108 Q130 132 230 108" fill="none" stroke="#4d3a2c" strokeWidth="2" />
-      <path d="M44 186 L216 186" stroke="#2b1f17" strokeWidth="2" strokeDasharray="5 5" />
+      <path d="M30 108 Q130 132 230 108" fill="none" stroke="#4d3a2c" style={{ stroke: pc('4d3a2c') }} strokeWidth="2" />
+      <path d="M44 186 L216 186" stroke="#2b1f17" style={{ stroke: pc('2b1f17') }} strokeWidth="2" strokeDasharray="5 5" />
     </svg>
   )
 }
