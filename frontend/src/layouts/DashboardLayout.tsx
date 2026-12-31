@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useOutlet } from "react-router-dom";
 import {
   ArrowLeftIcon,
   ChartIcon,
+  CheckIcon,
   GridIcon,
   ListIcon,
   RefreshIcon,
@@ -11,7 +12,6 @@ import {
   SwapIcon,
 } from "../components/Icons";
 import { Logo } from "../components/Logo";
-import { Spinner } from "../components/Spinner";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
 import { PREVIEW } from "../lib/env";
@@ -27,6 +27,7 @@ export function DashboardLayout() {
       return false;
     }
   });
+  const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem(RAIL_KEY, collapsed ? "collapsed" : "open");
@@ -39,8 +40,8 @@ export function DashboardLayout() {
       {PREVIEW && <PreviewBanner />}
       <div className={`desk ${collapsed ? "is-collapsed" : ""}`}>
         <Rail collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
-        <div className="desk-main">
-          <TopBar />
+        <div className={`desk-main ${refreshing ? "is-refreshing" : ""}`}>
+          <TopBar onRefreshing={setRefreshing} />
           <main className="desk-content">
             <PageSwap />
           </main>
@@ -103,9 +104,22 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
   );
 }
 
-function TopBar() {
+function TopBar({ onRefreshing }: { onRefreshing: (on: boolean) => void }) {
   const { reload, loading, payments } = useDashboardData();
   const { pathname } = useLocation();
+  const reduce = useReducedMotion();
+  // A refresh keeps spinning for at least a beat, then says it's done, so it never just blinks.
+  const [phase, setPhase] = useState<"idle" | "spinning" | "done">("idle");
+  const refresh = async () => {
+    if (phase === "spinning") return;
+    setPhase("spinning");
+    onRefreshing(true);
+    await Promise.all([reload(), new Promise((r) => setTimeout(r, reduce ? 0 : 700))]);
+    setPhase("done");
+    onRefreshing(false);
+    window.setTimeout(() => setPhase("idle"), 1600);
+  };
+  const busy = phase === "spinning" || (loading && !payments);
   const title = pathname.startsWith("/dashboard/convert")
     ? "Convert"
     : pathname.startsWith("/dashboard/trends")
@@ -117,21 +131,37 @@ function TopBar() {
     <div className="desk-top">
       <h1>{title}</h1>
       <div className="desk-actions">
-        <button
-          className="quiet-btn"
-          onClick={reload}
-          disabled={loading}
+        <motion.button
+          layout
+          className={`quiet-btn refresh-btn ${phase === "done" ? "is-done" : ""}`}
+          onClick={refresh}
+          disabled={busy}
           aria-label="Refresh payments"
+          whileTap={reduce ? undefined : { scale: 0.94 }}
+          transition={{ layout: { type: "spring", stiffness: 400, damping: 32 } }}
         >
-          {loading ? (
-            <Spinner size={14} />
-          ) : (
-            <RefreshIcon width={15} height={15} />
-          )}
-          <span className="hide-sm">{payments ? "Refresh" : "Loading"}</span>
-        </button>
+          <span className={`refresh-icon ${busy ? "is-spinning" : ""}`} aria-hidden="true">
+            {phase === "done" ? <CheckIcon width={15} height={15} /> : <RefreshIcon width={15} height={15} />}
+          </span>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={phase === "done" ? "done" : busy ? "busy" : "idle"}
+              className="hide-sm"
+              initial={reduce ? false : { y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={reduce ? undefined : { y: -8, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {phase === "done" ? "Up to date" : busy ? (payments ? "Refreshing" : "Loading") : "Refresh"}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
         <ThemeToggle />
       </div>
+      <span className={`refresh-bar ${phase === "spinning" ? "is-on" : ""}`} aria-hidden="true" />
+      <span className="sr-only" role="status">
+        {phase === "done" ? "Payments are up to date" : ""}
+      </span>
     </div>
   );
 }
