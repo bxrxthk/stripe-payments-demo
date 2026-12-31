@@ -15,8 +15,6 @@ import { Logo } from "../components/Logo";
 import { Spinner } from "../components/Spinner";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { DashboardDataProvider, useDashboardData } from "../lib/DashboardData";
-import { PREVIEW } from "../lib/env";
-import { PreviewBanner } from "./ShopLayout";
 
 const RAIL_KEY = "lumora.rail";
 
@@ -41,7 +39,6 @@ export function DashboardLayout() {
       <div className={`desk ${collapsed ? "is-collapsed" : ""}`}>
         <Rail collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <div className={`desk-main ${refreshing ? "is-refreshing" : ""}`}>
-          {PREVIEW && <PreviewBanner />}
           <TopBar onRefreshing={setRefreshing} />
           <main className="desk-content">
             <PageSwap />

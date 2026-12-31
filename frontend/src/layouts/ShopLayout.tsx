@@ -6,7 +6,6 @@ import { Logo } from '../components/Logo'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useCart } from '../lib/CartContext'
 import { cartCount } from '../lib/cart'
-import { PREVIEW } from '../lib/env'
 
 export function ShopLayout() {
   const { lines, setDrawerOpen } = useCart()
@@ -23,7 +22,6 @@ export function ShopLayout() {
 
   return (
     <div className="shop r5">
-      {PREVIEW && <PreviewBanner />}
       <header className={`r5-header ${solid ? 'is-solid' : ''}`}>
         <div className="container r5-header-inner">
           <Link to="/" className="logo-link" aria-label="Lumora home">
@@ -70,10 +68,3 @@ export function ShopLayout() {
   )
 }
 
-export function PreviewBanner() {
-  return (
-    <div className="preview-banner">
-      Interactive preview with sample data. The real app takes payments through Stripe test mode.
-    </div>
-  )
-}
