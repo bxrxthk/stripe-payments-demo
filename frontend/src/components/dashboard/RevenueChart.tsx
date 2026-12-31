@@ -164,6 +164,12 @@ export function RevenueChart({ points }: { points: DayPoint[] }) {
             )}
             <path d={area} fill="url(#area-fill)" className="area-in" />
             <path d={line} className="series line-in" />
+            {points.length > 0 && (
+              <g className="live-dot" aria-hidden="true">
+                <circle cx={x(points.length - 1)} cy={y(points[points.length - 1].gross)} r="9" className="live-ping" />
+                <circle cx={x(points.length - 1)} cy={y(points[points.length - 1].gross)} r="4.5" className="live-core" />
+              </g>
+            )}
             {h && hover !== null && (
               <g>
                 <line

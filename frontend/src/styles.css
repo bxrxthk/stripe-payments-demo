@@ -4163,3 +4163,128 @@ body {
 .desk .rail-nav a:focus-visible {
   box-shadow: 0 0 0 3px rgba(255, 176, 112, 0.45);
 }
+
+/* ===== Round 5, dashboard motion: alive on arrival, then still =====
+   Everything runs once when data lands or changes. Reduced motion turns it all off. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+.answer strong {
+  font-family: var(--r5-disp);
+  font-stretch: 80%;
+  font-weight: 800;
+  font-size: 1.3em;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.chart .live-core {
+  fill: var(--brand);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.chart .live-ping {
+  fill: var(--brand);
+  opacity: 0;
+}
+.ledger tbody tr td {
+  transition: background 0.2s var(--r5-ease), box-shadow 0.2s var(--r5-ease);
+}
+.ledger tbody tr:hover td:first-child,
+.ledger tbody tr.sel td:first-child {
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+.desk .rail-nav a {
+  transition: background 0.25s var(--r5-ease), color 0.25s, box-shadow 0.3s var(--r5-ease);
+}
+.outcomes button,
+.seg button {
+  transition: background 0.25s var(--r5-ease), color 0.2s, box-shadow 0.25s var(--r5-ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Rows deal in one after another */
+  .ledger tbody tr {
+    animation: r5-row-in 0.5s var(--r5-ease) both;
+    animation-delay: calc(var(--row, 0) * 35ms);
+  }
+  @keyframes r5-row-in {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  /* The picked payment slides in from the side, its details follow */
+  .record {
+    animation: r5-record-in 0.5s var(--r5-ease) both;
+  }
+  @keyframes r5-record-in {
+    from { opacity: 0; transform: translateX(28px) scale(0.985); }
+  }
+  .record > * {
+    animation: r5-row-in 0.45s var(--r5-ease) both;
+  }
+  .record > *:nth-child(2) { animation-delay: 60ms; }
+  .record > *:nth-child(3) { animation-delay: 110ms; }
+  .record > *:nth-child(4) { animation-delay: 160ms; }
+  .record > *:nth-child(n + 5) { animation-delay: 210ms; }
+  /* The chart draws itself, the area rises under it, today's point pings */
+  .line-in {
+    animation-duration: 1.6s;
+  }
+  .area-in {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: r5-area-in 1.2s var(--r5-ease) both 0.25s;
+  }
+  @keyframes r5-area-in {
+    from { opacity: 0; transform: scaleY(0.4); }
+  }
+  .chart .live-core {
+    animation: pop 0.4s var(--r5-ease) both 1.5s;
+  }
+  .chart .live-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: r5-ping 2.4s ease-out 1.7s 3;
+  }
+  @keyframes r5-ping {
+    0% { opacity: 0.45; transform: scale(0.5); }
+    80%, 100% { opacity: 0; transform: scale(2.2); }
+  }
+  /* Outcome bars fill one after another */
+  .breakdown-bars li .bar-fill {
+    animation-delay: calc(0.2s + var(--row, 0) * 90ms);
+    animation-duration: 1s;
+    animation-timing-function: var(--r5-ease);
+  }
+  .breakdown-bars li {
+    animation: r5-row-in 0.45s var(--r5-ease) both;
+    animation-delay: calc(var(--row, 0) * 70ms);
+  }
+  /* Sections arrive in order */
+  .desk-top {
+    animation: r5-row-in 0.5s var(--r5-ease) both;
+  }
+  .scope,
+  .trends .scope-row {
+    animation: r5-row-in 0.5s var(--r5-ease) both 0.06s;
+  }
+  .trends .block {
+    animation: r5-row-in 0.55s var(--r5-ease) both;
+  }
+  .trends .block:nth-child(2) { animation-delay: 0.1s; }
+  /* Small feedback on press */
+  .outcomes button:active,
+  .seg button:active,
+  .quiet-btn:active {
+    transform: scale(0.97);
+  }
+  .ledger tbody tr:active td {
+    background: var(--bg-2);
+  }
+}

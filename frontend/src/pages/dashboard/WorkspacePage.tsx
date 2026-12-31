@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SearchIcon } from "../../components/Icons";
 import { StatusText } from "../../components/StatusText";
 import { PaymentRecord } from "../../components/dashboard/PaymentRecord";
+import { CountUp } from "../../components/motion/CountUp";
 import { useDashboardData } from "../../lib/DashboardData";
 import { formatDate, itemsSummary } from "../../lib/format";
 import { formatMoney } from "../../lib/money";
@@ -148,20 +149,20 @@ export function WorkspacePage() {
               </>
             ) : (
               <>
-                <strong className="num">{sum.count}</strong>{" "}
+                <strong className="num"><CountUp value={sum.count} format={(n) => String(Math.round(n))} /></strong>{" "}
                 {sum.count === 1 ? "payment" : "payments"} {scopeWords}.{" "}
                 {sum.paidCount > 0 && (
                   <>
-                    <strong className="num">{formatMoney(sum.received)}</strong>{" "}
+                    <strong className="num"><CountUp value={sum.received} format={(n) => formatMoney(Math.round(n))} /></strong>{" "}
                     came in
                     {sum.refunded > 0 ? (
                       <>
                         ,{" "}
                         <strong className="num">
-                          {formatMoney(sum.refunded)}
+                          <CountUp value={sum.refunded} format={(n) => formatMoney(Math.round(n))} />
                         </strong>{" "}
                         went back as refunds, so you kept{" "}
-                        <strong className="num">{formatMoney(sum.kept)}</strong>
+                        <strong className="num"><CountUp value={sum.kept} format={(n) => formatMoney(Math.round(n))} /></strong>
                         .
                       </>
                     ) : (
@@ -227,12 +228,13 @@ export function WorkspacePage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(0, shown).map((p) => {
+                {rows.slice(0, shown).map((p, i) => {
                   const isSel = selected?.id === p.id;
                   return (
                     <tr
                       key={p.id}
                       className={isSel ? "sel" : ""}
+                      style={{ "--row": Math.min(i, 14) } as CSSProperties}
                       aria-selected={isSel}
                       tabIndex={0}
                       onClick={() => pick(p.id)}

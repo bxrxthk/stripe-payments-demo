@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Payment, PaymentStatus } from '../../lib/types'
 import { STATUS_LABELS, STATUS_TONES } from '../StatusBadge'
 
@@ -12,8 +13,8 @@ export function StatusBreakdown({ payments, onSelect }: { payments: Payment[]; o
   if (counts.length === 0) return <p className="muted small">No payments in this period.</p>
   return (
     <ul className="breakdown-bars">
-      {counts.map(({ status, count }) => (
-        <li key={status}>
+      {counts.map(({ status, count }, i) => (
+        <li key={status} style={{ '--row': i } as CSSProperties}>
           <button onClick={() => onSelect(status)} aria-label={`${STATUS_LABELS[status]}: ${count} payments. Show them`}>
             <span className="bar-label">
               <span className={`dot dot-${STATUS_TONES[status]}`} />
