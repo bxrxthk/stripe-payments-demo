@@ -8484,3 +8484,35 @@ body {
     position: static;
   }
 }
+
+/* Overview hero: the money gets the room it needs and is sized to the card, so it never
+   runs under the wallet. On phones, where the wallet sits behind it, a soft halo in the
+   card's colour keeps every digit readable. */
+.ov-hero {
+  container: ovhero / inline-size;
+}
+.ov-hero-body {
+  grid-template-columns: max-content minmax(120px, 260px);
+  justify-content: space-between;
+}
+.ov-money {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(44px, calc((100cqi - 290px) / 5.2), 96px);
+  --halo: var(--surface);
+  text-shadow: 0 0 14px var(--halo), 0 0 28px var(--halo), 0 0 2px var(--halo);
+}
+[data-theme="dark"] .ov-money {
+  --halo: #2a1f17;
+}
+.ov-hero-art {
+  min-width: 0;
+}
+@container ovhero (max-width: 560px) {
+  .ov-hero-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov-money {
+    font-size: clamp(40px, 15cqi, 64px);
+  }
+}
