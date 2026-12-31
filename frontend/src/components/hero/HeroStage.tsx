@@ -345,7 +345,6 @@ export function HeroStage() {
             Open the merchant dashboard
           </Link>
         </div>
-        <p className="r5-note">Stripe test mode. No real money moves.</p>
       </div>
 
       <Scene sceneRef={sceneRef} />

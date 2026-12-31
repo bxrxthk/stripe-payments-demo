@@ -3391,11 +3391,6 @@ body {
 .r5-btn-ghost:hover {
   background: rgba(255, 255, 255, 0.07);
 }
-.r5-note {
-  margin-top: 16px;
-  font-size: var(--t-label);
-  color: rgb(var(--pc-fff4ea, 255 244 234) / 0.5);
-}
 .r5-word {
   position: absolute;
   left: 50%;
@@ -9666,7 +9661,7 @@ textarea {
   .hs-scene,
   .r5-word { position: relative; inset: auto; }
   .r5-copy { margin: 112px 28px 0; width: min(560px, 100% - 56px); }
-  .hs-scene { margin: 20px auto 28px; flex: none; font-size: clamp(15px, calc((100vw - 56px) / 47), 18px); }
+  .hs-scene { margin: 36px auto 28px; flex: none; font-size: clamp(15px, calc((100vw - 56px) / 47), 18px); }
   .hs-far { display: none; }
   .r5-word { margin-top: auto; flex: none; align-self: center; left: auto; translate: none; }
 }
@@ -9674,7 +9669,7 @@ textarea {
 @media (max-width: 760px) {
   .r5-copy { margin: 92px 16px 0; width: auto; }
   .r5-ctas { margin-top: 22px; }
-  .hs-scene { --cw: min(100vw - 32px, 24em); width: 19.2em; height: 34.6em; font-size: clamp(15px, 4.1vw, 19px); margin: 24px auto; }
+  .hs-scene { --cw: min(100vw - 32px, 24em); width: 19.2em; height: 34.6em; font-size: clamp(15px, 4.1vw, 19px); margin: 32px auto 24px; }
   .hs-o { top: 12.4em; }
   .hs-dev { left: 0; font-size: 0.74em; }
   .hs-today,

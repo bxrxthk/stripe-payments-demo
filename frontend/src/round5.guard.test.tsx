@@ -28,7 +28,7 @@ test('the shop has no sample-data banner, and the hero card number is four group
   expect(num.querySelectorAll('span')).toHaveLength(4)
 })
 
-test('the logo name is the outlined LUMORA from the footer, and the footer says nothing twice', async () => {
+test('the logo name is the outlined LUMORA from the footer, and the footer and hero say no test mode line', async () => {
   await openDashboard()
   const css = readFileSync(join(__dirname, 'styles.css'), 'utf8')
   // One drawing for both: the footer word and the logo use the same path
@@ -48,7 +48,8 @@ test('the logo name is the outlined LUMORA from the footer, and the footer says 
   const footer = document.querySelector('.r5-footer')!
   expect(footer.querySelector('.logo')).toBeNull()
   expect(footer.textContent).not.toMatch(/test mode/)
-  expect(document.querySelector('.r5-note')!.textContent).toMatch(/Stripe test mode/)
+  // Barry asked for the hero's test mode line to go too
+  expect(document.querySelector('.r5-hero')!.textContent).not.toMatch(/test mode|No real money/i)
 })
 
 test('the footer offers the test card to copy, what it is built with, the links and who made it', async () => {
