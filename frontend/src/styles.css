@@ -8889,18 +8889,34 @@ body {
   transition: transform 0.3s var(--r5-ease), opacity 0.2s;
 }
 
-/* Slider marks at their true places on the track, each with a small tick */
+/* Slider marks at their true places on the track, each with a small tick above it. The highlight
+   pill wraps only the label, not the tick, so the number sits dead centre in it. */
 .cv-steps {
   position: relative;
   display: block;
-  height: 30px;
+  height: 34px;
   margin-top: -2px;
 }
-.cv-steps button {
+.cv-steps button,
+.cv-steps button.is-on {
   position: absolute;
   top: 0;
+  height: auto;
   transform: translateX(-50%);
-  padding: 8px 8px 0;
+  padding: 9px 0 0;
+  border-radius: 0;
+  background: none;
+}
+.cv-steps button > span {
+  display: block;
+  padding: 6px 9px;
+  border-radius: 999px;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+}
+.cv-steps button.is-on > span {
+  background: var(--brand-soft);
+  color: var(--r5-ember);
 }
 .cv-steps button::before {
   content: "";
@@ -8913,16 +8929,10 @@ body {
   border-radius: 1px;
   background: var(--border-2);
 }
-/* 100% can't centre on its tick without running past the track, so its pill ends at the track's
-   end; the label keeps even padding so it sits centred in the pill, and the tick stays at the
-   thumb's true spot, 4px in from the end */
+/* 100% can't centre under the thumb without running past the track, so its label ends at the
+   track's end and its tick sits over the label like the others; the track's end marks the spot */
 .cv-steps button.is-end {
   transform: translateX(calc(-100% + 4px));
-}
-.cv-steps button.is-end::before {
-  left: auto;
-  right: 3px;
-  margin-left: 0;
 }
 /* "Sample rate" reads clearly on its soft chip */
 .cv-sample {

@@ -489,7 +489,7 @@ export function ConvertPage() {
                 className={`${pct === p ? 'is-on' : ''} ${p === 100 ? 'is-end' : ''}`}
                 style={{ left: stepAt(p) }}
               >
-                {p}%
+                <span>{p}%</span>
               </button>
             ))}
           </div>

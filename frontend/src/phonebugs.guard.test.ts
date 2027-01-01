@@ -10,10 +10,15 @@ const rule = (sel: string) => {
   return all.map((m) => m[2]).join('\n')
 }
 
-test('the 100% mark keeps even padding, so its label sits centred in its pill', () => {
+test('the slider marks: the pill wraps only the label, with even padding, and the tick sits above it', () => {
   const end = rule('.cv-steps button.is-end')
-  expect(end).not.toMatch(/padding-right:\s*0/)
+  expect(end).not.toMatch(/padding/)
   expect(end).toMatch(/translateX\(calc\(-100% \+ 4px\)\)/)
+  expect(css).not.toMatch(/\.cv-steps button\.is-end::before/)
+  expect(rule('.cv-steps button.is-on > span')).toMatch(/background: var\(--brand-soft\)/)
+  expect(rule('.cv-steps button > span')).toMatch(/padding: 6px 9px/)
+  const src = readFileSync(join(__dirname, 'pages', 'dashboard', 'ConvertPage.tsx'), 'utf8')
+  expect(src).toMatch(/<span>\{p\}%<\/span>/)
 })
 
 test("the coin's dark edge is not cut flat at the bottom of its box", () => {
