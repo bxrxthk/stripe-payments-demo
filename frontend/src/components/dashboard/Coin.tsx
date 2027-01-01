@@ -18,7 +18,7 @@ export function Coin({ metal, sign, id }: { metal: keyof typeof METALS; sign: st
     return `M${(100 + 94 * Math.cos(a)).toFixed(2)},${(100 + 94 * Math.sin(a)).toFixed(2)} L${(100 + 99 * Math.cos(a)).toFixed(2)},${(100 + 99 * Math.sin(a)).toFixed(2)}`
   }).join(' ')
   return (
-    <svg className="coin" viewBox="0 0 200 200" aria-hidden="true">
+    <svg className="coin" viewBox="0 0 200 200" overflow="visible" aria-hidden="true">
       <defs>
         <radialGradient id={`${id}-ring`} cx="0.32" cy="0.28" r="0.85">
           <stop offset="0" stopColor={m.ring[0]} />

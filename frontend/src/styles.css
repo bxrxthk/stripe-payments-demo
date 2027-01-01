@@ -6012,6 +6012,9 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  /* The coin's dark edge is drawn a little below its face and runs past the picture's box; without
+     this it was cut flat along the bottom */
+  overflow: visible;
 }
 .coin-sign {
   font: 700 76px/1 var(--font);
@@ -7939,6 +7942,9 @@ body {
 }
 .py-money-field input {
   flex: 1;
+  /* A text field asks for about 20 characters of room by default; at this size that is wider than
+     a phone, and it stretched the whole record past the screen. Width 0 lets flex size it. */
+  width: 0;
   min-width: 0;
   border: 0;
   outline: 0;
@@ -8150,7 +8156,8 @@ body {
 }
 @container py (max-width: 900px) {
   .py-split {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) so nothing inside the record can widen the column past the screen */
+    grid-template-columns: minmax(0, 1fr);
   }
   .py-record-wrap {
     display: none;
@@ -8906,13 +8913,16 @@ body {
   border-radius: 1px;
   background: var(--border-2);
 }
+/* 100% can't centre on its tick without running past the track, so its pill ends at the track's
+   end; the label keeps even padding so it sits centred in the pill, and the tick stays at the
+   thumb's true spot, 4px in from the end */
 .cv-steps button.is-end {
-  transform: translateX(-100%);
-  padding-right: 0;
+  transform: translateX(calc(-100% + 4px));
 }
 .cv-steps button.is-end::before {
   left: auto;
   right: 3px;
+  margin-left: 0;
 }
 /* "Sample rate" reads clearly on its soft chip */
 .cv-sample {
