@@ -161,6 +161,8 @@ The hosted demo runs as a Cloudflare Worker with static assets (name `lumora-dem
 
 The demo can also run on Netlify: `netlify.toml` is set up for it: import the repository in Netlify and it builds `frontend` with `npm run build:site` (the same sample API, but real addresses like `/dashboard/payments`) and serves `frontend/dist-preview`, with every path falling back to `index.html` so a refresh or a shared link opens the same page. No environment variables or keys are needed.
 
+Link previews (LinkedIn, WhatsApp, Slack, X) come from Open Graph and X tags that the build writes into `index.html`, because those crawlers don't run the app. The picture is `frontend/public/og.jpg` (1200 x 627), and `frontend/public/robots.txt` lets every crawler in. The tags need the site's full address, which is set once, as `SITE_URL` in `frontend/.env.preview`: if the address changes, change it there. A build with no `SITE_URL`, like a local or Docker build, leaves out the picture and address tags.
+
 ## Going further
 
 - Swap H2 for PostgreSQL by setting `DATABASE_URL` and adding the driver.

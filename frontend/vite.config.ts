@@ -1,7 +1,8 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
-import type { Plugin } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
+import { shareTags } from './src/lib/sharePreview.ts'
 
 // On a Cloudflare build, add cloudflare/_headers to the output: the same security headers as
 // netlify.toml, and a year's caching for the hashed files in /assets (Cloudflare sets its own
@@ -44,9 +45,18 @@ function preloadGeist(): Plugin {
   }
 }
 
+// Link preview tags (Open Graph and X) in the served HTML, since crawlers don't run the app. The
+// address comes from SITE_URL: .env.preview for the hosted build, or the build's own environment.
+function sharePreview(siteUrl: string | undefined): Plugin {
+  return {
+    name: 'share-preview',
+    transformIndexHtml: () => shareTags(siteUrl).map((t) => ({ ...t, injectTo: 'head' as const })),
+  }
+}
+
 // In development, /api calls go to the Spring Boot backend on port 8080.
-export default defineConfig({
-  plugins: [react(), preloadGeist(), cloudflareHeaders()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), preloadGeist(), cloudflareHeaders(), sharePreview(loadEnv(mode, import.meta.dirname, '').SITE_URL)],
   server: {
     port: 5173,
     proxy: {
@@ -58,4 +68,4 @@ export default defineConfig({
     setupFiles: ['./src/test-setup.ts'],
     globals: true,
   },
-})
+}))
