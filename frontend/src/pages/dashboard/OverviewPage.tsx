@@ -11,7 +11,7 @@ import { CoinLoader } from '../../components/Spinner'
 import { ExpandIcon, ListIcon, SwapIcon, UndoIcon, XIcon } from '../../components/Icons'
 import { Flow } from '../../components/motion/Flow'
 import { STATUS_LABELS, STATUS_TONES } from '../../components/StatusBadge'
-import { change, dailySeries, inRange, isPaid, kpis } from '../../lib/dashboard'
+import { change, dailySeries, hasFullPreviousPeriod, inRange, isPaid, kpis } from '../../lib/dashboard'
 import { useDashboardData } from '../../lib/DashboardData'
 import { brandName, formatDate } from '../../lib/format'
 import { formatMoney } from '../../lib/money'
@@ -57,6 +57,9 @@ export function OverviewPage() {
     const series = dailySeries(payments, days)
     const avg = k.succeeded ? k.gross / k.succeeded : 0
     const prevAvg = p.succeeded ? p.gross / p.succeeded : 0
+    // Only compare with the period before when the data covers all of it
+    const fair = hasFullPreviousPeriod(payments, days)
+    const vs = (cur: number, prev: number) => (fair ? change(cur, prev) : null)
 
     // Per-day series for the small trend lines under each figure.
     const start = new Date(series[0].date).getTime()
@@ -83,14 +86,14 @@ export function OverviewPage() {
     }
     return {
       kpis: [
-        { label: 'Net collected', value: k.net, kind: 'money' as const, delta: change(k.net, p.net), spark: series.map((d) => d.gross) },
-        { label: 'Payments', value: now.length, kind: 'count' as const, delta: change(now.length, before.length), spark: series.map((d) => d.count) },
-        { label: 'Success rate', value: k.successRate, kind: 'percent' as const, delta: p.successRate ? k.successRate - p.successRate : null, points: true, spark: rate },
-        { label: 'Average order', value: avg, kind: 'money' as const, delta: change(avg, prevAvg), spark: series.map((d) => (d.count ? d.gross / d.count : 0)) },
+        { label: 'Net collected', value: k.net, kind: 'money' as const, delta: vs(k.net, p.net), spark: series.map((d) => d.gross) },
+        { label: 'Payments', value: now.length, kind: 'count' as const, delta: vs(now.length, before.length), spark: series.map((d) => d.count) },
+        { label: 'Success rate', value: k.successRate, kind: 'percent' as const, delta: fair && p.successRate ? k.successRate - p.successRate : null, points: true, spark: rate },
+        { label: 'Average order', value: avg, kind: 'money' as const, delta: vs(avg, prevAvg), spark: series.map((d) => (d.count ? d.gross / d.count : 0)) },
       ],
       series,
       net: k.net,
-      netDelta: change(k.net, p.net),
+      netDelta: vs(k.net, p.net),
       refunded: k.refunded,
       top: [...byProduct.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 4),
       methods: [...byMethod.entries()].sort((a, b) => b[1] - a[1]),

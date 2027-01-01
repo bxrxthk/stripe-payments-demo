@@ -72,3 +72,15 @@ export function dailySeries(payments: Payment[], days: number, now = new Date())
 export function change(current: number, previous: number): number | null {
   return previous > 0 ? (current - previous) / previous : null
 }
+
+/**
+ * Whether the period before the last `days` days is fully covered by the data, so comparing with it
+ * is fair. When the first payment falls inside that earlier period, it holds only a sliver of data,
+ * and a change against it reads as something like +8,656%. Then there is nothing fair to compare.
+ */
+export function hasFullPreviousPeriod(payments: Payment[], days: number, now = new Date()): boolean {
+  if (payments.length === 0) return false
+  const previousStart = startOfDay(now) + DAY - 2 * days * DAY
+  const first = Math.min(...payments.map((p) => new Date(p.createdAt).getTime()))
+  return first <= previousStart
+}

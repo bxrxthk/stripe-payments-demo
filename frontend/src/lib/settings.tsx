@@ -120,7 +120,14 @@ function paintPalette(id: PaletteId) {
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(loadSettings)
+  const [settings, setSettings] = useState<Settings>(() => {
+    const saved = loadSettings()
+    // Mark less motion before anything renders. Set later (in an effect), pages drew their first
+    // frame with full motion, then dropped it halfway, and parts stayed invisible (the empty
+    // checkout after a refresh with Motion set to Reduced).
+    if (saved.motion === 'reduced') document.documentElement.dataset.motion = 'reduced'
+    return saved
+  })
 
   // Paint before the first frame, so a saved palette never flashes orange first.
   useLayoutEffect(() => {

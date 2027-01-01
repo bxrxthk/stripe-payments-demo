@@ -63,9 +63,10 @@ export function CheckoutPage() {
 
   const amount = checkout ? formatMoney(checkout.payment.amountTotal, checkout.payment.currency) : ''
   const step = EMAIL_OK.test(email) ? 2 : 1
+  // With less motion the parts still say where they end up (shown), so they never stay invisible
   const rise = (i: number) =>
     reduce
-      ? {}
+      ? { initial: false as const, animate: { opacity: 1, y: 0 } }
       : {
           initial: { opacity: 0, y: 24 },
           animate: { opacity: 1, y: 0 },

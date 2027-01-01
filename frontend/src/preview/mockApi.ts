@@ -64,8 +64,11 @@ function setStatus(p: Payment, status: PaymentStatus) {
 const payments: Payment[] = []
 function seedData() {
   const now = Date.now()
-  for (let day = 13; day >= 0; day--) {
-    const perDay = 2 + Math.floor(rand() * 4) + (day < 5 ? 2 : 0)
+  // The last two weeks first, so they stay exactly as before; then 47 quieter days before them, so
+  // every Overview period (7, 14 or 30 days) has a whole earlier period to compare with.
+  const days = [...Array.from({ length: 14 }, (_, i) => 13 - i), ...Array.from({ length: 47 }, (_, i) => 60 - i)]
+  for (const day of days) {
+    const perDay = day >= 14 ? 2 + Math.floor(rand() * 3) : 2 + Math.floor(rand() * 4) + (day < 5 ? 2 : 0)
     for (let n = 0; n < perDay; n++) {
       const at = new Date(Math.min(now - day * 86_400_000 - Math.floor(rand() * 600) * 60_000, now - (n + 1) * 7 * 60_000))
       const items: Payment['items'] = []
