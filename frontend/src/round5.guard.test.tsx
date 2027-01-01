@@ -68,11 +68,9 @@ test('the footer offers the test card to copy, what it is built with, the links 
   // The in-memory preview adds a way to see the 404 page; the hosted demo doesn't need it
   expect(links).toEqual(['Shop', 'How it works', 'Dashboard', 'Page not found'])
   expect(f.getByText('Made by Bharathkumar K')).toBeInTheDocument()
-  // One way to get in touch: Barry's Fiverr page in a new tab, and no email or phone
-  const contact = f.getByRole('link', { name: /Get in touch/ })
-  expect(contact).toHaveAttribute('href', 'https://www.fiverr.com/s/50V0xVb')
-  expect(contact).toHaveAttribute('target', '_blank')
-  expect(contact).toHaveAttribute('rel', 'noopener noreferrer')
+  // No contact link at all: nothing in the demo points to a freelance page, not even in the markup
+  expect(f.queryByRole('link', { name: /Get in touch/ })).toBeNull()
+  expect(document.documentElement.innerHTML).not.toMatch(/fiverr|freelanc/i)
   expect(footer.textContent).not.toMatch(/@|\+91|mailto/)
   expect(footer.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull()
   expect(footer.querySelector('.r5-outline .wordmark')).not.toBeNull()
